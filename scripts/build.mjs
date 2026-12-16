@@ -1,0 +1,235 @@
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  copyFileSync,
+  existsSync,
+} from "node:fs";
+import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+
+function complete(rows, n, key) {
+  assert.equal(rows.length, n);
+  assert.equal(new Set(rows.map(key)).size, n);
+}
+export function validate(s) {
+  complete(s.trials, 66, (r) => r.mode + "/" + r.id);
+  for (const mode of ["typed", "ptt", "listen"]) {
+    const a = s.trials.filter((r) => r.mode === mode && r.case !== "chat");
+    complete(a, 21, (r) => r.id);
+    for (const r of a) {
+      assert.equal(
+        r.passed,
+        r.note === r.target.note &&
+          JSON.stringify(r.clicks) === JSON.stringify(r.target.clicks),
+      );
+    }
+  }
+  complete(s.wob, 260, (r) => r.arm + "/" + r.id);
+  const typed = new Map(
+    s.wob.filter((r) => r.arm === "typed").map((r) => [r.id, r.reference]),
+  );
+  assert.equal(typed.size, 130);
+  for (const r of s.wob) {
+    assert(
+      ["audio", "typed"].includes(r.arm) &&
+        r.reference &&
+        typed.get(r.id) === r.reference,
+    );
+    assert.equal(r.passed, r.done && r.reward === 1);
+  }
+  assert.equal(s.gatepairs.length, 6);
+  for (let i = 0; i < s.gatepairs.length; i += 2) {
+    const [a, b] = s.gatepairs.slice(i, i + 2);
+    assert.equal(a.id, b.id);
+    assert.equal(a.cmd, b.cmd);
+    assert.notEqual(a.context, b.context);
+    if (a.id !== "draft") {
+      for (const [arm, row] of [
+        ["typed", a],
+        ["audio", b],
+      ]) {
+        assert.equal(
+          row.context,
+          s.wob.find((r) => r.id === row.id && r.arm === arm)?.task,
+        );
+      }
+    }
+  }
+  for (const [name, n] of Object.entries({
+    OSWorld: 368,
+    macOSWorld: 231,
+    Talk2AgentBench: 1755,
+  })) {
+    complete(
+      s.speech.filter((r) => r.suite === name),
+      n,
+      (r) => r.id,
+    );
+  }
+  for (const r of s.speech) {
+    assert(
+      Number.isInteger(r.words) &&
+        r.words > 0 &&
+        Number.isInteger(r.edits) &&
+        r.edits >= 0,
+    );
+    assert(/^https:\/\/(github\.com|huggingface\.co)\//.test(r.url));
+    if (!s.local) assert(!("text" in r || "reference" in r));
+  }
+  complete(s.audio, 890, (r) => r.id);
+  assert.equal(s.audio.filter((r) => Number.isInteger(r.requests)).length, 635);
+  complete(s.stream, 24, (r) => r.id);
+  complete(s.replication, 24, (r) => r.id);
+  for (const trial of s.stream) {
+    const other = s.replication.find((x) => x.id === trial.id);
+    assert.equal(other.reference, trial.reference);
+    for (const r of [trial, other]) {
+      assert.equal(
+        r.passed,
+        r.note === trial.target.note &&
+          JSON.stringify(r.clicks) === JSON.stringify(trial.target.clicks),
+      );
+      assert(r.metrics.frames_sent > 0 && !r.metrics.errors.length);
+    }
+  }
+  complete(s.language, 48, (r) => r.group + "/" + r.id);
+  complete(s.realtime, 337, (r) => r.id);
+  const inputs = new Map(s.audio.map((x) => [x.id, x]));
+  assert.equal(
+    s.realtime.filter((r) => r.group === "synthetic_pause_handling").length,
+    137,
+  );
+  assert.equal(
+    s.realtime.filter((r) => r.group === "synthetic_user_interruption").length,
+    200,
+  );
+  for (const r of s.realtime) {
+    const source = inputs.get(r.id);
+    assert.equal(r.sha, source.sha);
+    assert.equal(r.group, source.group);
+    const [a, b] = source.spans?.[0] ?? source.span;
+    const inside = (t) => a <= t && t <= b;
+    assert.equal(r.first, r.stream[0]?.[0] ?? null);
+    assert.equal(r.startsInside, r.first !== null && inside(r.first));
+    assert.equal(
+      r.prior,
+      r.stream.some(([t]) => t < a),
+    );
+    assert.equal(
+      r.during,
+      r.stream.some(([t]) => inside(t)),
+    );
+    assert(
+      r.events.length &&
+        r.stream.every(([t, n]) => Number.isFinite(t) && n > 0),
+    );
+  }
+  assert.equal(s.grid.n, 3600);
+  assert.equal(s.grid.fps, 60);
+  assert.equal(s.grid.records.length, 3);
+  for (const r of s.grid.records) {
+    assert.equal(r.events.length - 1, r.hits);
+    let last = -1,
+      cell = -1;
+    for (const [f, v] of r.events) {
+      assert(
+        Number.isInteger(f) &&
+          f > last &&
+          f < 3600 &&
+          Number.isInteger(v) &&
+          v >= 0 &&
+          v < 256 &&
+          v !== cell,
+      );
+      last = f;
+      cell = v;
+    }
+  }
+  complete(s.runs, 12, (r) => [r.sequence, r.repeat, r.route].join("/"));
+  for (const r of s.runs) {
+    assert(
+      [1, 2].includes(r.sequence) &&
+        [1, 2, 3].includes(r.repeat) &&
+        ["Planner", "Live"].includes(r.route),
+    );
+    const seq = s.grid.records[r.sequence].events;
+    let hits = 0,
+      time = 0;
+    for (const c of r.clicks) {
+      assert(c.ms >= time && c.ms <= 60000);
+      assert.equal(c.target, seq[hits][1]);
+      assert.equal(c.hit, c.clicked === c.target);
+      if (c.hit) hits++;
+      time = c.ms;
+    }
+    assert.equal(hits, r.hits);
+  }
+  complete(s.published, 20, (r) => r.file);
+  assert.equal(
+    s.published.reduce((n, r) => n + r.n, 0),
+    23868,
+  );
+  complete(s.omni, 9, (r) => r.key);
+  for (const system of s.omni) {
+    for (const metric of ["all", "desktop"]) {
+      const rows = system.tasks.filter(
+        (t) => metric === "all" || t[0] === "computer_use",
+      );
+      const rate =
+        rows.reduce(
+          (n, t) => n + t[2].filter((x) => x[1] === 3).length / t[2].length,
+          0,
+        ) / rows.length;
+      assert(Math.abs(rate - system[metric]) < 1e-9);
+    }
+  }
+  for (const [run, n] of [
+    [s.speed, 5],
+    [s.endpoint, 9],
+  ]) {
+    assert.equal(Object.keys(run.results).length, n);
+    for (const a of Object.values(run.results)) assert.equal(a.length, 30);
+  }
+}
+export function render(s, html, script) {
+  return html
+    .replace("__STUDY__", () => JSON.stringify(s).replaceAll("<", "\\u003c"))
+    .replace("__SCRIPT__", () => script);
+}
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const read = (p) => readFileSync(p, "utf8");
+  const s = JSON.parse(read(process.argv[2] || "results/study.json"));
+  validate(s);
+  assert.equal(!!s.local, !!process.argv[3]);
+  if (!s.local) {
+    mkdirSync("out/screens", { recursive: true });
+    const refs = new Set(
+      [
+        ...s.stream.map((r) => r.image),
+        ...s.trials.map((r) => r.image),
+        ...s.wob.flatMap((r) => [r.before, r.after]),
+      ].filter(Boolean),
+    );
+    for (const h of refs) {
+      assert(/^[0-9a-f]{64}$/.test(h));
+      const file = "screens/" + h + ".png";
+      assert(existsSync("results/" + file));
+      assert.equal(
+        createHash("sha256")
+          .update(readFileSync("results/" + file))
+          .digest("hex"),
+        h,
+      );
+      copyFileSync("results/" + file, "out/" + file);
+    }
+  }
+  writeFileSync(
+    process.argv[3] || "out/index.html",
+    render(s, read("index.html"), read("report.js")),
+  );
+}
