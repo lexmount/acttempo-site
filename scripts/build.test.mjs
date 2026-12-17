@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, cpSync } from "node:fs";
 import {
   validate,
   render,
@@ -120,7 +120,7 @@ test("template tokens in data and code survive rendering literally", () => {
   );
 });
 
-function buildFixture(t) {
+function buildFixture(t, copyResults = false) {
   const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const name of [
@@ -130,7 +130,9 @@ function buildFixture(t) {
     "report.js",
     "home.html",
   ])
-    symlinkSync(resolve(name), resolve(cwd, name));
+    if (copyResults && name === "results")
+      cpSync(resolve(name), resolve(cwd, name), { recursive: true });
+    else symlinkSync(resolve(name), resolve(cwd, name));
   mkdirSync(resolve(cwd, "out"));
   return {
     cwd,
@@ -403,4 +405,27 @@ test("an unchanged recording cannot acquire a new interruption window", () => {
     Object.assign(event, original, change);
     assert.throws(() => pilotResults(data, audio));
   }
+});
+
+test("public build requires complete and intact audio and desktop evidence", (t) => {
+  const { cwd, build } = buildFixture(t, true);
+  const file = resolve(cwd, "results/pilots.json");
+  const pristine = readFileSync(file, "utf8");
+  build();
+  for (const change of [
+    (d) => (d.streams[0].sha256 = "0".repeat(64)),
+    (d) => (d.streams[0] = d.streams[1]),
+    (d) => d.streams.pop(),
+    (d) => d.withAudio--,
+    (d) => d.clips[0].freefallPackets++,
+    (d) => (d.clips[0].sha256 = "0".repeat(64)),
+    (d) => (d.sineScreenshot = "0".repeat(64)),
+  ]) {
+    const edited = JSON.parse(pristine);
+    change(edited);
+    writeFileSync(file, JSON.stringify(edited));
+    assert.throws(() => build(), /AssertionError/);
+  }
+  writeFileSync(file, pristine);
+  build();
 });
