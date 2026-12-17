@@ -93,21 +93,31 @@ export function validate(s) {
     assert(s.longSpeech.some((x) => x.sha === r.sha && x.seconds >= 75));
   complete(s.cutoff, 12, (r) => r.voice + "/" + r.condition);
   complete(s.trials, 66, (r) => r.mode + "/" + r.id);
+  const baseline = new Map(
+    s.trials.filter((r) => r.mode === "listen").map((r) => [r.id, r]),
+  );
+  function checkTasks(rows, controlCount, replay = false) {
+    complete(rows, 21 + controlCount, (r) => r.id);
+    assert.equal(rows.filter((r) => r.case === "chat").length, controlCount);
+    for (const r of rows) {
+      const source = baseline.get(r.id);
+      assert(source && source.reference);
+      assert.equal(r.case, source.case);
+      assert.equal(r.reference, source.reference);
+      if (!replay || "target" in r) assert.deepEqual(r.target, source.target);
+      if (r.case === "chat")
+        assert.deepEqual(source.target, { clicks: [], note: "" });
+      assert.equal(
+        r.passed,
+        r.note === source.target.note &&
+          JSON.stringify(r.clicks) === JSON.stringify(source.target.clicks),
+      );
+    }
+  }
   for (const mode of ["typed", "ptt", "listen"]) {
-    const a = s.trials.filter((r) => r.mode === mode && r.case !== "chat");
-    complete(a, 21, (r) => r.id);
-  }
-  const controls = s.trials.filter((r) => r.case === "chat");
-  complete(controls, 3, (r) => r.id);
-  for (const r of controls) {
-    assert.equal(r.mode, "listen");
-    assert.deepEqual(r.target, { clicks: [], note: "" });
-  }
-  for (const r of s.trials) {
-    assert.equal(
-      r.passed,
-      r.note === r.target.note &&
-        JSON.stringify(r.clicks) === JSON.stringify(r.target.clicks),
+    checkTasks(
+      s.trials.filter((r) => r.mode === mode),
+      mode === "listen" ? 3 : 0,
     );
   }
   complete(s.wob, 260, (r) => r.arm + "/" + r.id);
@@ -163,19 +173,10 @@ export function validate(s) {
   }
   complete(s.audio, 890, (r) => r.id);
   assert.equal(s.audio.filter((r) => Number.isInteger(r.requests)).length, 635);
-  complete(s.stream, 24, (r) => r.id);
-  complete(s.replication, 24, (r) => r.id);
-  for (const trial of s.stream) {
-    const other = s.replication.find((x) => x.id === trial.id);
-    assert.equal(other.reference, trial.reference);
-    for (const r of [trial, other]) {
-      assert.equal(
-        r.passed,
-        r.note === trial.target.note &&
-          JSON.stringify(r.clicks) === JSON.stringify(trial.target.clicks),
-      );
-      assert(r.metrics.frames_sent > 0 && !r.metrics.errors.length);
-    }
+  checkTasks(s.stream, 3);
+  checkTasks(s.replication, 3, true);
+  for (const r of [...s.stream, ...s.replication]) {
+    assert(r.metrics.frames_sent > 0 && !r.metrics.errors.length);
   }
   complete(s.language, 48, (r) => r.group + "/" + r.id);
   complete(s.realtime, 337, (r) => r.id);

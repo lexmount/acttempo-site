@@ -170,3 +170,44 @@ test("displayed interruption windows must match the source annotation", () => {
   r.window = r.window.map((t) => t + 1);
   assert.throws(() => validate(s));
 });
+
+test("authorized offline export retains private evidence outside the site", (t) => {
+  const { cwd, build } = buildFixture(t);
+  const local = study();
+  local.local = true;
+  local.language[0].text = "offline transcript marker";
+  writeFileSync(resolve(cwd, "private.json"), JSON.stringify(local));
+  build();
+  const site = resolve(cwd, "out/index.html");
+  const before = readFileSync(site, "utf8");
+  assert(!before.includes("offline transcript marker"));
+  build("private.json", "offline.html");
+  assert(
+    readFileSync(resolve(cwd, "offline.html"), "utf8").includes(
+      "offline transcript marker",
+    ),
+  );
+  assert.equal(readFileSync(site, "utf8"), before);
+});
+test("unrelated commands cannot replace a paired task", () => {
+  const s = study();
+  s.trials.find((r) => r.mode === "typed").id = "unrelated-0";
+  assert.throws(() => validate(s));
+});
+for (const group of ["stream", "replication"]) {
+  test(group + " cannot replace background speech with an instruction", () => {
+    const s = study();
+    s[group].find((r) => r.case === "chat").case = "blue";
+    assert.throws(() => validate(s));
+  });
+}
+test("a live background control cannot redefine a click as success", () => {
+  const s = study();
+  const r = s.stream.find((x) => x.case === "chat");
+  r.target.clicks = ["Send"];
+  for (const x of [r, s.replication.find((x) => x.id === r.id)]) {
+    x.clicks = ["Send"];
+    x.passed = true;
+  }
+  assert.throws(() => validate(s));
+});
