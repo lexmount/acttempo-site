@@ -212,3 +212,20 @@ test("a live background control cannot redefine a click as success", () => {
   }
   assert.throws(() => validate(s));
 });
+
+test("Skydive task evidence must pair with a real Freefall input", () => {
+  const s = study();
+  s.skydiveWob[0].query = "A different task";
+  assert.throws(() => validate(s));
+});
+test("partial and timed rewards cannot exceed the raw score for a successful attempt", () => {
+  const s = study();
+  const row = s.skydiveWob.find((x) => x.raw === 1);
+  row.raw = 0;
+  assert.throws(() => validate(s));
+});
+test("a repeated short command cannot replace a missing observation", () => {
+  const s = study();
+  s.skydiveNotes[0] = s.skydiveNotes[1];
+  assert.throws(() => validate(s));
+});

@@ -125,6 +125,43 @@ export function validate(s) {
     s.wob.filter((r) => r.arm === "typed").map((r) => [r.id, r.reference]),
   );
   assert.equal(typed.size, 130);
+  complete(s.skydiveNotes, 21, (x) => x.id);
+  for (const x of s.skydiveNotes) {
+    assert(s.trials.some((r) => r.mode === "typed" && r.id === x.id));
+    assert(
+      Array.isArray(x.clicks) &&
+        x.clicks.every((c) => ["Blue", "Green", "Red", "Send"].includes(c)),
+    );
+    assert.equal(typeof x.note, "string");
+  }
+  complete(s.skydiveWob, 130, (x) => x.id);
+  for (const x of s.skydiveWob) {
+    assert(typed.has(x.id));
+    const ref = typed.get(x.id);
+    if (x.id === "enter-time")
+      assert.equal(x.query, ref.replace("8:04 PM", "20:04"));
+    else assert.equal(x.query, ref);
+    assert(
+      Number.isInteger(x.loads) &&
+        x.loads > 0 &&
+        Number.isInteger(x.ms) &&
+        x.ms >= 0,
+    );
+    assert(Number.isFinite(x.raw) && x.raw >= -1 && x.raw <= 1);
+    assert(
+      Number.isFinite(x.reward) &&
+        x.reward >= Math.min(0, x.raw) &&
+        x.reward <= Math.max(0, x.raw),
+    );
+    assert(Array.isArray(x.actions));
+    for (const point of x.actions)
+      assert(
+        point.length === 3 &&
+          point.every(Number.isInteger) &&
+          point[0] >= 0 &&
+          point[0] <= x.ms,
+      );
+  }
   for (const r of s.wob) {
     assert(
       ["audio", "typed"].includes(r.arm) &&
