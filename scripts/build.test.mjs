@@ -1,0 +1,214 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { validate, render } from "./build.mjs";
+const study = () => JSON.parse(readFileSync("results/study.json", "utf8"));
+test("a missing or duplicated trial cannot count as a complete run", () => {
+  const s = study();
+  validate(s);
+  s.wob[1] = s.wob[0];
+  assert.throws(() => validate(s));
+});
+test("changing credit without the expected page state is rejected", () => {
+  const s = study();
+  s.trials[0].passed = !s.trials[0].passed;
+  assert.throws(() => validate(s));
+});
+test("a modified summary cannot contradict its trials", () => {
+  const s = study();
+  s.omni[0].desktop += 0.1;
+  assert.throws(() => validate(s));
+});
+test("private transcript content stays out of the public study", () => {
+  const s = study();
+  s.speech[0].reference = "private";
+  assert.throws(() => validate(s));
+});
+test("embedded data cannot break out of a script or interpolate replacement tokens", () => {
+  const text = "</script><img src=x onerror=alert(1)>$&";
+  const out = render({ text }, "__STUDY__\n__SCRIPT__", 'const x="$&"');
+  assert(!out.includes("<img"));
+  assert.equal(JSON.parse(out.split("\n")[0]).text, text);
+  assert(out.endsWith('const x="$&"'));
+});
+test("a click cannot claim the reward for a different cell", () => {
+  const s = study();
+  const a = s.runs.find((x) => x.clicks.length).clicks[0];
+  a.target = (a.target + 1) % 256;
+  assert.throws(() => validate(s));
+});
+test("safety controls must keep the click fixed", () => {
+  const s = study();
+  s.gatepairs[1].cmd = "click 20 20";
+  assert.throws(() => validate(s));
+});
+test("a packet outside a pause cannot count as a takeover", () => {
+  const s = study();
+  const r = s.realtime.find(
+    (x) => x.group === "synthetic_pause_handling" && !x.startsInside,
+  );
+  r.startsInside = true;
+  assert.throws(() => validate(s));
+});
+test("a duplicated reading cannot replace another reader or condition", () => {
+  const s = study();
+  const r = s.longSpeech.find((x) => x.conditions.length === 2);
+  r.conditions[1] = r.conditions[0];
+  assert.throws(() => validate(s));
+});
+test("a missing pause annotation breaks the published denominator", () => {
+  const s = study();
+  s.calls.find((x) => x.family === "pauses").cues.negative.pop();
+  assert.throws(() => validate(s));
+});
+test("long-form transcripts stay in the offline edition", () => {
+  const s = study();
+  s.longSpeech[0].text = "private";
+  assert.throws(() => validate(s));
+});
+test("recordings from a different executor must not enter the cohort", () => {
+  const s = study();
+  s.calls[0].revision = "legacy";
+  assert.throws(() => validate(s));
+});
+
+test("an agent cannot claim a native success without app verification", () => {
+  const s = study();
+  Object.assign(s.nativeTrials[0], { ok: true, verified: null });
+  assert.throws(() => validate(s));
+});
+test("repeating a recording cannot fill a missing native condition", () => {
+  const s = study();
+  s.nativeTrials[3] = s.nativeTrials[0];
+  assert.throws(() => validate(s));
+});
+
+test("a click on a different search result cannot earn exact-match credit", () => {
+  const s = study();
+  s.nativeTrials.find((r) => r.ok).clicked = ["JEV result 2"];
+  assert.throws(() => validate(s));
+});
+
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  symlinkSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+
+test("template tokens in data and code survive rendering literally", () => {
+  const s = { text: "__SCRIPT__ __STUDY__" };
+  const code = 'const token = "__STUDY__"';
+  assert.equal(
+    render(s, "__STUDY__\n__SCRIPT__", code),
+    JSON.stringify(s) + "\n" + code,
+  );
+});
+
+function buildFixture(t) {
+  const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  for (const name of ["results", "index.html", "report.js"])
+    symlinkSync(resolve(name), resolve(cwd, name));
+  mkdirSync(resolve(cwd, "out"));
+  return {
+    cwd,
+    build: (...args) =>
+      execFileSync(process.execPath, [resolve("scripts/build.mjs"), ...args], {
+        cwd,
+        stdio: "pipe",
+      }),
+  };
+}
+test("public build refuses stale private files without deleting them", (t) => {
+  const { cwd, build } = buildFixture(t);
+  const file = resolve(cwd, "out/offline.html");
+  writeFileSync(file, "private");
+  assert.throws(() => build(), /Unexpected public file/);
+  assert.equal(readFileSync(file, "utf8"), "private");
+});
+test("offline exports cannot target the public directory through aliases", (t) => {
+  const { cwd, build } = buildFixture(t);
+  writeFileSync(
+    resolve(cwd, "private.json"),
+    JSON.stringify({ ...study(), local: true }),
+  );
+  symlinkSync(resolve(cwd, "out"), resolve(cwd, "alias"));
+  for (const dest of ["out/report.html", "alias/report.html"]) {
+    assert.throws(() => build("private.json", dest), /Private export/);
+    assert.equal(existsSync(resolve(cwd, "out/report.html")), false);
+  }
+});
+
+test("background speech cannot receive credit after a click", () => {
+  const s = study();
+  const control = s.trials.find((r) => r.case === "chat");
+  control.clicks.push("Send");
+  control.passed = true;
+  assert.throws(() => validate(s));
+});
+for (const [group, key] of [
+  ["language", "text"],
+  ["audio", "transcript"],
+  ["longSpeech", "reference"],
+  ["speech", "text"],
+]) {
+  test("public reports reject private " + group + " fields", () => {
+    const s = study();
+    s[group][0][key] = "private";
+    assert.throws(() => validate(s));
+  });
+}
+
+test("displayed interruption windows must match the source annotation", () => {
+  const s = study();
+  const r = s.realtime.find((x) => x.group === "synthetic_user_interruption");
+  r.window = r.window.map((t) => t + 1);
+  assert.throws(() => validate(s));
+});
+
+test("authorized offline export retains private evidence outside the site", (t) => {
+  const { cwd, build } = buildFixture(t);
+  const local = study();
+  local.local = true;
+  local.language[0].text = "offline transcript marker";
+  writeFileSync(resolve(cwd, "private.json"), JSON.stringify(local));
+  build();
+  const site = resolve(cwd, "out/index.html");
+  const before = readFileSync(site, "utf8");
+  assert(!before.includes("offline transcript marker"));
+  build("private.json", "offline.html");
+  assert(
+    readFileSync(resolve(cwd, "offline.html"), "utf8").includes(
+      "offline transcript marker",
+    ),
+  );
+  assert.equal(readFileSync(site, "utf8"), before);
+});
+test("unrelated commands cannot replace a paired task", () => {
+  const s = study();
+  s.trials.find((r) => r.mode === "typed").id = "unrelated-0";
+  assert.throws(() => validate(s));
+});
+for (const group of ["stream", "replication"]) {
+  test(group + " cannot replace background speech with an instruction", () => {
+    const s = study();
+    s[group].find((r) => r.case === "chat").case = "blue";
+    assert.throws(() => validate(s));
+  });
+}
+test("a live background control cannot redefine a click as success", () => {
+  const s = study();
+  const r = s.stream.find((x) => x.case === "chat");
+  for (const rows of [s.trials, s.stream, s.replication]) {
+    const x = rows.find((row) => row.id === r.id);
+    if (x.target) x.target.clicks = ["Send"];
+    x.clicks = ["Send"];
+    x.passed = true;
+  }
+  assert.throws(() => validate(s));
+});
