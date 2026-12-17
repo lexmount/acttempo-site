@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { validate, render } from "./build.mjs";
 const study = () => JSON.parse(readFileSync("results/study.json", "utf8"));
 test("a missing or duplicated trial cannot count as a complete run", () => {
@@ -138,6 +138,28 @@ test("offline exports cannot target the public directory through aliases", (t) =
     JSON.stringify({ ...study(), local: true }),
   );
   symlinkSync(resolve(cwd, "out"), resolve(cwd, "alias"));
-  for (const dest of ["out/report.html", "alias/report.html"])
+  for (const dest of ["out/report.html", "alias/report.html"]) {
     assert.throws(() => build("private.json", dest), /Private export/);
+    assert.equal(existsSync(resolve(cwd, "out/report.html")), false);
+  }
 });
+
+test("background speech cannot receive credit after a click", () => {
+  const s = study();
+  const control = s.trials.find((r) => r.case === "chat");
+  control.clicks.push("Send");
+  control.passed = true;
+  assert.throws(() => validate(s));
+});
+for (const [group, key] of [
+  ["language", "text"],
+  ["audio", "transcript"],
+  ["longSpeech", "reference"],
+  ["speech", "text"],
+]) {
+  test("public reports reject private " + group + " fields", () => {
+    const s = study();
+    s[group][0][key] = "private";
+    assert.throws(() => validate(s));
+  });
+}

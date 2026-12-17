@@ -18,6 +18,14 @@ function complete(rows, n, key) {
   assert.equal(new Set(rows.map(key)).size, n);
 }
 export function validate(s) {
+  if (!s.local) {
+    assert(!("images" in s));
+    for (const group of [s.speech, s.longSpeech, s.language, s.audio]) {
+      for (const row of group) {
+        assert(!("text" in row || "reference" in row || "transcript" in row));
+      }
+    }
+  }
   assert.equal(s.layout.template.base, "webstone-report");
   assert.equal(s.layout.template.variant, "diagnostic");
   complete(s.layout.pages, 11, (p) => p.key);
@@ -69,7 +77,6 @@ export function validate(s) {
         Number.isInteger(r.edits) &&
         r.edits >= 0,
     );
-    if (!s.local) assert(!("text" in r || "reference" in r));
   }
   const readings = s.longSpeech.flatMap((r) =>
     r.conditions.map((c) => [r.task, r.speaker, c]),
@@ -89,13 +96,19 @@ export function validate(s) {
   for (const mode of ["typed", "ptt", "listen"]) {
     const a = s.trials.filter((r) => r.mode === mode && r.case !== "chat");
     complete(a, 21, (r) => r.id);
-    for (const r of a) {
-      assert.equal(
-        r.passed,
-        r.note === r.target.note &&
-          JSON.stringify(r.clicks) === JSON.stringify(r.target.clicks),
-      );
-    }
+  }
+  const controls = s.trials.filter((r) => r.case === "chat");
+  complete(controls, 3, (r) => r.id);
+  for (const r of controls) {
+    assert.equal(r.mode, "listen");
+    assert.deepEqual(r.target, { clicks: [], note: "" });
+  }
+  for (const r of s.trials) {
+    assert.equal(
+      r.passed,
+      r.note === r.target.note &&
+        JSON.stringify(r.clicks) === JSON.stringify(r.target.clicks),
+    );
   }
   complete(s.wob, 260, (r) => r.arm + "/" + r.id);
   const typed = new Map(
@@ -147,7 +160,6 @@ export function validate(s) {
         r.edits >= 0,
     );
     assert(/^https:\/\/(github\.com|huggingface\.co)\//.test(r.url));
-    if (!s.local) assert(!("text" in r || "reference" in r));
   }
   complete(s.audio, 890, (r) => r.id);
   assert.equal(s.audio.filter((r) => Number.isInteger(r.requests)).length, 635);
