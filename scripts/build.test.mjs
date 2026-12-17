@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { validate, render } from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
+  skydiveSpoken: JSON.parse(readFileSync("results/spoken.json", "utf8")),
   skydiveVoice: JSON.parse(readFileSync("results/voice.json", "utf8")),
 });
 test("a missing or duplicated trial cannot count as a complete run", () => {
@@ -242,6 +243,19 @@ test("voice comparisons require matched clips, a clean page and a full observati
   ]) {
     const s = study();
     change(s.skydiveVoice[0]);
+    assert.throws(() => validate(s));
+  }
+});
+
+test("spoken runs require all tasks, matching source audio and events before grading", () => {
+  for (const change of [
+    (a) => a.pop(),
+    (a) => (a[0].sha256 = a[1].sha256),
+    (a) => a[0].actions.push([a[0].ms + 1, 0, 0]),
+    (a) => (a[0].query = a[1].query),
+  ]) {
+    const s = study();
+    change(s.skydiveSpoken);
     assert.throws(() => validate(s));
   }
 });

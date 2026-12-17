@@ -135,15 +135,22 @@ export function validate(s) {
     assert.equal(typeof x.note, "string");
   }
   complete(s.skydiveWob, 130, (x) => x.id);
-  for (const x of s.skydiveWob) {
+  complete(s.skydiveSpoken, 130, (x) => x.id);
+  for (const x of s.skydiveSpoken) {
+    const clip = s.wob.find((r) => r.arm === "audio" && r.id === x.id);
+    assert.match(x.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(x.sha256, clip.hash);
+    assert(Number.isInteger(x.playbackMs) && x.playbackMs > 0);
+  }
+  for (const x of [...s.skydiveWob, ...s.skydiveSpoken]) {
     assert(typed.has(x.id));
     const ref = typed.get(x.id);
     if (x.id === "enter-time")
       assert.equal(x.query, ref.replace("8:04 PM", "20:04"));
     else assert.equal(x.query, ref);
     assert(
-      Number.isInteger(x.loads) &&
-        x.loads > 0 &&
+      (!s.skydiveWob.includes(x) ||
+        (Number.isInteger(x.loads) && x.loads > 0)) &&
         Number.isInteger(x.ms) &&
         x.ms >= 0,
     );
@@ -372,6 +379,7 @@ if (
 ) {
   const read = (p) => readFileSync(p, "utf8");
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
+  if (!s.local) s.skydiveSpoken = JSON.parse(read("results/spoken.json"));
   if (!s.local) s.skydiveVoice = JSON.parse(read("results/voice.json"));
   validate(s);
   assert.equal(!!s.local, !!process.argv[3]);
