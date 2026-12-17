@@ -440,8 +440,8 @@ function coverage(section, id) {
     lead(
       t("Benchmark coverage", "评测覆盖范围"),
       t(
-        "No benchmark has matched product runs for both agents. An empty result means no trial, never a failed task.",
-        "目前没有一项基准同时具备两款产品的同条件运行结果。未运行的任务不计为失败。",
+        "Both products completed a MiniWoB++ evaluation at one seed. An empty result means no trial, never a failed task.",
+        "两款产品均已完成 MiniWoB++ 单种子全量测试。未运行的任务不计为失败。",
       ),
     ) +
     tracks
@@ -453,7 +453,9 @@ function coverage(section, id) {
             items.map(([name, url, desc, measured]) => [
               link(url, name),
               wrap(desc),
-              missing,
+              name === "MiniWoB++"
+                ? jump("gui/paired", t("130 tasks", "130 题"))
+                : missing,
               measured || missing,
             ]),
           ),
@@ -471,18 +473,183 @@ function coverage(section, id) {
   );
 }
 
+function pairedTasks() {
+  const byId = new Map(S.skydiveWob.map((x) => [x.id, x]));
+  return S.wob
+    .filter((x) => x.arm === "typed")
+    .map((x) => {
+      const sky = byId.get(x.id);
+      return { ...x, sky, full: sky.raw === 1 };
+    });
+}
+function pairedOverview() {
+  const pairs = pairedTasks(),
+    same = pairs.filter((x) => x.reference === x.sky.query);
+  const stops = pairs.filter(
+    (x) =>
+      x.status === "stopped" && x.trace.some((s) => s.startsWith("DENIED ")),
+  );
+  const score = (rows) => [total(rows, "full"), total(rows)];
+  const other = pairs.filter((x) => !stops.includes(x));
+  const notes = S.trials.filter((x) => x.mode === "typed");
+  const observed = S.skydiveNotes.map((x) => {
+    const r = notes.find((y) => x.id === y.id);
+    return {
+      ...x,
+      passed:
+        r.target.note === x.note &&
+        JSON.stringify(r.target.clicks) === JSON.stringify(x.clicks),
+    };
+  });
+  return panel(
+    h(t("MiniWoB++ · full credit", "MiniWoB++ · 满分任务数")) +
+      table(
+        [t("Task set", "任务范围"), "Skydive · Safari", "Freefall · Chrome"],
+        [
+          [t("All tasks", "全部任务"), ...score(pairs)],
+          [t("Identical wording", "题面逐字相同"), ...score(same)],
+          [
+            t("Freefall denied an action", "Freefall 拒绝操作"),
+            ...score(stops),
+          ],
+          [t("Remaining tasks", "其余任务"), ...score(other)],
+        ],
+      ) +
+      "<p>" +
+      t(
+        `Freefall stopped at a safety check on ${stops.length} tasks. Skydive earned full credit on ${sum(stops, "full")} of them. A blocked action counts as an unfinished task here. These simulated pages do not establish whether approving a similar action in a real app would be safe.`,
+        `Freefall 有 ${stops.length} 题因安全检查中止，其中 ${sum(stops, "full")} 题 Skydive 得了满分。这里按任务是否完成计分。在模拟网页上完成任务，不能证明在真实应用中执行类似操作是安全的。`,
+      ) +
+      "</p>" +
+      "<p>" +
+      t(
+        "Both agents faced seed 1. Skydive read the page in Safari. Freefall received the task text and screenshots in Chrome, with a three-turn limit. This comparison includes the effects of the browser, permissions and action budget.",
+        "两组均使用种子 1。Skydive 在 Safari 读题，Freefall 在 Chrome 接收任务文本与截图，最多规划三轮。浏览器、权限和操作预算都会影响成绩。",
+      ) +
+      "</p>" +
+      jump("gui/paired", t("Compare each task", "逐题对照")) +
+      " · " +
+      jump("gui/typed/enter-time", t("Time format exception", "时间格式差异")) +
+      h(t("Short commands · separate check", "短指令 · 单独测试")) +
+      "<p>" +
+      t(
+        `On seven commands repeated three times, Skydive completed ${total(observed)} and Freefall ${total(notes)}. Both the click order and the final note had to match.`,
+        `七条指令各重复三次，Skydive 完成 ${total(observed)}，Freefall 完成 ${total(notes)}。点击顺序和便签内容必须同时正确。`,
+      ) +
+      "</p>" +
+      jump("actions/paired", t("Inspect all commands", "核对每次操作")),
+  );
+}
+function pairedNotes() {
+  return (
+    lead(
+      t("Short commands", "短指令"),
+      t(
+        "Each request started on an empty page. Send only updated a local click history.",
+        "每次从空白便签开始。Send 只在页面上记录点击。",
+      ),
+    ) +
+    table(
+      [t("Trial", "轮次"), t("Request", "指令"), "Skydive", "Freefall"],
+      S.skydiveNotes.map((x) => {
+        const r = S.trials.find((y) => y.mode === "typed" && x.id === y.id);
+        const observed = (y) =>
+          wrap([...y.clicks, y.note].filter(Boolean).join(" → ") || "–");
+        return [
+          jump("actions/typed/" + r.id, r.id),
+          wrap(r.reference),
+          observed(x),
+          observed(r),
+        ];
+      }),
+    ) +
+    jump("home", t("Overview", "概览"))
+  );
+}
+function pairExplorer() {
+  const rows = pairedTasks().map((x) => ({
+    ...x,
+    skyResult: x.full ? "pass" : "miss",
+    freefallResult: x.passed ? "pass" : "miss",
+  }));
+  return (
+    lead(
+      "MiniWoB++",
+      t(
+        "Only a raw terminal reward of 1 earns full credit. Select a task to inspect both runs.",
+        "首次终局的原始奖励为 1 才算满分。点击任务名可查看双方记录。",
+      ),
+    ) +
+    panel(
+      t(
+        "Skydive was asked to complete the visible instruction without leaving the simulation. Freefall received the instruction directly. Both used 2× page zoom and a 65-second page timer. Reloading restarts the timer. The first saved result stands. The time entry task shows 20:04 in Safari and 8:04 PM in Chrome.",
+        "Skydive 按要求在模拟页内读题完成操作，Freefall 直接收到任务文本。两组页面均放大两倍，限时 65 秒。重新加载会重置计时，计分取首次保存的终局。时间输入题在 Safari 显示 20:04，Chrome 显示 8:04 PM。",
+      ),
+    ) +
+    explorer(
+      rows,
+      [
+        ["skyResult", "Skydive"],
+        ["freefallResult", "Freefall"],
+        ["status", t("Freefall state", "Freefall 状态")],
+      ],
+      [
+        t("Task", "任务"),
+        "Skydive",
+        "Freefall",
+        t("Freefall state", "Freefall 状态"),
+      ],
+      (x) => [
+        jump("gui/typed/" + x.id, x.id),
+        badge(x.full, String(x.sky.raw)),
+        badge(x.passed, x.done ? String(x.reward) : t("No reward", "未判分")),
+        e(x.status),
+      ],
+    )
+  );
+}
+function skyDetail(id) {
+  const x = S.skydiveWob.find((r) => r.id === id);
+  return (
+    panel(
+      h("Skydive · Safari") +
+        wrap(x.query) +
+        "<p>" +
+        t("Raw reward", "原始奖励") +
+        " " +
+        badge(x.raw === 1, String(x.raw)) +
+        " · " +
+        t("Page loads", "页面加载次数") +
+        " " +
+        x.loads +
+        "</p><details><summary>" +
+        t("Click coordinates · ms, x, y", "点击记录 · 毫秒、横坐标、纵坐标") +
+        "</summary>" +
+        pre(x.actions) +
+        "</details>" +
+        jump("gui/paired", t("All comparisons", "全部对照")),
+    ) + h("Freefall · Chrome")
+  );
+}
+
 function home() {
   const a = S.wob.filter((r) => r.arm === "typed"),
     b = S.wob.filter((r) => r.arm === "audio");
   return (
-    '<div class="tag">' + t("Benchmarking how AI agents see, hear, and act.", "评测 AI 代理如何看懂屏幕、听懂指令并完成操作。") + "</div>" +
+    '<div class="tag">' +
+    t(
+      "Benchmarking how AI agents see, hear, and act.",
+      "评测 AI 代理如何看懂屏幕、听懂指令并完成操作。",
+    ) +
+    "</div>" +
     lead(
       "Skydive &amp; Freefall",
       t(
-        "How quickly can an agent react to a moving target? Can it tell a request from a passing comment? We measured both behaviors separately.",
-        "目标移动后，代理多久能点中它？听到一句闲聊，代理能否判断该不该动手？这两项能力分开评估。",
+        "Which browser tasks can each agent finish? Compare the page rewards, then inspect the clicks and safety decisions behind each result.",
+        "两款代理分别能完成哪些浏览器任务？从页面判分出发，逐题查看点击记录和安全决策。",
       ),
     ) +
+    pairedOverview() +
     panel(
       jump(
         "actions/native",
@@ -500,8 +667,8 @@ function home() {
         ) +
         "</b><p>" +
         t(
-          "Skydive appears only in published footage. Freefall ran in isolated sessions. Neither product has a full desktop score, and no paired ranking is available.",
-          "Skydive 数据来自公开录像，Freefall 数据来自独立测试。两款产品都没有完整桌面任务成绩，现有证据不足以排名。",
+          "Both products ran MiniWoB++ and the short commands. The desktop and speech benchmarks have no paired scores.",
+          "两款产品都实测了 MiniWoB++ 和短指令。桌面系统与语音基准还没有双方可比成绩。",
         ) +
         "</p>" +
         jump("coverage", t("Compare evidence by benchmark", "按基准查看证据")),
@@ -784,6 +951,7 @@ function nativeStudy() {
 }
 
 function actions(filter, id) {
+  if (filter === "paired") return pairedNotes();
   if (filter === "native") return nativeStudy();
   const r = S.trials.find((x) => x.id === id && x.mode === filter);
   if (r)
@@ -905,13 +1073,15 @@ function gateEvidence() {
   );
 }
 function gui(arm, id) {
+  if (arm === "paired") return pairExplorer();
   const r = S.wob.find((x) => x.id === id && x.arm === arm);
   if (r)
     return details(
       "gui/" + arm,
       r.id,
       r,
-      "<p>" +
+      skyDetail(r.id) +
+        "<p>" +
         mode(arm) +
         " · " +
         badge(r.passed) +
@@ -977,6 +1147,10 @@ function gui(arm, id) {
   ];
   const differences = same.filter(([x, y]) => x.passed !== y.passed).length;
   return (
+    jump(
+      "gui/paired",
+      t("Compare Skydive and Freefall", "对照 Skydive 与 Freefall"),
+    ) +
     lead(
       "MiniWoB++",
       t(
@@ -1596,8 +1770,8 @@ function methods() {
     item(
       "Skydive",
       t(
-        "OpenAI describes continuous desktop video and direct audio tokens. Its reported 17× and 26× speedups measure reacting to new visual information with a click, relative to its own earlier product. Those figures do not measure total task time. This study has no locally observed Skydive trial.",
-        "OpenAI 介绍的输入包括连续桌面视频和直接送入模型的音频。官方 17 倍和 26 倍的提速衡量看到新画面后点击的速度，比较对象是自己的旧版功能，不代表整个任务的用时。本研究没有本机 Skydive 试次。",
+        "OpenAI describes continuous desktop video and direct audio tokens. Its reported 17× and 26× speedups measure reacting to new visual information with a click, relative to its own earlier product. Those figures do not measure total task time. For local tests, the Mac app used typed instructions and a visible Safari window. The 21 short trials began with a cleared page. Each MiniWoB++ task used the same instruction to follow the visible prompt and stay on the simulated page.",
+        "OpenAI 介绍的输入包括连续桌面视频和直接送入模型的音频。官方 17 倍和 26 倍的提速衡量看到新画面后点击的速度，比较对象是自己的旧版功能，不代表整个任务的用时。本地测试通过 Mac 应用输入文字，操作 Safari。21 次短任务每次重置页面。MiniWoB++ 统一要求按可见题面执行并留在模拟网页内。",
       ),
       "Meet Skydive",
       official,
