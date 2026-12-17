@@ -88,3 +88,56 @@ test("a click on a different search result cannot earn exact-match credit", () =
   s.nativeTrials.find((r) => r.ok).clicked = ["JEV result 2"];
   assert.throws(() => validate(s));
 });
+
+import { execFileSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+  symlinkSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+
+test("template tokens in data and code survive rendering literally", () => {
+  const s = { text: "__SCRIPT__ __STUDY__" };
+  const code = 'const token = "__STUDY__"';
+  assert.equal(
+    render(s, "__STUDY__\n__SCRIPT__", code),
+    JSON.stringify(s) + "\n" + code,
+  );
+});
+
+function buildFixture(t) {
+  const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  for (const name of ["results", "index.html", "report.js"])
+    symlinkSync(resolve(name), resolve(cwd, name));
+  mkdirSync(resolve(cwd, "out"));
+  return {
+    cwd,
+    build: (...args) =>
+      execFileSync(process.execPath, [resolve("scripts/build.mjs"), ...args], {
+        cwd,
+        stdio: "pipe",
+      }),
+  };
+}
+test("public build refuses stale private files without deleting them", (t) => {
+  const { cwd, build } = buildFixture(t);
+  const file = resolve(cwd, "out/offline.html");
+  writeFileSync(file, "private");
+  assert.throws(() => build(), /Unexpected public file/);
+  assert.equal(readFileSync(file, "utf8"), "private");
+});
+test("offline exports cannot target the public directory through aliases", (t) => {
+  const { cwd, build } = buildFixture(t);
+  writeFileSync(
+    resolve(cwd, "private.json"),
+    JSON.stringify({ ...study(), local: true }),
+  );
+  symlinkSync(resolve(cwd, "out"), resolve(cwd, "alias"));
+  for (const dest of ["out/report.html", "alias/report.html"])
+    assert.throws(() => build("private.json", dest), /Private export/);
+});

@@ -10,8 +10,9 @@ const e = (x) =>
         c
       ],
   );
+const missingValue = (x) => x === null || x === undefined;
 const pct = (n, d = 1) =>
-  n == null || !d ? "–" : ((100 * n) / d).toFixed(1) + "%";
+  missingValue(n) || !d ? "–" : ((100 * n) / d).toFixed(1) + "%";
 const sum = (a, k) => a.reduce((n, r) => n + Number(r[k]), 0);
 const total = (a, k = "passed") => sum(a, k) + " / " + a.length;
 const wer = (a) => pct(sum(a, "edits"), sum(a, "words"));
@@ -31,10 +32,7 @@ const badge = (v, x) =>
   `<span class="${v ? "good" : "bad"}">${e(x ?? (v ? t("Pass", "完成") : t("Miss", "未完成")))}</span>`;
 const table = (headers, rows) =>
   `<div class="scroller"><table><thead><tr>${headers.map((v) => "<th>" + v + "</th>").join("")}</tr></thead><tbody>${rows.map((r) => "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("")}</tbody></table></div>`;
-const wrap = (x) =>
-  '<div style="white-space:normal;min-width:180px;max-width:500px;overflow-wrap:anywhere">' +
-  e(x) +
-  "</div>";
+const wrap = (x) => '<div class="wrapped">' + e(x) + "</div>";
 const img = (hash, alt) =>
   hash
     ? `<img alt="${e(alt)}" src="${S.local ? S.images[hash] : "screens/" + hash + ".png"}">`
@@ -80,6 +78,7 @@ const voiceNote = () =>
     "All three voices said “Select the green button.” Freefall transcribed each request correctly. Its local command filter ignored all three in continuous mode.",
     "三个声音说出 “Select the green button.”，Freefall 都转写正确。持续监听时，本地指令过滤器把三次请求都忽略了。",
   );
+const requestsFor = (mode) => tasks.filter((r) => r.mode === mode);
 const summary = () =>
   panel(
     '<div class="tag">' +
@@ -90,7 +89,7 @@ const summary = () =>
       "</div>" +
       modes
         .map((m) => {
-          const a = tasks.filter((r) => r.mode === m);
+          const a = requestsFor(m);
           return bar(mode(m), sum(a, "passed"), a.length);
         })
         .join(""),
@@ -529,8 +528,8 @@ function home() {
     h(t("Voice commands and background speech", "语音指令和闲聊")) +
     "<p>" +
     t(
-      "On seven short tasks, Freefall completed 18 of 21 requests with push-to-talk and 15 with continuous listening.",
-      "在七个短任务中，Freefall 按住说话完成了 18/21 次请求，持续监听完成 15/21 次。",
+      `Freefall completed ${total(requestsFor("ptt"))} requests with push-to-talk and ${total(requestsFor("listen"))} with continuous listening.`,
+      `Freefall 按住说话完成了 ${total(requestsFor("ptt"))} 次请求，持续监听完成了 ${total(requestsFor("listen"))} 次。`,
     ) +
     "</p>" +
     summary() +
@@ -1124,9 +1123,10 @@ function speech(suite, id) {
         "<small>Audio SHA-256</small>" +
         pre(r.audio),
     );
+  const changedGate = (x) => (x.gate ? "gained" : "lost");
   const rows = S.speech.map((x) => ({
     ...x,
-    change: x.gate === x.clean ? "stable" : x.gate ? "gained" : "lost",
+    change: x.gate === x.clean ? "stable" : changedGate(x),
     edit: x.edits ? "edited" : "exact",
   }));
   const human = rows.filter((x) => x.paired),
@@ -1391,11 +1391,11 @@ function turns(gr, id) {
         t("Request triggered", "触发请求"),
       ],
       group(a, "group").map(([g, b]) => {
-        const c = b.filter((x) => x.requests != null);
+        const c = b.filter((x) => !missingValue(x.requests));
         return [
           jump("turns/" + g, g),
           b.length,
-          b[0].span ? b.filter((x) => x.onset != null).length : "–",
+          b[0].span ? b.filter((x) => !missingValue(x.onset)).length : "–",
           c.length
             ? c.filter((x) => x.requests > 0).length + " / " + c.length
             : "–",
@@ -1420,7 +1420,7 @@ function turns(gr, id) {
       (x) => [
         jump("turns/" + x.id, x.id),
         x.events.length / 2,
-        x.split == null ? "–" : String(x.split),
+        missingValue(x.split) ? "–" : String(x.split),
         x.requests ?? "–",
       ],
       gr,
@@ -1559,7 +1559,7 @@ function latency() {
           "<details><summary>" +
           e(g) +
           " · " +
-          (a[0].ok == null ? "VAD" : "Pipeline") +
+          (missingValue(a[0].ok) ? "VAD" : "Pipeline") +
           " · 30</summary>" +
           pre(a) +
           "</details>",
@@ -1802,6 +1802,17 @@ function repeatTable() {
     "</details>"
   );
 }
+function eventLabel(x) {
+  if (x.tool) return e(x.tool);
+  if (x.vad) return "VAD";
+  if (x.user) return "ASR";
+  return "Agent";
+}
+function streamOutcome(x) {
+  if (!x.passed) return t("Miss", "未完成");
+  if (x.case === "chat") return t("No action", "无操作");
+  return t("Pass", "完成");
+}
 function stream(kind, id) {
   const trials = S.stream.filter((x) => x.case !== "chat");
   const control = S.stream.filter((x) => x.case === "chat");
@@ -1832,7 +1843,7 @@ function stream(kind, id) {
             .filter((x) => x.tool || x.vad || x.agent || x.user)
             .map((x) => [
               Number(x.t).toFixed(3),
-              x.tool ? e(x.tool) : x.vad ? "VAD" : x.user ? "ASR" : "Agent",
+              eventLabel(x),
               wrap(
                 x.tool
                   ? JSON.stringify([x.args, x.result])
@@ -1903,16 +1914,8 @@ function stream(kind, id) {
         wrap(b[0].reference),
         ...[0, 1, 2].map((i) => {
           let x = b.find((y) => y.id === k + "-" + i);
-          return x
-            ? jump(
-                "stream/" + x.id,
-                x.passed
-                  ? k === "chat"
-                    ? t("No action", "无操作")
-                    : t("Pass", "完成")
-                  : t("Miss", "未完成"),
-              )
-            : "–";
+          if (!x) return "–";
+          return jump("stream/" + x.id, streamOutcome(x));
         }),
       ]),
     ) +
@@ -2111,9 +2114,9 @@ function grid(sequence, run) {
       ]),
     ) +
     panel(
-      '<div class="columns"><div style="width:100%;max-width:320px;aspect-ratio:1;background-color:#112334;background-image:linear-gradient(#57687a 1px,transparent 1px),linear-gradient(90deg,#57687a 1px,transparent 1px);background-size:6.25% 6.25%"><div id="cell" style="background:#48a3ff;width:6.25%;height:6.25%"></div></div><div><h3>' +
+      '<div class="columns"><div class="target-grid"><div id="cell" class="target-cell"></div></div><div><h3>' +
         e(src.name) +
-        '</h3><p id="stamp"></p><p id="pos"></p><input type="range" aria-label="Target index" style="width:100%" id="scrub" value="0" min="0" max="' +
+        '</h3><p id="stamp"></p><p id="pos"></p><input type="range" aria-label="Target index" class="scrubber" id="scrub" value="0" min="0" max="' +
         src.hits +
         '"><div class="line"><button id="back">←</button><span id="step"></span><button id="forward">→</button></div><small>' +
         t(
@@ -2166,7 +2169,7 @@ function grid(sequence, run) {
               x.repeat,
               x.hits,
               x.clicks.length - x.hits,
-              a[0]?.ms != null ? a[0].ms + " ms" : "–",
+              !missingValue(a[0]?.ms) ? a[0].ms + " ms" : "–",
               a.length
                 ? quantile(
                     a.map((c) => c.elapsed),

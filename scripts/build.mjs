@@ -4,7 +4,11 @@ import {
   mkdirSync,
   copyFileSync,
   existsSync,
+  lstatSync,
+  readdirSync,
+  realpathSync,
 } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -261,9 +265,34 @@ export function validate(s) {
   }
 }
 export function render(s, html, script) {
-  return html
-    .replace("__STUDY__", () => JSON.stringify(s).replaceAll("<", "\\u003c"))
-    .replace("__SCRIPT__", () => script);
+  const data = JSON.stringify(s).replaceAll("<", "\\u003c");
+  return html.replace(/__STUDY__|__SCRIPT__/g, (token) =>
+    token === "__SCRIPT__" ? script : data,
+  );
+}
+function checkDirectory(dir, allowed) {
+  const stat = lstatSync(dir, { throwIfNoEntry: false });
+  if (!stat) return;
+  assert(stat.isDirectory(), "Expected a public directory");
+  for (const name of readdirSync(dir)) {
+    if (dir === "out" && name === "screens") continue;
+    const file = lstatSync(dir + "/" + name);
+    assert(
+      allowed.has(name) && file.isFile() && file.nlink === 1,
+      "Unexpected public file: " + name,
+    );
+  }
+}
+function checkPrivate(file) {
+  const dir = realpathSync(dirname(file));
+  const root = existsSync("out") ? realpathSync("out") : resolve("out");
+  const stat = lstatSync(file, { throwIfNoEntry: false });
+  assert(
+    dir !== root &&
+      !dir.startsWith(root + sep) &&
+      (!stat || (stat.isFile() && stat.nlink === 1)),
+    "Private export must stay outside out/",
+  );
 }
 if (
   process.argv[1] &&
@@ -273,8 +302,8 @@ if (
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
   validate(s);
   assert.equal(!!s.local, !!process.argv[3]);
-  if (!s.local) {
-    mkdirSync("out/screens", { recursive: true });
+  if (s.local) checkPrivate(process.argv[3]);
+  else {
     const refs = new Set(
       [
         ...s.stream.map((r) => r.image),
@@ -282,6 +311,9 @@ if (
         ...s.wob.flatMap((r) => [r.before, r.after]),
       ].filter(Boolean),
     );
+    checkDirectory("out", new Set(["index.html"]));
+    checkDirectory("out/screens", new Set([...refs].map((h) => h + ".png")));
+    mkdirSync("out/screens", { recursive: true });
     for (const h of refs) {
       assert(/^[0-9a-f]{64}$/.test(h));
       const file = "screens/" + h + ".png";
