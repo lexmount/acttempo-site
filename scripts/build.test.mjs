@@ -204,8 +204,9 @@ for (const group of ["stream", "replication"]) {
 test("a live background control cannot redefine a click as success", () => {
   const s = study();
   const r = s.stream.find((x) => x.case === "chat");
-  r.target.clicks = ["Send"];
-  for (const x of [r, s.replication.find((x) => x.id === r.id)]) {
+  for (const rows of [s.trials, s.stream, s.replication]) {
+    const x = rows.find((row) => row.id === r.id);
+    if (x.target) x.target.clicks = ["Send"];
     x.clicks = ["Send"];
     x.passed = true;
   }
