@@ -537,7 +537,9 @@ function pairedOverview() {
         `七条指令各重复三次，Skydive 完成 ${total(observed)}，Freefall 完成 ${total(notes)}。点击顺序和便签内容必须同时正确。`,
       ) +
       "</p>" +
-      jump("actions/paired", t("Inspect all commands", "核对每次操作")),
+      jump("actions/paired", t("Inspect all commands", "核对每次操作")) +
+      voiceSummary() +
+      jump("stream/paired", t("Compare all recordings", "逐条对照录音")),
   );
 }
 function pairedNotes() {
@@ -667,8 +669,8 @@ function home() {
         ) +
         "</b><p>" +
         t(
-          "Both products ran MiniWoB++ and the short commands. The desktop and speech benchmarks have no paired scores.",
-          "两款产品都实测了 MiniWoB++ 和短指令。桌面系统与语音基准还没有双方可比成绩。",
+          "Both products ran MiniWoB++ and short typed and spoken commands. The desktop and speech benchmarks have no paired scores.",
+          "两款产品都实测了 MiniWoB++ 和文字、语音短指令。桌面系统与语音基准还没有双方可比成绩。",
         ) +
         "</p>" +
         jump("coverage", t("Compare evidence by benchmark", "按基准查看证据")),
@@ -1987,7 +1989,80 @@ function streamOutcome(x) {
   if (x.case === "chat") return t("No action", "无操作");
   return t("Pass", "完成");
 }
+function voicePairs() {
+  return S.stream.map((r) => {
+    const sky = S.skydiveVoice.find((x) => x.id === r.id);
+    const state = sky.observations.filter((o) => o.ms <= 8000).at(-1);
+    const passed =
+      state.note === r.target.note &&
+      JSON.stringify(state.clicks) === JSON.stringify(r.target.clicks);
+    return { r, sky, state, passed };
+  });
+}
+function voiceSummary() {
+  const rows = voicePairs();
+  return (
+    h(t("Recorded speech", "录音指令")) +
+    table(
+      [t("Outcome", "结果"), "Skydive", "Freefall Live"],
+      [false, true].map((control) => {
+        const set = rows.filter((x) => (x.r.case === "chat") === control);
+        return [
+          control
+            ? t("No action during conversation", "闲聊时未操作")
+            : t("Commands completed", "指令完成"),
+          total(set),
+          total(set.map((x) => x.r)),
+        ];
+      }),
+    )
+  );
+}
+function voiceReport() {
+  const outcome = (r) =>
+    e(
+      [...r.clicks, r.note].filter(Boolean).join(" → ") ||
+        t("No action", "无操作"),
+    );
+  return (
+    lead(
+      t("Same recordings, different errors", "同一批录音，两种失误"),
+      t(
+        "Skydive clicked Blue before Green in all three spoken corrections. Freefall Live clicked only Green, but clicked Blue during all three conversations that required no action.",
+        "三次口头改指令，Skydive 都先点蓝色再点绿色。Freefall Live 每次都只点绿色，但三次闲聊时都误点了蓝色。",
+      ),
+    ) +
+    panel(
+      voiceSummary() +
+        "<p>" +
+        t(
+          "Each of eight English prompts used three synthetic voices. Skydive listened through BlackHole in one session. Freefall Live received the source recordings in separate sessions. Each page started empty. The click sequence and note had to match within eight seconds of playback ending. Send only logged a click.",
+          "八条英文录音各用三种合成声音。Skydive 在同一会话中通过 BlackHole 收音，Freefall Live 分会话接收原始音频。每次重置网页，按播放结束后八秒内的点击顺序和便签内容判分。Send 只记录点击。",
+        ) +
+        "</p>" +
+        t(
+          "Open a recording to inspect its target, page events and Freefall trace.",
+          "点击录音编号查看目标、网页事件与 Freefall 记录。",
+        ) +
+        table(
+          [
+            t("Recording", "录音"),
+            t("Target", "目标"),
+            "Skydive",
+            "Freefall Live",
+          ],
+          voicePairs().map(({ r, state, passed }) => [
+            jump("stream/" + r.id, r.id) + " · " + e(r.voice),
+            outcome(r.target),
+            badge(passed) + " " + outcome(state),
+            badge(r.passed) + " " + outcome(r),
+          ]),
+        ),
+    )
+  );
+}
 function stream(kind, id) {
+  if (kind === "paired") return voiceReport();
   const trials = S.stream.filter((x) => x.case !== "chat");
   const control = S.stream.filter((x) => x.case === "chat");
   const r = S.stream.find((x) => x.id === kind);
@@ -2010,6 +2085,16 @@ function stream(kind, id) {
         panel(t("Observed", "结果") + pre({ clicks: r.clicks, note: r.note })) +
         "</div>" +
         img(r.image, "Final state") +
+        h("Skydive") +
+        jump("stream/paired", t("All recordings", "全部录音")) +
+        "<p>" +
+        t(
+          "Page observations in milliseconds relative to playback end. Negative values fall during or before playback. The last sample confirms the page state after the cutoff.",
+          "时间以播放结束为零点，单位为毫秒。负数表示播放结束前。末行用于核对截止后的页面状态。",
+        ) +
+        "</p>" +
+        pre(S.skydiveVoice.find((x) => x.id === r.id)) +
+        h("Freefall Live") +
         h(t("Session timeline", "会话时间线")) +
         table(
           ["s", t("Event", "事件"), t("Content", "内容")],
@@ -2062,11 +2147,12 @@ function stream(kind, id) {
       ),
     ) +
     panel(
-      bar(
-        t("Live · voice + screen", "实时语音与画面"),
-        sum(trials, "passed"),
-        trials.length,
-      ),
+      jump("stream/paired", t("Compare with Skydive", "与 Skydive 对照")) +
+        bar(
+          t("Live · voice + screen", "实时语音与画面"),
+          sum(trials, "passed"),
+          trials.length,
+        ),
     ) +
     "<p>" +
     t("Live completed ", "实时模式完成 ") +

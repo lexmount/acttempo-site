@@ -229,3 +229,16 @@ test("a repeated short command cannot replace a missing observation", () => {
   s.skydiveNotes[0] = s.skydiveNotes[1];
   assert.throws(() => validate(s));
 });
+test("voice comparisons require matched clips, a clean page and a full observation window", () => {
+  for (const change of [
+    (x) => (x.id = "other"),
+    (x) => (x.observations[0].note = "prior"),
+    (x) => (x.observations.at(-1).ms = 7900),
+    (x) => (x.observations[1].ms = -99999),
+    (x) => (x.sha256 = "missing"),
+  ]) {
+    const s = study();
+    change(s.skydiveVoice[0]);
+    assert.throws(() => validate(s));
+  }
+});
