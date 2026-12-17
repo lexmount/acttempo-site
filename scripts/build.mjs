@@ -18,6 +18,23 @@ export function validate(s) {
   assert.equal(s.layout.template.variant, "diagnostic");
   complete(s.layout.pages, 11, (p) => p.key);
   for (const p of s.layout.pages) assert.equal(p.route, "#" + p.key);
+  complete(s.nativeTrials, 12, (r) => [r.mode, r.variant, r.run].join("/"));
+  for (const r of s.nativeTrials) {
+    assert(
+      ["planner", "live"].includes(r.mode) &&
+        ["short", "spelled"].includes(r.variant),
+    );
+    assert([1, 2, 3].includes(r.run));
+    assert.equal(r.ok, r.verified !== null);
+    if (r.ok) {
+      assert.equal(r.clicked.at(-1), "Jev result 2");
+      assert(Number.isFinite(r.verified) && Number.isFinite(r.speech_end));
+      assert.equal(
+        r.end_to_verified_ms,
+        Math.round((r.verified - r.speech_end) * 1000),
+      );
+    } else assert.equal(r.end_to_verified_ms, null);
+  }
   complete(s.calls, 45, (r) => r.id);
   const end = s.calls.filter((r) =>
     ["pauses", "turn_ends", "long_turns"].includes(r.family),
@@ -29,7 +46,10 @@ export function validate(s) {
   ])
     assert.equal(end.flatMap((x) => x.cues[label]).length, n);
   for (const x of s.calls) {
-    assert.equal(x.revision, "97554b6c846f530e557fcd548240658c7fc07b65dace4f531a5cdd29f025b78c");
+    assert.equal(
+      x.revision,
+      "d8cbc159111e3e5f009d9a090b181b7a2e8fda1b6b3020419933d848fac4d99c",
+    );
     assert(
       x.events.length &&
         x.seconds > 0 &&

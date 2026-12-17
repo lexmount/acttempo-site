@@ -71,3 +71,20 @@ test("recordings from a different executor must not enter the cohort", () => {
   s.calls[0].revision = "legacy";
   assert.throws(() => validate(s));
 });
+
+test("an agent cannot claim a native success without app verification", () => {
+  const s = study();
+  Object.assign(s.nativeTrials[0], { ok: true, verified: null });
+  assert.throws(() => validate(s));
+});
+test("repeating a recording cannot fill a missing native condition", () => {
+  const s = study();
+  s.nativeTrials[3] = s.nativeTrials[0];
+  assert.throws(() => validate(s));
+});
+
+test("a click on a different search result cannot earn exact-match credit", () => {
+  const s = study();
+  s.nativeTrials.find((r) => r.ok).clicked = ["JEV result 2"];
+  assert.throws(() => validate(s));
+});

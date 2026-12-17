@@ -1,6 +1,6 @@
-# OSStone Site
+# OStone Site
 
-Explore English-language computer-use evaluations from [OSStone](https://github.com/lexmount/osstone). Compare inputs, open a task to inspect its events, or follow a recording back to its source. Every view has a shareable URL.
+Explore English-language computer-use evaluations from [OStone](https://github.com/lexmount/ostone). Compare inputs, open a task to inspect its events, or follow a recording back to its source. Every view has a shareable URL.
 
 ## Local preview
 
@@ -12,7 +12,7 @@ node scripts/build.mjs
 python3 -m http.server 8080 --directory out
 ```
 
-The build validates trial identities, paired instructions, sample counts, task-level scores and screenshot digests. Only the files under `out/` belong on Cloudflare Pages. The project name is `lexmount-osstone`.
+The build validates trial identities, paired instructions, sample counts, task-level scores and screenshot digests. Only the files under `out/` belong on Cloudflare Pages. The project name is `lexmount-ostone`.
 
 ## Evidence
 
@@ -22,6 +22,10 @@ MiniWoB++ screenshots are covered by the MIT license reproduced in [NOTICE](NOTI
 
 The benchmark coverage view separates product runs, component diagnostics and
 outside results. The 11 routes use the
-[OSStone diagnostic template](https://github.com/lexmount/osstone/blob/17fd8073fd59dc4d82f0e32fcb8e99a60fab50e6/osstone/report.py).
+[OStone diagnostic template](https://github.com/lexmount/ostone/blob/32e58270e91fa9160ca85b8fdd9dd9070dc1fee6/ostone/report.py).
 The public speech index excludes the long-form scripts and transcripts.
 The Webstone base template defines the page roles and permitted slots.
+
+## Publishing
+
+Deploy the validated `out/` directory to [lexmount-ostone.pages.dev](https://lexmount-ostone.pages.dev/). The custom domain `ostone.lexmount.io` uses a DNS-only CNAME from `ostone` to `lexmount-ostone.pages.dev`. Check the Pages domain status and HTTPS certificate before switching public links.

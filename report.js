@@ -74,7 +74,7 @@ const fdb =
   "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/tree/800e9b2d5493880fdd9e3396e9586344ed707ea8";
 const ff =
   "https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91";
-const gh = "https://github.com/lexmount/osstone";
+const gh = "https://github.com/lexmount/ostone";
 const voiceNote = () =>
   t(
     "All three voices said “Select the green button.” Freefall transcribed each request correctly. Its local command filter ignored all three in continuous mode.",
@@ -485,6 +485,15 @@ function home() {
       ),
     ) +
     panel(
+      jump(
+        "actions/native",
+        t(
+          `Freefall on macOS · ${total(S.nativeTrials, "ok")} searches verified`,
+          `Freefall 原生 Mac 测试 · 语音搜索成功 ${total(S.nativeTrials, "ok")}`,
+        ),
+      ),
+    ) +
+    panel(
       "<b>" +
         t(
           "Coverage · 4 tracks, 12 benchmarks",
@@ -695,7 +704,88 @@ function details(back, label, r, inner) {
     "</details>"
   );
 }
+function nativeStudy() {
+  const rows = S.nativeTrials;
+  const second = rows.filter((r) =>
+    r.clicked.some((label) => label.endsWith(" result 2")),
+  ).length;
+  const exact = sum(rows, "ok");
+  const phrase = (v) =>
+    v === "spelled" ? "Search for Jev, J E V." : "Search for Jev.";
+  return (
+    lead(
+      t("Did Freefall open the right result?", "Freefall 打开了正确的结果吗？"),
+      t(
+        "We asked Freefall to search for Jev and open the second result in its own Mac test app. Only the exact label “Opened Jev result 2” counted. A click on the second row alone earned no credit.",
+        "我们让 Freefall 在自带的 Mac 测试应用中搜索 Jev，并打开第二条结果。只有应用显示“Opened Jev result 2”才算成功。点中第二行还不够。",
+      ),
+    ) +
+    panel(
+      "<p>" +
+        t(
+          `Freefall clicked the second result in ${second} of ${rows.length} trials. Only ${exact} searches used the exact name. The table shows how spelling the name changed the search text.`,
+          `${rows.length} 次里有 ${second} 次点中了第二条，只有 ${exact} 次搜对了名字。对照两段录音，可以看到拼读如何影响搜索框里的文字。`,
+        ) +
+        "</p>" +
+        table(
+          [
+            t("Mode", "模式"),
+            t("Search instruction", "搜索指令"),
+            t("Verified", "应用确认成功"),
+          ],
+          ["planner", "live"].flatMap((mode) =>
+            ["spelled", "short"].map((v) => [
+              mode,
+              phrase(v),
+              total(
+                rows.filter((x) => x.mode === mode && x.variant === v),
+                "ok",
+              ),
+            ]),
+          ),
+        ) +
+        "<p>" +
+        t(
+          "Both recordings end with “Then open the second result.” Planner used Whisper Small in English and GPT-6.1 Terra. Live used GPT Realtime 2.1. With three repeats per recording, the results describe this one name and application.",
+          "两段录音的后半句均为“Then open the second result.”。Planner 使用英文模式的 Whisper Small 和 GPT-6.1 Terra，Live 使用 GPT Realtime 2.1。每段录音在各模式下重复三次，结果仅代表这个名字和这款应用。",
+        ) +
+        "</p>",
+    ) +
+    panel(
+      '<div id="native-runs">' +
+        table(
+          [
+            t("Trial", "轮次"),
+            t("Spelling", "逐字拼读"),
+            t("Result clicked", "点击的结果"),
+            t("Verified", "应用核验"),
+            t("First action (ms)", "首次操作（毫秒）"),
+            t("Completion (ms)", "完成（毫秒）"),
+            t("Actions", "操作记录"),
+          ],
+          rows.map((r) => [
+            r.mode + " " + r.run,
+            r.variant === "spelled" ? t("Yes", "是") : t("No", "否"),
+            wrap(r.clicked.join(" → ") || "–"),
+            badge(r.ok),
+            r.end_to_first_ms ?? "–",
+            r.end_to_verified_ms ?? "–",
+            wrap(r.actions.join(" → ") || "–"),
+          ]),
+        ) +
+        "</div><p>" +
+        t(
+          "Times start at the end of speech. Freefall’s 45-second check starts after audio input in Planner and during streaming in Live. Uppercase JEV fails the case-sensitive check. A dash indicates no recorded event.",
+          "耗时从语音结束时算起。Freefall 的 45 秒校验窗口在 Planner 收完录音后开始，在 Live 流式输入时开始。校验区分大小写，全大写 JEV 也会判错。横线表示没有记录到该事件。",
+        ) +
+        "</p>",
+    ) +
+    jump("home", t("Overview", "概览"))
+  );
+}
+
 function actions(filter, id) {
+  if (filter === "native") return nativeStudy();
   const r = S.trials.find((x) => x.id === id && x.mode === filter);
   if (r)
     return details(
@@ -1525,8 +1615,17 @@ function methods() {
         "Seven instructions, three repeats per mode. Samantha, Daniel and Karen spoke at 165, 180 and 200 words per minute respectively. Voice and pace vary together. A fresh page records every button click and the final note. The expected order and exact text must both match. No transcription or model self-report can earn credit by itself.",
         "七条指令，每种模式各重复三次。Samantha、Daniel、Karen 分别以每分钟 165、180、200 词朗读，音色与语速同时变化。新页面记录全部按钮点击与最终文本，点击顺序和文本都准确才得分。",
       ),
-      "OSStone",
-      gh + "/tree/17fd8073fd59dc4d82f0e32fcb8e99a60fab50e6",
+      "OStone",
+      gh + "/tree/32e58270e91fa9160ca85b8fdd9dd9070dc1fee6",
+    ) +
+    item(
+      t("Native Mac search", "Mac 原生搜索"),
+      t(
+        "The Freefall test app checks the opened result through macOS Accessibility. A manually interrupted three-trial block was discarded and repeated in full. Only replacement trials count.",
+        "Freefall 测试应用通过 macOS 辅助功能接口核对打开的结果。一组测试受到手动操作干扰，整组三次全部重测，统计只采用重测结果。",
+      ),
+      "Freefall",
+      "https://github.com/walidboulanouar/freefall/blob/9f629e494186bab87a19731037c3d03981a15d91/src/freefall/bench_live.py",
     ) +
     item(
       "MiniWoB++",
@@ -1612,7 +1711,7 @@ function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   el("lang").textContent = t("中文", "English");
   el("side").innerHTML =
-    '<a class="brand" href="#home"><i></i>OSStone</a><div class="tag">' +
+    '<a class="brand" href="#home"><i></i>OStone</a><div class="tag">' +
     t("Computer use", "电脑操作") +
     "</div>" +
     Object.entries(menu)
@@ -1622,7 +1721,7 @@ function render() {
       )
       .join("") +
     '<div class="space"></div><a class="nav extra" href="https://webstone.lexmount.io">Webstone ↗</a>';
-  el("crumb").innerHTML = "OSStone　 /　 " + e(menu[key]);
+  el("crumb").innerHTML = "OStone　 /　 " + e(menu[key]);
   el("download").textContent = t("Download study data ↓", "下载研究数据 ↓");
   el("download").onclick = () => {
     const blob = new Blob([JSON.stringify({ ...S, images: undefined })], {
@@ -1630,11 +1729,11 @@ function render() {
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "osstone-2026-12-17.json";
+    a.download = "ostone-2026-12-17.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   };
-  document.title = menu[key] + " · Freefall · OSStone";
+  document.title = menu[key] + " · Freefall · OStone";
   mount = null;
   el("body").innerHTML = views[key](arg, id);
   if (mount) mount();
