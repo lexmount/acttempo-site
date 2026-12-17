@@ -14,6 +14,52 @@ function complete(rows, n, key) {
   assert.equal(new Set(rows.map(key)).size, n);
 }
 export function validate(s) {
+  assert.equal(s.layout.template.base, "webstone-report");
+  assert.equal(s.layout.template.variant, "diagnostic");
+  complete(s.layout.pages, 11, (p) => p.key);
+  for (const p of s.layout.pages) assert.equal(p.route, "#" + p.key);
+  complete(s.calls, 45, (r) => r.id);
+  const end = s.calls.filter((r) =>
+    ["pauses", "turn_ends", "long_turns"].includes(r.family),
+  );
+  assert.equal(end.length, 24);
+  for (const [label, n] of [
+    ["positive", 96],
+    ["negative", 84],
+  ])
+    assert.equal(end.flatMap((x) => x.cues[label]).length, n);
+  for (const x of s.calls) {
+    assert(
+      x.events.length &&
+        x.seconds > 0 &&
+        x.stream.every(([t, n]) => t >= 0 && n > 0),
+    );
+    assert(x.id.match(/^[0-9]{4}$/));
+  }
+  complete(s.longSpeech, 420, (r) => r.sha);
+  for (const r of s.longSpeech) {
+    assert(
+      /^[0-9a-f]{64}$/.test(r.sha) &&
+        r.words > 0 &&
+        Number.isInteger(r.edits) &&
+        r.edits >= 0,
+    );
+    if (!s.local) assert(!("text" in r || "reference" in r));
+  }
+  const readings = s.longSpeech.flatMap((r) =>
+    r.conditions.map((c) => [r.task, r.speaker, c]),
+  );
+  complete(readings, 720, (r) => r.join("/"));
+  assert.equal(new Set(readings.map((r) => r[0])).size, 36);
+  assert.equal(new Set(readings.map((r) => r[1])).size, 10);
+  assert.deepEqual([...new Set(readings.map((r) => r[2]))].sort(), [
+    "free_url",
+    "prescribed_url",
+  ]);
+  complete(s.windowTest, 6, (r) => r.sha);
+  for (const r of s.windowTest)
+    assert(s.longSpeech.some((x) => x.sha === r.sha && x.seconds >= 75));
+  complete(s.cutoff, 12, (r) => r.voice + "/" + r.condition);
   complete(s.trials, 66, (r) => r.mode + "/" + r.id);
   for (const mode of ["typed", "ptt", "listen"]) {
     const a = s.trials.filter((r) => r.mode === mode && r.case !== "chat");

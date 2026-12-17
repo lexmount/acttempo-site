@@ -53,7 +53,8 @@ const suites = ["Talk2AgentBench", "macOSWorld", "OSWorld"];
 const tasks = S.trials.filter((r) => r.case !== "chat");
 const meta = () => ({
   home: t("Overview", "总览"),
-  grid: t("Skydive comparison", "Skydive 对照"),
+  coverage: t("Benchmark coverage", "评测覆盖范围"),
+  grid: t("Skydive recording", "Skydive 录像"),
   gui: t("Interface tasks", "界面任务"),
   actions: t("Voice controls", "语音对照"),
   speech: t("Transcription", "语音转写"),
@@ -152,6 +153,325 @@ function research() {
     )
   );
 }
+const cekSource =
+  "https://huggingface.co/datasets/cekura/turn-taking-bench/tree/f629c591adcd0a94e223e6ea72654400aa9cb8c5";
+function coverage(section, id) {
+  const missing = t("No run", "未运行");
+  const tasks = S.longSpeech;
+  if (section === "long") {
+    const row = tasks.find((x) => x.sha === id);
+    if (row)
+      return details(
+        "coverage/long",
+        row.task + " · " + row.speaker,
+        row,
+        link(
+          talk + "wildclawbench/human_recordings/" + row.file,
+          t("Source audio", "原始音频"),
+        ) +
+          "<p>" +
+          row.seconds.toFixed(1) +
+          " s · " +
+          row.edits +
+          " / " +
+          row.words +
+          " · " +
+          wer([row]) +
+          "</p>" +
+          (S.local ? pre(row.reference) + pre(row.text || row.error) : ""),
+      );
+    const byLength = [
+      tasks.filter((x) => x.seconds <= 30),
+      tasks.filter((x) => x.seconds > 30),
+    ];
+    return (
+      jump("coverage", t("Coverage", "覆盖范围")) +
+      h("Talk2AgentBench · WildClawBench") +
+      "<p>" +
+      t(
+        "The 36 English-led scripts include two with Chinese passages. Each has ten readers and two URL-reading conditions. Identical recordings count once. The publisher marks synthetic repairs in ",
+        "36 条以英文为主的脚本中有两条包含中文段落。每条由十人朗读，网址有两种读法。完全相同的录音只计一次。发布方标记了含合成修补的录音，共 ",
+      ) +
+      sum(tasks, "repaired") +
+      t(
+        " of the 420 distinct clips. Word edits compare English letters and digits with the original script. Read-aloud variations and spoken URLs can also produce edits.",
+        " 条。按原始脚本中的英文字母和数字计算词编辑距离，网址读法及朗读差异也会增加误差。",
+      ) +
+      "</p>" +
+      table(
+        [
+          t("Recording", "录音"),
+          "N",
+          t("Script words", "脚本词数"),
+          t("Edits", "编辑次数"),
+          t("Edit rate", "编辑率"),
+        ],
+        [
+          [t("All unique", "全部去重"), tasks],
+          ["≤ 30 s", byLength[0]],
+          ["> 30 s", byLength[1]],
+          ...["free_url", "prescribed_url"].map((c) => [
+            c,
+            tasks.filter((x) => x.conditions.includes(c)),
+          ]),
+        ].map(([k, a]) => [
+          k,
+          a.length,
+          sum(a, "words"),
+          sum(a, "edits"),
+          wer(a),
+        ]),
+      ) +
+      h(t("What happens after 30 seconds?", "超过 30 秒后发生了什么？")) +
+      "<p>" +
+      t(
+        "All three voices produced both commands when spoken together. When the second command started at 31 seconds, Freefall returned only the first. On six recordings longer than 75 seconds, the full transcript matched the first 30 seconds alone in ",
+        "三种声音连续说出两条指令时都能识别。第二条从第 31 秒开始时，三次都只返回了第一条。另取六段超过 75 秒的录音，整段和前 30 秒转写完全相同的有 ",
+      ) +
+      total(S.windowTest, "same") +
+      t(
+        ". Decoding seconds 30–60 alone produced additional text in ",
+        "。单独识别第 30–60 秒得到额外文字的有 ",
+      ) +
+      total(S.windowTest, "more") +
+      t(
+        ". This result applies to one local Whisper Small push-to-talk configuration.",
+        "。此结果只适用于本次本地 Whisper Small 按键说话配置。",
+      ) +
+      "</p>" +
+      "<details><summary>" +
+      t("Paired recordings", "录音对照") +
+      "</summary>" +
+      pre(S.cutoff) +
+      S.windowTest
+        .map((x) => jump("coverage/long/" + x.sha, x.sha.slice(0, 10)))
+        .join(" · ") +
+      "</details>" +
+      explorer(
+        tasks,
+        [["speaker", t("Reader", "朗读者")]],
+        [
+          t("Task", "任务"),
+          t("Reader", "朗读者"),
+          "s",
+          t("Edits", "编辑次数"),
+          t("Edit rate", "编辑率"),
+        ],
+        (x) => [
+          jump("coverage/long/" + x.sha, x.task),
+          e(x.speaker),
+          x.seconds.toFixed(1),
+          x.edits,
+          wer([x]),
+        ],
+      )
+    );
+  }
+  if (section === "calls") {
+    const row = S.calls.find((x) => x.id === id);
+    if (row)
+      return details(
+        "coverage/calls",
+        row.id + " · " + row.script,
+        row,
+        link(cekSource, "Cekura") + pre(row.cues) + pre(row.events),
+      );
+    const endpoints = S.calls.filter((x) =>
+      ["long_turns", "turn_ends", "pauses"].includes(x.family),
+    );
+    const count = (kind, fn) => {
+      const a = endpoints.flatMap((x) => x.cues[kind].map((c) => fn(x, c)));
+      return a.filter(Boolean).length + " / " + a.length;
+    };
+    return (
+      jump("coverage", t("Coverage", "覆盖范围")) +
+      h("Cekura · Freefall Live") +
+      "<p>" +
+      t(
+        "Each call replayed the caller channel in real time. The model could reply but could not execute tools. A received packet may contain silence. The 21 cut-in and backchannel calls used fixed timing, so they cannot measure whether the speaker stopped in response to a live interruption.",
+        "每通电话按原速播放来电者声道，模型可以回复，工具调用不执行。接收的音频包可能包含静音。21 通打断和附和电话使用固定时间轴，无法测量客户端是否因实时插话而停声。",
+      ) +
+      "</p>" +
+      h(t("24 end-of-turn calls", "24 通轮次判断电话")) +
+      table(
+        [t("Packet arrival", "音频到达时间"), t("Events", "事件数")],
+        [
+          [
+            t("Any audio packet in an annotated pause", "停顿内收到音频包"),
+            count("negative", (x, c) =>
+              x.stream.some(([ts]) => ts >= c.start_s && ts < c.end_s),
+            ),
+          ],
+          [
+            t(
+              "Any packet within 1 s after a turn ended",
+              "轮次结束后 1 秒内收到音频包",
+            ),
+            count("positive", (x, c) =>
+              x.stream.some(([ts]) => ts >= c.time_s && ts < c.time_s + 1),
+            ),
+          ],
+        ],
+      ) +
+      "<p>" +
+      t(
+        "These are packet counts by cue. Cekura uses a separate scorer and live timing for its leaderboard.",
+        "按标注事件统计是否收到音频。Cekura 榜单另用官方评分器及实时打断协议。",
+      ) +
+      "</p>" +
+      explorer(
+        S.calls,
+        [["family", t("Behavior", "行为")]],
+        [
+          "ID",
+          t("Behavior", "行为"),
+          t("Voice", "声音"),
+          t("Packets", "音频包"),
+          t("Max lag", "最大延迟"),
+        ],
+        (x) => [
+          jump("coverage/calls/" + x.id, x.id),
+          e(x.family),
+          e(x.voice),
+          x.stream.length,
+          Math.round(x.maxLag * 1000) + " ms",
+        ],
+      )
+    );
+  }
+  const tracks = [
+    [
+      t("Speech and turn-taking", "语音与轮次"),
+      [
+        [
+          "Talk2AgentBench",
+          talk,
+          t("English human audio", "英文真人录音"),
+          jump("speech", "OSWorld 1,755") +
+            " · " +
+            jump("coverage/long", "WildClawBench 420"),
+        ],
+        [
+          "Full-Duplex-Bench",
+          fdb,
+          t("Public audio", "公开录音"),
+          jump("turns", t("890 detector trials", "890 条语音检测")) +
+            " · " +
+            jump("stream", t("337 live replays", "337 条实时回放")),
+        ],
+        [
+          "Cekura",
+          cekSource,
+          t("45 public calls", "45 通公开电话"),
+          jump("coverage/calls", t("45 fixed replays", "45 通定时回放")),
+        ],
+      ],
+    ],
+    [
+      t("Streaming perception", "持续多模态感知"),
+      [
+        [
+          "OVO-Bench",
+          "https://github.com/JoeLeelyf/OVO-Bench",
+          t("3,100 queries", "3,100 问"),
+        ],
+        [
+          "VideoFDB",
+          "https://arxiv.org/abs/2605.30256",
+          t("237 clips", "237 段视频"),
+        ],
+        [
+          "AV-DuplexBench",
+          "https://arxiv.org/abs/2612.11004",
+          t("845 clips", "845 段视频"),
+        ],
+      ],
+    ],
+    [
+      t("Desktop and GUI actions", "桌面与界面操作"),
+      [
+        [
+          "macOSWorld",
+          "https://github.com/showlab/macosworld",
+          t("231 Mac tasks", "231 个 Mac 任务"),
+          jump("speech", t("Instructions only", "仅转写指令")),
+        ],
+        [
+          "OSWorld",
+          "https://github.com/xlang-ai/OSWorld",
+          t("368 pinned tasks", "固定版本 368 题"),
+          jump("speech", t("Instructions only", "仅转写指令")),
+        ],
+        [
+          "MiniWoB++",
+          "https://github.com/Farama-Foundation/miniwob-plusplus",
+          t("130 HTML tasks", "130 个网页任务"),
+          jump(
+            "gui",
+            t("130 × 2 inputs, one seed", "130 题 × 两种输入，单种子"),
+          ),
+        ],
+      ],
+    ],
+    [
+      t("Spoken tasks with screen feedback", "语音、屏幕与操作闭环"),
+      [
+        [
+          "DuplexWorld-Omni",
+          "https://arxiv.org/abs/2612.14354",
+          t("360 tasks, 134 on computers", "360 题，含 134 个电脑任务"),
+        ],
+        [
+          "VisualWebArena",
+          "https://github.com/web-arena-x/visualwebarena",
+          t("910 tasks · spoken adaptation", "910 题，需适配语音"),
+        ],
+        [
+          "WorkArena L1",
+          "https://github.com/ServiceNow/WorkArena",
+          t(
+            "19,912 instances · spoken adaptation",
+            "19,912 个实例，需适配语音",
+          ),
+        ],
+      ],
+    ],
+  ];
+  return (
+    lead(
+      t("Benchmark coverage", "评测覆盖范围"),
+      t(
+        "No benchmark has matched product runs for both agents. An empty result means no trial, never a failed task.",
+        "目前没有一项基准同时具备两款产品的同条件运行结果。未运行的任务不计为失败。",
+      ),
+    ) +
+    tracks
+      .map(
+        ([name, items]) =>
+          h(name) +
+          table(
+            [t("Benchmark", "基准"), t("Scope", "范围"), "Skydive", "Freefall"],
+            items.map(([name, url, desc, measured]) => [
+              link(url, name),
+              wrap(desc),
+              missing,
+              measured || missing,
+            ]),
+          ),
+      )
+      .join("") +
+    "<p>" +
+    t(
+      "The Skydive video is a published demonstration. The nine DuplexWorld-Omni systems are external results. Neither supplies a product trial. VisualWebArena and WorkArena have application graders but need spoken inputs and continuous screen capture for this comparison.",
+      "Skydive 视频来自公开演示。DuplexWorld-Omni 的九套系统数据来自第三方。两者都不算参评产品实测。VisualWebArena 和 WorkArena 提供任务评分器，本对比还需接入语音和连续屏幕输入。",
+    ) +
+    "</p>" +
+    jump("grid", t("Published video", "公开视频")) +
+    " · " +
+    jump("live", t("External results", "第三方结果"))
+  );
+}
+
 function home() {
   const a = S.wob.filter((r) => r.arm === "typed"),
     b = S.wob.filter((r) => r.arm === "audio");
@@ -164,6 +484,20 @@ function home() {
         "目标移动后，代理多久能点中它？听到一句闲聊，代理能否判断该不该动手？这两项能力分开评估。",
       ),
     ) +
+    panel(
+      "<b>" +
+        t(
+          "Coverage · 4 tracks, 12 benchmarks",
+          "覆盖范围 · 4 个方向，12 项基准",
+        ) +
+        "</b><p>" +
+        t(
+          "Skydive appears only in published footage. Freefall ran in isolated sessions. Neither product has a full desktop score, and no paired ranking is available.",
+          "Skydive 数据来自公开录像，Freefall 数据来自独立测试。两款产品都没有完整桌面任务成绩，现有证据不足以排名。",
+        ) +
+        "</p>" +
+        jump("coverage", t("Compare evidence by benchmark", "按基准查看证据")),
+    ) +
     h(t("One minute of moving targets", "一分钟内能点中多少次？")) +
     gridOverview() +
     '<p class="sub">' +
@@ -173,6 +507,15 @@ function home() {
     ) +
     " " +
     jump("grid", t("Inspect every target", "查看逐次目标")) +
+    "</p>" +
+    h(t("When a long request loses its ending", "长指令的后半段去了哪里")) +
+    "<p>" +
+    t(
+      "On six long recordings, Freefall’s local Whisper Small configuration returned exactly the same text for the full recording as for the first 30 seconds. Decoding the next 30 seconds separately recovered speech in all six cases.",
+      "六段真人长录音中，Freefall 本地 Whisper Small 配置对整段和前 30 秒给出了完全相同的转写。单独送入接下来的 30 秒，六次都识别出了新内容。",
+    ) +
+    " " +
+    jump("coverage/long", t("Inspect the audio controls", "查看录音对照")) +
     "</p>" +
     h(t("Voice commands and background speech", "语音指令和闲聊")) +
     "<p>" +
@@ -1145,6 +1488,10 @@ function methods() {
         "各项结果按实际观测的行为分组。每项独立说明输入条件、时间预算和分母。",
       ),
     ) +
+    jump(
+      "coverage",
+      t("Benchmark coverage and exclusions", "各项基准覆盖范围"),
+    ) +
     research() +
     h(t("Products and configurations", "产品与配置")) +
     item(
@@ -1179,7 +1526,7 @@ function methods() {
         "七条指令，每种模式各重复三次。Samantha、Daniel、Karen 分别以每分钟 165、180、200 词朗读，音色与语速同时变化。新页面记录全部按钮点击与最终文本，点击顺序和文本都准确才得分。",
       ),
       "OSStone",
-      gh + "/tree/cc6a003befd85a30d38acf6ff8fccba0644a7062",
+      gh + "/tree/fdce71229194e34dd1e5033931444b5c66c41e63",
     ) +
     item(
       "MiniWoB++",
@@ -1242,6 +1589,7 @@ function methods() {
 function render() {
   const views = {
     home,
+    coverage,
     grid,
     gui,
     actions,
@@ -1254,7 +1602,13 @@ function render() {
   };
   const [hash, arg, id] = location.hash.slice(1).split("/");
   const key = Object.hasOwn(views, hash) ? hash : "home";
-  const menu = meta();
+  const labels = meta();
+  const menu = Object.fromEntries(
+    S.layout.pages.map((p) => [p.key, zh ? labels[p.key] : p.title]),
+  );
+  const page = S.layout.pages.find((p) => p.key === key);
+  document.querySelector("main").dataset.pageRole = page.role;
+  el("body").dataset.slot = page.slot;
   document.documentElement.lang = zh ? "zh-CN" : "en";
   el("lang").textContent = t("中文", "English");
   el("side").innerHTML =

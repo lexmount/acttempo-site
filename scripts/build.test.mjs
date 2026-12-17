@@ -50,3 +50,19 @@ test("a packet outside a pause cannot count as a takeover", () => {
   r.startsInside = true;
   assert.throws(() => validate(s));
 });
+test("a duplicated reading cannot replace another reader or condition", () => {
+  const s = study();
+  const r = s.longSpeech.find((x) => x.conditions.length === 2);
+  r.conditions[1] = r.conditions[0];
+  assert.throws(() => validate(s));
+});
+test("a missing pause annotation breaks the published denominator", () => {
+  const s = study();
+  s.calls.find((x) => x.family === "pauses").cues.negative.pop();
+  assert.throws(() => validate(s));
+});
+test("long-form transcripts stay in the offline edition", () => {
+  const s = study();
+  s.longSpeech[0].text = "private";
+  assert.throws(() => validate(s));
+});
