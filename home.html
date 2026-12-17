@@ -188,6 +188,16 @@
         height: 29px;
         border-radius: 45% 55% 46% 54%;
       }
+      #pilots {
+        display: block;
+        line-height: 1.6;
+      }
+      #pilots summary {
+        cursor: pointer;
+      }
+      #pilots p {
+        max-width: 78ch;
+      }
       section {
         padding: 20px 42px;
       }
@@ -387,8 +397,8 @@
             change when Freefall could respond to confirmation requests?
           </p>
           <div class="actions">
-            <a class="primary" href="__REPORT__en/">Read the full report ↗</a
-            ><a href="__REPORT__zh/">中文报告 ↗</a
+            <a class="primary" href="__YOURS_EN__">Read the full report ↗</a
+            ><a href="__YOURS_ZH__">中文报告 ↗</a
             ><a href="__REPORT__en/findings.html">Retry analysis</a>
           </div>
         </article>
@@ -403,6 +413,7 @@
           <a href="archive.html#stream/paired">Voice controls</a>
         </article>
       </section>
+      __PILOTS__
     </main>
     <script>
       const buttons = document.querySelectorAll("nav button");

@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { validate, render, homepage } from "./build.mjs";
+import {
+  validate,
+  render,
+  homepage,
+  pilotResults,
+  bindReports,
+} from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
   confirmations: JSON.parse(readFileSync("results/confirmations.json", "utf8")),
@@ -117,7 +123,13 @@ test("template tokens in data and code survive rendering literally", () => {
 function buildFixture(t) {
   const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const name of ["results", "index.html", "report.js", "home.html"])
+  for (const name of [
+    "reports",
+    "results",
+    "index.html",
+    "report.js",
+    "home.html",
+  ])
     symlinkSync(resolve(name), resolve(cwd, name));
   mkdirSync(resolve(cwd, "out"));
   return {
@@ -335,4 +347,43 @@ test("older private exports load the matching confirmation records", (t) => {
   );
   assert.deepEqual(data.confirmations, study().confirmations);
   assert(!existsSync(resolve(cwd, "out/index.html")));
+});
+
+test("both language editions open on Yours without replacing original data links", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  const { urls } = JSON.parse(readFileSync("reports/metadata.json", "utf8"))
+    .reports["miniwob-v1"];
+  assert.notEqual(urls.en, urls.zh);
+  for (const href of Object.values(urls))
+    assert(html.includes('href="' + href + '"'));
+  assert(html.includes(edition().report + "en/paired.json"));
+});
+
+test("reject wrong hosts and duplicate language links", () => {
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const urls = meta.reports["miniwob-v1"].urls;
+  for (const bad of [urls.en, urls.zh.replace(".cn/", ".cn.example.org/")]) {
+    urls.zh = bad;
+    assert.throws(() => bindReports("", meta));
+  }
+});
+test("paired pilots reject mismatched cases, incorrect scores and missing clips", (t) => {
+  const read = () => JSON.parse(readFileSync("results/pilots.json", "utf8"));
+  for (const breakPair of [
+    (d) => (d.calculator[0].freefall.id = "other"),
+    (d) => d.clips.pop(),
+    (d) => (d.calculator[0].skydive.value = "0"),
+  ]) {
+    const d = read();
+    breakPair(d);
+    assert.throws(() => pilotResults(d));
+  }
+  const { cwd, build } = buildFixture(t);
+  build();
+  assert.deepEqual(
+    JSON.parse(readFileSync(resolve(cwd, "out/pilots.json"), "utf8")),
+    read(),
+  );
 });
