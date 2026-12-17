@@ -6,7 +6,13 @@
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
 [![Reports](https://img.shields.io/badge/Reports-OStone-51735b)](https://lexmount-ostone.pages.dev/)
 
-OStone publishes computer use and multimodal agent evaluations in English and Chinese. Open a task to see what the agent heard, where it clicked and how the application responded.
+The website lists computer use results and links to standalone English and Chinese reports.
+The [MiniWoB++ report](https://lexmount-ostone-reports.pages.dev/en/) includes the task explorer, scoring rules and paired observations.
+The [diagnostic archive](https://lexmount-ostone.pages.dev/archive) preserves original trials before retries.
+
+`home.html` renders the leaderboard from `results/miniwob.json`, a projection of the report's
+`paired.json` records. Keep id, arm, sky, free and done. Set retried when retry differs from
+`none`. The build verifies the original browser grades and rejects changes to unaffected trials.
 
 [Evaluation code](https://github.com/lexmount/ostone) · [Benchmark coverage](https://lexmount-ostone.pages.dev/#coverage) · [Webstone browser evaluations](https://webstone.lexmount.io/)
 
@@ -24,7 +30,7 @@ The build validates trial identities, paired instructions, sample counts, task-l
 
 ## Evidence
 
-The report separates local trials, vendor claims and third-party reproductions. The public index contains derived measurements, source links and screenshots of isolated test pages. Original corpus recordings and transcripts remain with their publishers. The report's Methods section describes the versions, trial budgets and scoring rules.
+The archive separates local trials, vendor claims and third-party reproductions. The public index contains derived measurements, source links and screenshots of isolated test pages. Original corpus recordings and transcripts remain with their publishers. The report's Methods section describes the versions, trial budgets and scoring rules.
 
 MiniWoB++ screenshots are covered by the MIT license reproduced in [NOTICE](NOTICE).
 

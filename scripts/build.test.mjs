@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { validate, render } from "./build.mjs";
+import { validate, render, homepage } from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
   confirmations: JSON.parse(readFileSync("results/confirmations.json", "utf8")),
@@ -117,7 +117,7 @@ test("template tokens in data and code survive rendering literally", () => {
 function buildFixture(t) {
   const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const name of ["results", "index.html", "report.js"])
+  for (const name of ["results", "index.html", "report.js", "home.html"])
     symlinkSync(resolve(name), resolve(cwd, name));
   mkdirSync(resolve(cwd, "out"));
   return {
@@ -273,4 +273,29 @@ test("confirmation controls must match the original stop and cannot fabricate te
     change(s.confirmations);
     assert.throws(() => validate(s));
   }
+});
+
+const edition = () => JSON.parse(readFileSync("results/miniwob.json", "utf8"));
+test("website and original trial archive are separate destinations", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const page = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  assert(page.includes("Read the full report"));
+  assert(!page.includes('id="study"'));
+  assert.equal(page.match(/<meter /g).length, 4);
+  assert(
+    readFileSync(resolve(cwd, "out/archive.html"), "utf8").includes(
+      'id="study"',
+    ),
+  );
+});
+test("reject missing pairs and changes to unaffected trials", () => {
+  const s = study();
+  const d = edition();
+  const unchanged = d.rows.find((r) => !r.retried);
+  unchanged.free = unchanged.free === 1 ? 0 : 1;
+  assert.throws(() => homepage(s, d, ""));
+  const short = edition();
+  short.rows.pop();
+  assert.throws(() => homepage(s, short, ""));
 });
