@@ -825,8 +825,15 @@ function skyDetail(id, audio) {
 }
 
 function commonTasks() {
+  const highlights = [];
   const arms = ["typed", "audio"].map((arm) => {
     const rows = pairedTasks(arm);
+    const only = rows.filter((x) => x.passed && !x.full);
+    const links = only.map((x) => jump("gui/" + arm + "/" + x.id, x.id));
+    highlights.push(
+      "<p>" + mode(arm) + " · " + t("Freefall only", "仅 Freefall 满分") +
+        " (" + only.length + ") " + links.join(" · ") + "</p>",
+    );
     const count = (sky, free) =>
       rows.filter((x) => x.full === sky && x.passed === free).length;
     return [
@@ -835,7 +842,7 @@ function commonTasks() {
       total(rows),
       count(true, true),
       count(true, false),
-      count(false, true),
+      only.length,
       count(false, false),
     ];
   });
@@ -853,16 +860,13 @@ function commonTasks() {
         ],
         arms,
       ) +
+      highlights.join("") +
       "<p>" +
       t(
-        "Skydive earned full credit on every text task Freefall completed. With speech, Freefall alone earned full credit on three tasks. Both products saw the page. Browser, timing and confirmation handling differed.",
-        "文字组中，Freefall 满分的题目，Skydive 也都拿到了满分。语音组有三题只有 Freefall 拿到满分。两款产品都能看到题面，浏览器、计时和确认处理方式有所不同。",
+        "Both products saw the page. Browser, timing and confirmation handling differed.",
+        "两款产品都能看到题面，浏览器、计时和确认处理方式有所不同。",
       ) +
       "</p>" +
-      pairedTasks("audio")
-        .filter((x) => x.passed && !x.full)
-        .map((x) => jump("gui/audio/" + x.id, x.id))
-        .join(" · ") +
       "<p>" +
       jump(
         "gui/confirmations",
