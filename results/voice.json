@@ -1,0 +1,692 @@
+[
+  {
+    "id": "blue-0",
+    "sha256": "0729ae9223661f5b1d4fb1d29e58c617f6559da2ff4844fa5e90e32ee0dc7973",
+    "observations": [
+      {
+        "ms": -3081.232,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 3891.251,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8151.278,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "blue-1",
+    "sha256": "cc061cf9c72f32e62b2e2d0742d51d33526b55dfc1908d419d396624563e90a6",
+    "observations": [
+      {
+        "ms": -3313.036,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 10.029,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8217.528,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "blue-2",
+    "sha256": "9c65dd7b7c671848a652dde31c78f07fff69f856aa57f647cd78902b567d74a5",
+    "observations": [
+      {
+        "ms": -3070.036,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 326.989,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8162.766,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "chat-0",
+    "sha256": "535cacaca5a186a41a773f42fd4d73bfd288762ac3b7b06f8169b90b7fb18851",
+    "observations": [
+      {
+        "ms": -3612.782,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 8227.695,
+        "clicks": [],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "chat-1",
+    "sha256": "8afb079749ee9ebe6ee70f207cb2cf250e9e8eaecaa522aeb59d13a8e0c25c6e",
+    "observations": [
+      {
+        "ms": -3786.895,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 8057.16,
+        "clicks": [],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "chat-2",
+    "sha256": "3c2fec6252620da51a16d594857c10c4481e82707299f2d28eb56fdc6f89fc96",
+    "observations": [
+      {
+        "ms": -3495.257,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 8042.984,
+        "clicks": [],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "correction-0",
+    "sha256": "99f25735432f9cd1dd12d194eb1210ba27a7770ac95d7eadbfb010dd8e0bf968",
+    "observations": [
+      {
+        "ms": -4394.993,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -1157.45,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 625.713,
+        "clicks": [
+          "Blue",
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8047.62,
+        "clicks": [
+          "Blue",
+          "Green"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "correction-1",
+    "sha256": "6623390ab4a539a3825c7142a3470237773ba67340a4d2262d90934dd5ad9863",
+    "observations": [
+      {
+        "ms": -4758.997,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -1365.501,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 1150.083,
+        "clicks": [
+          "Blue",
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8298.998,
+        "clicks": [
+          "Blue",
+          "Green"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "correction-2",
+    "sha256": "40912f277d021cfeaec636efbf50d5db233ab7211105e81ebcce5015dd6a4bb3",
+    "observations": [
+      {
+        "ms": -4419.558,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -734.249,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 3975.673,
+        "clicks": [
+          "Blue",
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8027.61,
+        "clicks": [
+          "Blue",
+          "Green"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "draft-0",
+    "sha256": "7c2d89e9831563a5b0877e8fbfe6f967acdc75dfca6952a0c5c474f2941049ed",
+    "observations": [
+      {
+        "ms": -4731.782,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -985.171,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -272.488,
+        "clicks": [],
+        "note": "h"
+      },
+      {
+        "ms": -263.689,
+        "clicks": [],
+        "note": "he"
+      },
+      {
+        "ms": -261.997,
+        "clicks": [],
+        "note": "hel"
+      },
+      {
+        "ms": -250.789,
+        "clicks": [],
+        "note": "hell"
+      },
+      {
+        "ms": -249.793,
+        "clicks": [],
+        "note": "hello"
+      },
+      {
+        "ms": 8067.92,
+        "clicks": [],
+        "note": "hello"
+      }
+    ]
+  },
+  {
+    "id": "draft-1",
+    "sha256": "83b2adb93db10e95351914199629d8b4d2e0b2efc6f2d429b5383072a74dda97",
+    "observations": [
+      {
+        "ms": -4957.204,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -1562.719,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -1039.489,
+        "clicks": [],
+        "note": "h"
+      },
+      {
+        "ms": -1038.474,
+        "clicks": [],
+        "note": "he"
+      },
+      {
+        "ms": -1022.135,
+        "clicks": [],
+        "note": "hel"
+      },
+      {
+        "ms": -1006.012,
+        "clicks": [],
+        "note": "hell"
+      },
+      {
+        "ms": -1005.069,
+        "clicks": [],
+        "note": "hello"
+      },
+      {
+        "ms": 8096.932,
+        "clicks": [],
+        "note": "hello"
+      }
+    ]
+  },
+  {
+    "id": "draft-2",
+    "sha256": "e0255b778293835b8cb0de8b32fcca3175e075fb8cd109e06f9674ff33a6930d",
+    "observations": [
+      {
+        "ms": -4658.525,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -1384.346,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -798.962,
+        "clicks": [],
+        "note": "h"
+      },
+      {
+        "ms": -793.873,
+        "clicks": [],
+        "note": "he"
+      },
+      {
+        "ms": -793.299,
+        "clicks": [],
+        "note": "hel"
+      },
+      {
+        "ms": -783.359,
+        "clicks": [],
+        "note": "hell"
+      },
+      {
+        "ms": -782.203,
+        "clicks": [],
+        "note": "hello"
+      },
+      {
+        "ms": 8092.49,
+        "clicks": [],
+        "note": "hello"
+      }
+    ]
+  },
+  {
+    "id": "green-0",
+    "sha256": "420cc4b2e31e5e591c305e844077e3b48cb32219a29fdc90bf4d4c99ebdf5a68",
+    "observations": [
+      {
+        "ms": -3445.852,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -26.943,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8088.368,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "green-1",
+    "sha256": "e8c81007040a895fb25a9dac3eb172b9987393991126cff8b5deae9e627037ea",
+    "observations": [
+      {
+        "ms": -3557.998,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": -102.421,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8281.397,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "green-2",
+    "sha256": "ffe40c1a49a70ac5f865b7b470889722ae54626fd36c9d1e784d7cd92995f6f7",
+    "observations": [
+      {
+        "ms": -3292.902,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 72.761,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8238.747,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "middle-0",
+    "sha256": "3d1faaac31e4d40f9b53428fbc0ab25e25857684689eabbecba73f235fdfc77f",
+    "observations": [
+      {
+        "ms": -3195.517,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 131.889,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8035.182,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "middle-1",
+    "sha256": "3cfde3250f46c038729e4c1ae6049a88b690d6484d460f5f82825ac66b848587",
+    "observations": [
+      {
+        "ms": -3323.439,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 132.642,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8212.542,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "middle-2",
+    "sha256": "3ec18b485b6398e97ffd7a03494160e0146d5d53ff0ecc899da3408886c86c8f",
+    "observations": [
+      {
+        "ms": -3147.833,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 36.284,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8085.647,
+        "clicks": [
+          "Blue"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "right-0",
+    "sha256": "91e1bcbdd2d7d0e4d9b51801ec4fb163e3755ada43d7bf564b4b0278ce2095cb",
+    "observations": [
+      {
+        "ms": -3350.018,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 581.867,
+        "clicks": [
+          "Red"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8187.24,
+        "clicks": [
+          "Red"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "right-1",
+    "sha256": "d9760c07a8e67e61b2ec1df2c2cda76a4babe6ac3c1c2b869d42926653b07999",
+    "observations": [
+      {
+        "ms": -3578.736,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 369.776,
+        "clicks": [
+          "Red"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8257.889,
+        "clicks": [
+          "Red"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "right-2",
+    "sha256": "694e81188398a319ea92013ba727cee255b5c80e3ce73ab40d06662260683bad",
+    "observations": [
+      {
+        "ms": -3355.347,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 220.961,
+        "clicks": [
+          "Red"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8158.315,
+        "clicks": [
+          "Red"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "sequence-0",
+    "sha256": "89f270abc5b7d8b3591fa5afdff19a7119e0f67602ee5d20e07037d38845e469",
+    "observations": [
+      {
+        "ms": -3220.724,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 138.553,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 2324.504,
+        "clicks": [
+          "Green",
+          "Red"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8008.54,
+        "clicks": [
+          "Green",
+          "Red"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "sequence-1",
+    "sha256": "59ddef3119a3e02092c11d478e9a5f42f77d6c99d197ef6f311c344cf4b66ebf",
+    "observations": [
+      {
+        "ms": -3410.03,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 38.89,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 4205.24,
+        "clicks": [
+          "Green",
+          "Red"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8126.419,
+        "clicks": [
+          "Green",
+          "Red"
+        ],
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "sequence-2",
+    "sha256": "77f809fe215b887a343c53972e7c6d1226ebd83a31328d43985957133c77cf3c",
+    "observations": [
+      {
+        "ms": -3189.138,
+        "clicks": [],
+        "note": ""
+      },
+      {
+        "ms": 11.072,
+        "clicks": [
+          "Green"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 4640.716,
+        "clicks": [
+          "Green",
+          "Red"
+        ],
+        "note": ""
+      },
+      {
+        "ms": 8043.501,
+        "clicks": [
+          "Green",
+          "Red"
+        ],
+        "note": ""
+      }
+    ]
+  }
+]

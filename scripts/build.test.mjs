@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { validate, render } from "./build.mjs";
-const study = () => JSON.parse(readFileSync("results/study.json", "utf8"));
+const study = () => ({
+  ...JSON.parse(readFileSync("results/study.json", "utf8")),
+  skydiveVoice: JSON.parse(readFileSync("results/voice.json", "utf8")),
+});
 test("a missing or duplicated trial cannot count as a complete run", () => {
   const s = study();
   validate(s);

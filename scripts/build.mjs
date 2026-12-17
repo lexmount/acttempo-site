@@ -372,6 +372,7 @@ if (
 ) {
   const read = (p) => readFileSync(p, "utf8");
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
+  if (!s.local) s.skydiveVoice = JSON.parse(read("results/voice.json"));
   validate(s);
   assert.equal(!!s.local, !!process.argv[3]);
   if (s.local) checkPrivate(process.argv[3]);
