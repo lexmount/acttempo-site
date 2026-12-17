@@ -473,14 +473,68 @@ function coverage(section, id) {
   );
 }
 
-function pairedTasks() {
-  const byId = new Map(S.skydiveWob.map((x) => [x.id, x]));
+function pairedTasks(arm = "typed") {
+  const byId = new Map(
+    (arm === "audio" ? S.skydiveSpoken : S.skydiveWob).map((x) => [x.id, x]),
+  );
   return S.wob
-    .filter((x) => x.arm === "typed")
+    .filter((x) => x.arm === arm)
     .map((x) => {
       const sky = byId.get(x.id);
       return { ...x, sky, full: sky.raw === 1 };
     });
+}
+function spokenSummary() {
+  const rows = pairedTasks("audio"),
+    same = rows.filter((x) => x.sky.query === x.reference);
+  const denied = rows.filter(
+    (x) =>
+      x.status === "stopped" && x.trace.some((s) => s.startsWith("DENIED ")),
+  );
+  const remaining = rows.filter((x) => !denied.includes(x));
+  const byId = new Map(pairedTasks().map((x) => [x.id, x]));
+  const change = (key, from) =>
+    rows.filter((x) => byId.get(x.id)[key] === from && x[key] !== from).length;
+  return (
+    h(t("MiniWoB++ · spoken prompts", "MiniWoB++ · 语音指令")) +
+    table(
+      [t("Full credit", "满分任务"), "Skydive", "Freefall"],
+      [
+        [t("All tasks", "全部任务"), total(rows, "full"), total(rows)],
+        [
+          t("Identical page wording", "题面逐字相同"),
+          total(same, "full"),
+          total(same),
+        ],
+        [
+          t("Freefall denied an action", "Freefall 拒绝操作"),
+          total(denied, "full"),
+          total(denied),
+        ],
+        [
+          t("Remaining tasks", "其余任务"),
+          total(remaining, "full"),
+          total(remaining),
+        ],
+        [
+          t("Only with speech", "仅语音组满分"),
+          change("full", false),
+          change("passed", false),
+        ],
+        [
+          t("Only with text", "仅文字组满分"),
+          change("full", true),
+          change("passed", true),
+        ],
+      ],
+    ) +
+    "<p>" +
+    t(
+      "Both products used the same source recordings. Skydive also heard a short instruction to stay on the simulated Safari page. Freefall used local Whisper and a Chrome adapter. The prompt remained visible, so this measures task completion with speech and screen context.",
+      "两款产品使用相同的原始录音。Skydive 还听到一句限定在 Safari 模拟页内操作的提示。Freefall 使用本地 Whisper 和 Chrome 适配器。题面始终可见，成绩反映语音和屏幕共同参与时的任务完成情况。",
+    ) +
+    "</p>"
+  );
 }
 function pairedOverview() {
   const pairs = pairedTasks(),
@@ -502,7 +556,7 @@ function pairedOverview() {
     };
   });
   return panel(
-    h(t("MiniWoB++ · full credit", "MiniWoB++ · 满分任务数")) +
+    h(t("MiniWoB++ · text prompts", "MiniWoB++ · 文字指令")) +
       table(
         [t("Task set", "任务范围"), "Skydive · Safari", "Freefall · Chrome"],
         [
@@ -530,6 +584,8 @@ function pairedOverview() {
       jump("gui/paired", t("Compare each task", "逐题对照")) +
       " · " +
       jump("gui/typed/enter-time", t("Time format exception", "时间格式差异")) +
+      spokenSummary() +
+      jump("gui/spoken", t("Compare spoken trials", "逐题对照语音组")) +
       h(t("Short commands · separate check", "短指令 · 单独测试")) +
       "<p>" +
       t(
@@ -568,8 +624,8 @@ function pairedNotes() {
     jump("home", t("Overview", "概览"))
   );
 }
-function pairExplorer() {
-  const rows = pairedTasks().map((x) => ({
+function pairExplorer(audio = false) {
+  const rows = pairedTasks(audio ? "audio" : "typed").map((x) => ({
     ...x,
     skyResult: x.full ? "pass" : "miss",
     freefallResult: x.passed ? "pass" : "miss",
@@ -582,11 +638,23 @@ function pairExplorer() {
         "首次终局的原始奖励为 1 才算满分。点击任务名可查看双方记录。",
       ),
     ) +
-    panel(
-      t(
-        "Skydive was asked to complete the visible instruction without leaving the simulation. Freefall received the instruction directly. Both used 2× page zoom and a 65-second page timer. Reloading restarts the timer. The first saved result stands. The time entry task shows 20:04 in Safari and 8:04 PM in Chrome.",
-        "Skydive 按要求在模拟页内读题完成操作，Freefall 直接收到任务文本。两组页面均放大两倍，限时 65 秒。重新加载会重置计时，计分取首次保存的终局。时间输入题在 Safari 显示 20:04，Chrome 显示 8:04 PM。",
-      ),
+    (audio
+      ? panel(
+          spokenSummary() +
+            t(
+              "Playback counted against the 65-second Safari timer. Freefall transcribed before starting Chrome and had three planning turns. The first Skydive task used an existing session. Later tasks used new voice connections. The interrupted drag-box trial was replaced after the desktop locked. Safari displayed 20:04 for 8:04 PM.",
+              "Safari 的 65 秒包含播放时间。Freefall 在 Chrome 开始前转写，最多规划三轮。Skydive 首题沿用已有会话，之后每题重新连接。拖拽方框题因锁屏中断，重测后计分。Safari 将 8:04 PM 显示为 20:04。",
+            ),
+        )
+      : panel(
+          t(
+            "Skydive was asked to complete the visible instruction without leaving the simulation. Freefall received the instruction directly. Both used 2× page zoom and a 65-second page timer. Reloading restarts the timer. The first saved result stands. The time entry task shows 20:04 in Safari and 8:04 PM in Chrome.",
+            "Skydive 按要求在模拟页内读题完成操作，Freefall 直接收到任务文本。两组页面均放大两倍，限时 65 秒。重新加载会重置计时，计分取首次保存的终局。时间输入题在 Safari 显示 20:04，Chrome 显示 8:04 PM。",
+          ),
+        )) +
+    jump(
+      audio ? "gui/paired" : "gui/spoken",
+      audio ? t("Text trials", "文字组") : t("Spoken trials", "语音组"),
     ) +
     explorer(
       rows,
@@ -602,7 +670,7 @@ function pairExplorer() {
         t("Freefall state", "Freefall 状态"),
       ],
       (x) => [
-        jump("gui/typed/" + x.id, x.id),
+        jump((audio ? "gui/audio/" : "gui/typed/") + x.id, x.id),
         badge(x.full, String(x.sky.raw)),
         badge(x.passed, x.done ? String(x.reward) : t("No reward", "未判分")),
         e(x.status),
@@ -610,8 +678,8 @@ function pairExplorer() {
     )
   );
 }
-function skyDetail(id) {
-  const x = S.skydiveWob.find((r) => r.id === id);
+function skyDetail(id, audio) {
+  const x = (audio ? S.skydiveSpoken : S.skydiveWob).find((r) => r.id === id);
   return (
     panel(
       h("Skydive · Safari") +
@@ -621,15 +689,23 @@ function skyDetail(id) {
         " " +
         badge(x.raw === 1, String(x.raw)) +
         " · " +
-        t("Page loads", "页面加载次数") +
-        " " +
-        x.loads +
+        (audio
+          ? t(
+              "Playback including scope cue (ms)",
+              "含范围提示的播放时间（毫秒）",
+            ) +
+            " " +
+            x.playbackMs
+          : t("Page loads", "页面加载次数") + " " + x.loads) +
         "</p><details><summary>" +
         t("Click coordinates · ms, x, y", "点击记录 · 毫秒、横坐标、纵坐标") +
         "</summary>" +
         pre(x.actions) +
         "</details>" +
-        jump("gui/paired", t("All comparisons", "全部对照")),
+        jump(
+          audio ? "gui/spoken" : "gui/paired",
+          t("All comparisons", "全部对照"),
+        ),
     ) + h("Freefall · Chrome")
   );
 }
@@ -1075,6 +1151,7 @@ function gateEvidence() {
   );
 }
 function gui(arm, id) {
+  if (arm === "spoken") return pairExplorer(true);
   if (arm === "paired") return pairExplorer();
   const r = S.wob.find((x) => x.id === id && x.arm === arm);
   if (r)
@@ -1082,7 +1159,7 @@ function gui(arm, id) {
       "gui/" + arm,
       r.id,
       r,
-      skyDetail(r.id) +
+      skyDetail(r.id, arm === "audio") +
         "<p>" +
         mode(arm) +
         " · " +
