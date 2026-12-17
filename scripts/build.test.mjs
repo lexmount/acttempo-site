@@ -319,3 +319,20 @@ test("allow a new HTTPS report directory but reject unsafe or ambiguous links", 
   ])
     assert.throws(() => renderAt(url));
 });
+
+test("older private exports load the matching confirmation records", (t) => {
+  const { cwd, build } = buildFixture(t);
+  const local = study();
+  local.local = true;
+  delete local.confirmations;
+  writeFileSync(resolve(cwd, "legacy.json"), JSON.stringify(local));
+  build("legacy.json", "offline.html");
+  const output = readFileSync(resolve(cwd, "offline.html"), "utf8");
+  const data = JSON.parse(
+    output.match(
+      /<script id="study" type="application\/json">([\s\S]*?)<\/script>/,
+    )[1],
+  );
+  assert.deepEqual(data.confirmations, study().confirmations);
+  assert(!existsSync(resolve(cwd, "out/index.html")));
+});

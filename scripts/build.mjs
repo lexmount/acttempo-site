@@ -450,7 +450,7 @@ if (
 ) {
   const read = (p) => readFileSync(p, "utf8");
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
-  if (!s.local)
+  if (!s.local || s.confirmations === undefined)
     s.confirmations = JSON.parse(read("results/confirmations.json"));
   if (!s.local) s.skydiveSpoken = JSON.parse(read("results/spoken.json"));
   if (!s.local) s.skydiveVoice = JSON.parse(read("results/voice.json"));
