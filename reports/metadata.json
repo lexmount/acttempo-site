@@ -1,0 +1,21 @@
+{
+  "reports": {
+    "miniwob-v1": {
+      "title": "Skydive and Freefall on 130 browser tasks",
+      "summary": "Compare text and speech on matched MiniWoB++ tasks, including targeted retries.",
+      "benchmarkIds": [
+        "miniwob"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "https://yours.lexmount.cn/artifact-site/s/SAbC8K40l2OR",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/lz1bH_UaGg8r"
+      },
+      "versions": {
+        "en": "ver_0f22b47043404ca59a17f36eed0cdf3d",
+        "zh": "ver_08c1ee93828e4ec7b8f0f8b55018f461"
+      },
+      "evidenceSha256": "6800ec99ae0a1d5cee6fe35d8bc598c0bc794d15c7d9cff25f55092866b67819"
+    }
+  }
+}

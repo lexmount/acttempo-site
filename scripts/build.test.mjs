@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
-import { validate, render, homepage } from "./build.mjs";
+import { readFileSync, existsSync, cpSync } from "node:fs";
+import {
+  validate,
+  render,
+  homepage,
+  pilotResults,
+  bindReports,
+} from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
   confirmations: JSON.parse(readFileSync("results/confirmations.json", "utf8")),
@@ -114,11 +120,19 @@ test("template tokens in data and code survive rendering literally", () => {
   );
 });
 
-function buildFixture(t) {
+function buildFixture(t, copyResults = false) {
   const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const name of ["results", "index.html", "report.js", "home.html"])
-    symlinkSync(resolve(name), resolve(cwd, name));
+  for (const name of [
+    "reports",
+    "results",
+    "index.html",
+    "report.js",
+    "home.html",
+  ])
+    if (copyResults && name === "results")
+      cpSync(resolve(name), resolve(cwd, name), { recursive: true });
+    else symlinkSync(resolve(name), resolve(cwd, name));
   mkdirSync(resolve(cwd, "out"));
   return {
     cwd,
@@ -335,4 +349,83 @@ test("older private exports load the matching confirmation records", (t) => {
   );
   assert.deepEqual(data.confirmations, study().confirmations);
   assert(!existsSync(resolve(cwd, "out/index.html")));
+});
+
+test("both language editions open on Yours without replacing original data links", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  const { urls } = JSON.parse(readFileSync("reports/metadata.json", "utf8"))
+    .reports["miniwob-v1"];
+  assert.notEqual(urls.en, urls.zh);
+  for (const href of Object.values(urls))
+    assert(html.includes('href="' + href + '"'));
+  assert(html.includes(edition().report + "en/paired.json"));
+});
+
+test("reject wrong hosts and duplicate language links", () => {
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const urls = meta.reports["miniwob-v1"].urls;
+  for (const bad of [urls.en, urls.zh.replace(".cn/", ".cn.example.org/")]) {
+    urls.zh = bad;
+    assert.throws(() => bindReports("", meta));
+  }
+});
+test("paired pilots reject mismatched cases, incorrect scores and missing clips", (t) => {
+  const read = () => JSON.parse(readFileSync("results/pilots.json", "utf8"));
+  for (const breakPair of [
+    (d) => (d.calculator[0].freefall.id = "other"),
+    (d) => d.clips.pop(),
+    (d) => (d.calculator[0].skydive.value = "0"),
+  ]) {
+    const d = read();
+    breakPair(d);
+    assert.throws(() => pilotResults(d, study().audio));
+  }
+  const { cwd, build } = buildFixture(t);
+  build();
+  assert.deepEqual(
+    JSON.parse(readFileSync(resolve(cwd, "out/pilots.json"), "utf8")),
+    read(),
+  );
+});
+
+test("an unchanged recording cannot acquire a new interruption window", () => {
+  const data = JSON.parse(readFileSync("results/pilots.json", "utf8"));
+  const audio = study().audio;
+  pilotResults(data, audio);
+  const event = data.interruptions.find((e) => e.delayMs > 0);
+  const original = { ...event };
+  for (const change of [
+    { start: event.interrupted, delayMs: 0 },
+    { end: event.end + 1 },
+    { interrupted: String(event.interrupted) },
+    { end: Infinity },
+  ]) {
+    Object.assign(event, original, change);
+    assert.throws(() => pilotResults(data, audio));
+  }
+});
+
+test("public build requires complete and intact audio and desktop evidence", (t) => {
+  const { cwd, build } = buildFixture(t, true);
+  const file = resolve(cwd, "results/pilots.json");
+  const pristine = readFileSync(file, "utf8");
+  build();
+  for (const change of [
+    (d) => (d.streams[0].sha256 = "0".repeat(64)),
+    (d) => (d.streams[0] = d.streams[1]),
+    (d) => d.streams.pop(),
+    (d) => d.withAudio--,
+    (d) => d.clips[0].freefallPackets++,
+    (d) => (d.clips[0].sha256 = "0".repeat(64)),
+    (d) => (d.sineScreenshot = "0".repeat(64)),
+  ]) {
+    const edited = JSON.parse(pristine);
+    change(edited);
+    writeFileSync(file, JSON.stringify(edited));
+    assert.throws(() => build(), /AssertionError/);
+  }
+  writeFileSync(file, pristine);
+  build();
 });

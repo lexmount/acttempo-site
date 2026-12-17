@@ -1,3 +1,4 @@
+import { pilotConfig as config } from "./pilot-config.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -375,6 +376,131 @@ export function render(s, html, script) {
     token === "__SCRIPT__" ? script : data,
   );
 }
+export function pilotResults(
+  { calculator, clips, freefallStreams, withAudio, interruptions },
+  audio,
+) {
+  const validHash = (s) => /^[0-9a-f]{64}$/.test(s);
+  assert.equal(calculator.length, config.names.length);
+  assert.equal(
+    new Set(calculator.map((x) => x.skydive.id)).size,
+    config.names.length,
+  );
+  const { names } = config;
+  assert.deepEqual(
+    calculator.map((x) => x.label),
+    names,
+  );
+  for (const { skydive, freefall, firstFreefall } of calculator) {
+    for (const r of [
+      skydive,
+      freefall,
+      ...(firstFreefall ? [firstFreefall] : []),
+    ]) {
+      assert.equal(r.id, skydive.id);
+      assert.equal(r.expected, skydive.expected);
+      assert(validHash(r.sha256));
+      assert.equal(
+        Number(r.value).toFixed(r.expected.split(".")[1].length) === r.expected,
+        r.corrected,
+      );
+      assert.equal(r.original, r.corrected && !r.expected.startsWith("-"));
+    }
+  }
+  assert.equal(clips.length, config.shared);
+  assert.equal(new Set(clips.map((c) => c.id)).size, config.shared);
+  assert(
+    clips.every(
+      (c) => validHash(c.sha256) && c.freefallPackets > 0 && c.skydiveResponse,
+    ),
+  );
+  assert.equal(freefallStreams, config.streams);
+  assert(
+    Number.isInteger(withAudio) &&
+      withAudio >= 0 &&
+      withAudio <= freefallStreams,
+  );
+  assert.equal(interruptions.length, config.interruptions);
+  assert.equal(
+    new Set(interruptions.map((e) => e.id)).size,
+    config.interruptions,
+  );
+  for (const item of clips)
+    assert(
+      interruptions.some((e) => item.id === e.id && item.sha256 === e.sha256),
+    );
+  const delays = [];
+  const annotations = new Map(
+    audio
+      .filter((x) => x.id.startsWith("synthetic_user_interruption/"))
+      .map((x) => [x.id, x]),
+  );
+  for (const {
+    id,
+    sha256,
+    interrupted,
+    start,
+    end,
+    delayMs,
+  } of interruptions) {
+    const record = annotations.get(id);
+    assert(record && record.sha === sha256);
+    assert.deepEqual([start, end], record.spans?.[0] ?? record.span);
+    assert(Number.isFinite(end));
+    assert(interrupted === null || Number.isFinite(interrupted));
+    assert(Number.isFinite(start) && end > start);
+    if (interrupted === null) {
+      assert.equal(delayMs, null);
+      continue;
+    }
+    assert(interrupted >= start && interrupted <= end + 1);
+    assert.equal(Math.round((interrupted - start) * 1000), delayMs);
+    delays.push(delayMs);
+  }
+  delays.sort((a, b) => a - b);
+  const half = delays.length / 2;
+  const median = delays.length
+    ? (delays[Math.ceil(half) - 1] + delays[Math.floor(half)]) / 2
+    : null;
+  const tally = (name, field) =>
+    calculator.filter((r) => (r[name] ?? r.freefall)[field]).length;
+  const score = (name) =>
+    tally(name, "original") +
+    ` / ${calculator.length} → ` +
+    tally(name, "corrected") +
+    ` / ${calculator.length}`;
+  return `<section id="pilots"><h2>Desktop and voice pilots</h2>
+ <p><b><a href="${config.desktop}">macOSWorld</a> · Calculator</b> &nbsp; Original → corrected</p>
+ <p>Skydive ${score("skydive")} · Freefall ${score("freefall")} (first run ${score("firstFreefall")})</p>
+ <p>Both agents calculated −7 correctly. The grader read the minus sign as a command option. The corrected grader passes the negative number as a search pattern. Freefall repeated two tasks after a menu interfered with text entry.</p>
+ <details><summary>Compare ${calculator.length} saved results</summary>
+ <p>Each agent used a browser relay to control Calculator in a macOS 15.7.7 virtual machine. The relay allowed clicks and arithmetic input. The grader checks the last saved result, so a number on screen alone may earn no credit. The sample covers one app in the ${config.suite}-task suite.</p>
+ <p>Freefall entered 0.5 directly for the sine task. <a href="sine.jpg">The display showed 0.5</a>, but Calculator retained 0 as its last result. Skydive evaluated 1 ÷ 2, which saved 0.5.</p>
+ <p>Both agents approximated log₁₀(15) with powers. Skydive combined two estimates to cancel the leading error. Freefall used one estimate and missed the target by 0.001594.</p>
+ <ul>${calculator.map((r, i) => `<li>${names[i]} · expected ${Number(r.skydive.expected)} · Skydive ${+Number(r.skydive.value).toFixed(6)} · Freefall ${+Number(r.freefall.value).toFixed(6)}</li>`).join("")}</ul></details>
+ <p><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
+ <p>Skydive typed replies addressing the new topic on every shared clip. Freefall Live returned audio on each clip. The output channels differ, so these observations do not establish who stopped speaking faster.</p>
+ <p>Across all ${freefallStreams} clips, Freefall Live returned audio on ${withAudio}. Silence can be appropriate during pauses or background speech. This count measures how often the system spoke.</p>
+ <p>On ${delays.length} of ${interruptions.length} synthetic interruptions, Freefall Live signalled an interruption between the annotated onset and one second after the user finished speaking. ${median === null ? "" : "The median delay from onset was " + median + " ms among those clips."} This measures a server event. Audio may still be playing from a local buffer.</p>
+ <a href="pilots.json" download>Download task actions and clip observations ↓</a></section>`;
+}
+
+export function bindReports(html, metadata) {
+  const { en, zh } = metadata.reports["miniwob-v1"].urls;
+  if (
+    en === zh ||
+    ![en, zh].every(
+      (url) =>
+        typeof url === "string" &&
+        /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/.test(
+          url,
+        ),
+    )
+  )
+    throw Error("Invalid Yours report links");
+  return html.replaceAll("__YOURS_EN__", en).replaceAll("__YOURS_ZH__", zh);
+}
+
 export function homepage(s, release, html) {
   const { rows, report } = release;
   const base = new URL(report);
@@ -465,7 +591,10 @@ if (
         ...s.wob.flatMap((r) => [r.before, r.after]),
       ].filter(Boolean),
     );
-    checkDirectory("out", new Set(["index.html", "archive.html"]));
+    checkDirectory(
+      "out",
+      new Set(["index.html", "archive.html", "pilots.json", "sine.jpg"]),
+    );
     checkDirectory("out/screens", new Set([...refs].map((h) => h + ".png")));
     mkdirSync("out/screens", { recursive: true });
     for (const h of refs) {
@@ -482,10 +611,38 @@ if (
     }
   }
   if (!s.local) {
+    const pilots = JSON.parse(read("results/pilots.json"));
+    const inventory = new Map(s.audio.map((x) => [x.id, x.sha]));
+    assert.equal(pilots.streams.length, pilots.freefallStreams);
+    const counts = new Map();
+    for (const { id, sha256, packets } of pilots.streams) {
+      assert.equal(sha256, inventory.get(id));
+      assert(inventory.delete(id));
+      assert(Number.isInteger(packets) && packets >= 0);
+      counts.set(id, packets);
+    }
+    assert.equal(inventory.size, 0);
+    assert.equal(
+      pilots.streams.filter((x) => x.packets > 0).length,
+      pilots.withAudio,
+    );
+    for (const clip of pilots.clips)
+      assert.equal(counts.get(clip.id), clip.freefallPackets);
+    const section = pilotResults(pilots, s.audio);
+    const picture = readFileSync("results/sine.jpg");
+    assert.equal(
+      createHash("sha256").update(picture).digest("hex"),
+      pilots.sineScreenshot,
+    );
+    writeFileSync("out/sine.jpg", picture);
+    writeFileSync("out/pilots.json", JSON.stringify(pilots));
     const home = homepage(
       s,
       JSON.parse(read("results/miniwob.json")),
-      read("home.html"),
+      bindReports(
+        read("home.html").replace("__PILOTS__", section),
+        JSON.parse(read("reports/metadata.json")),
+      ),
     );
     writeFileSync("out/index.html", home);
   }
