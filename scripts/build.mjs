@@ -211,6 +211,27 @@ export function validate(s) {
   complete(s.audio, 890, (r) => r.id);
   assert.equal(s.audio.filter((r) => Number.isInteger(r.requests)).length, 635);
   checkTasks(s.stream, 3);
+  complete(s.skydiveVoice, s.stream.length, (x) => x.id);
+  for (const { id, sha256, observations: a } of s.skydiveVoice) {
+    assert(s.stream.some((r) => r.id === id));
+    assert.match(sha256, /^[a-f0-9]{64}$/);
+    assert(
+      a[0].ms < 0 && !a[0].clicks.length && !a[0].note && a.at(-1).ms >= 8000,
+    );
+    for (const [i, o] of a.entries()) {
+      assert(Number.isFinite(o.ms) && (!i || o.ms >= a[i - 1].ms));
+      assert(
+        Array.isArray(o.clicks) &&
+          o.clicks.every((c) => typeof c === "string") &&
+          typeof o.note === "string",
+      );
+      if (i)
+        assert.deepEqual(
+          o.clicks.slice(0, a[i - 1].clicks.length),
+          a[i - 1].clicks,
+        );
+    }
+  }
   checkTasks(s.replication, 3, true);
   for (const r of [...s.stream, ...s.replication]) {
     assert(r.metrics.frames_sent > 0 && !r.metrics.errors.length);
@@ -351,6 +372,7 @@ if (
 ) {
   const read = (p) => readFileSync(p, "utf8");
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
+  if (!s.local) s.skydiveVoice = JSON.parse(read("results/voice.json"));
   validate(s);
   assert.equal(!!s.local, !!process.argv[3]);
   if (s.local) checkPrivate(process.argv[3]);
