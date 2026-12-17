@@ -2066,6 +2066,7 @@ function stream(kind, id) {
   const trials = S.stream.filter((x) => x.case !== "chat");
   const control = S.stream.filter((x) => x.case === "chat");
   const r = S.stream.find((x) => x.id === kind);
+  const pair = voicePairs().find((x) => x.r.id === kind);
   if (r)
     return details(
       "stream",
@@ -2082,10 +2083,12 @@ function stream(kind, id) {
         "</p>" +
         '<div class="columns">' +
         panel(t("Expected", "目标") + pre(r.target)) +
-        panel(t("Observed", "结果") + pre({ clicks: r.clicks, note: r.note })) +
+        panel("Freefall Live" + pre({ clicks: r.clicks, note: r.note })) +
         "</div>" +
-        img(r.image, "Final state") +
+        img(r.image, "Freefall Live") +
         h("Skydive") +
+        badge(pair.passed) +
+        " · " +
         jump("stream/paired", t("All recordings", "全部录音")) +
         "<p>" +
         t(
@@ -2093,7 +2096,17 @@ function stream(kind, id) {
           "时间以播放结束为零点，单位为毫秒。负数表示播放结束前。末行用于核对截止后的页面状态。",
         ) +
         "</p>" +
-        pre(S.skydiveVoice.find((x) => x.id === r.id)) +
+        table(
+          ["ms", t("Click history", "点击记录"), t("Note", "便签")],
+          pair.sky.observations.map((o) => [
+            o.ms,
+            e(o.clicks.join(" → ") || "—"),
+            e(o.note || "—"),
+          ]),
+        ) +
+        "<details><summary>SHA-256</summary>" +
+        pre(pair.sky.sha256) +
+        "</details>" +
         h("Freefall Live") +
         h(t("Session timeline", "会话时间线")) +
         table(
