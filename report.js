@@ -487,6 +487,11 @@ function pairedTasks(arm = "typed") {
 function spokenSummary() {
   const rows = pairedTasks("audio"),
     same = rows.filter((x) => x.sky.query === x.reference);
+  const denied = rows.filter(
+    (x) =>
+      x.status === "stopped" && x.trace.some((s) => s.startsWith("DENIED ")),
+  );
+  const remaining = rows.filter((x) => !denied.includes(x));
   const byId = new Map(pairedTasks().map((x) => [x.id, x]));
   const change = (key, from) =>
     rows.filter((x) => byId.get(x.id)[key] === from && x[key] !== from).length;
@@ -500,6 +505,16 @@ function spokenSummary() {
           t("Identical page wording", "题面逐字相同"),
           total(same, "full"),
           total(same),
+        ],
+        [
+          t("Freefall denied an action", "Freefall 拒绝操作"),
+          total(denied, "full"),
+          total(denied),
+        ],
+        [
+          t("Remaining tasks", "其余任务"),
+          total(remaining, "full"),
+          total(remaining),
         ],
         [
           t("Only with speech", "仅语音组满分"),
