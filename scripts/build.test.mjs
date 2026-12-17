@@ -378,7 +378,7 @@ test("paired pilots reject mismatched cases, incorrect scores and missing clips"
   ]) {
     const d = read();
     breakPair(d);
-    assert.throws(() => pilotResults(d));
+    assert.throws(() => pilotResults(d, study().audio));
   }
   const { cwd, build } = buildFixture(t);
   build();
@@ -386,4 +386,21 @@ test("paired pilots reject mismatched cases, incorrect scores and missing clips"
     JSON.parse(readFileSync(resolve(cwd, "out/pilots.json"), "utf8")),
     read(),
   );
+});
+
+test("an unchanged recording cannot acquire a new interruption window", () => {
+  const data = JSON.parse(readFileSync("results/pilots.json", "utf8"));
+  const audio = study().audio;
+  pilotResults(data, audio);
+  const event = data.interruptions.find((e) => e.delayMs > 0);
+  const original = { ...event };
+  for (const change of [
+    { start: event.interrupted, delayMs: 0 },
+    { end: event.end + 1 },
+    { interrupted: String(event.interrupted) },
+    { end: Infinity },
+  ]) {
+    Object.assign(event, original, change);
+    assert.throws(() => pilotResults(data, audio));
+  }
 });

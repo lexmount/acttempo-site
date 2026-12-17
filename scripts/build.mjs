@@ -376,13 +376,10 @@ export function render(s, html, script) {
     token === "__SCRIPT__" ? script : data,
   );
 }
-export function pilotResults({
-  calculator,
-  clips,
-  freefallStreams,
-  withAudio,
-  interruptions,
-}) {
+export function pilotResults(
+  { calculator, clips, freefallStreams, withAudio, interruptions },
+  audio,
+) {
   const validHash = (s) => /^[0-9a-f]{64}$/.test(s);
   assert.equal(calculator.length, config.names.length);
   assert.equal(
@@ -433,7 +430,24 @@ export function pilotResults({
       interruptions.some((e) => item.id === e.id && item.sha256 === e.sha256),
     );
   const delays = [];
-  for (const { interrupted, start, end, delayMs } of interruptions) {
+  const annotations = new Map(
+    audio
+      .filter((x) => x.id.startsWith("synthetic_user_interruption/"))
+      .map((x) => [x.id, x]),
+  );
+  for (const {
+    id,
+    sha256,
+    interrupted,
+    start,
+    end,
+    delayMs,
+  } of interruptions) {
+    const record = annotations.get(id);
+    assert(record && record.sha === sha256);
+    assert.deepEqual([start, end], record.spans?.[0] ?? record.span);
+    assert(Number.isFinite(end));
+    assert(interrupted === null || Number.isFinite(interrupted));
     assert(Number.isFinite(start) && end > start);
     if (interrupted === null) {
       assert.equal(delayMs, null);
@@ -612,18 +626,9 @@ if (
       pilots.streams.filter((x) => x.packets > 0).length,
       pilots.withAudio,
     );
-    for (const e of pilots.interruptions)
-      assert(
-        s.audio.some(
-          (x) =>
-            e.id === x.id &&
-            e.sha256 === x.sha &&
-            x.id.startsWith("synthetic_user_interruption/"),
-        ),
-      );
     for (const clip of pilots.clips)
       assert.equal(counts.get(clip.id), clip.freefallPackets);
-    const section = pilotResults(pilots);
+    const section = pilotResults(pilots, s.audio);
     const picture = readFileSync("results/sine.jpg");
     assert.equal(
       createHash("sha256").update(picture).digest("hex"),
