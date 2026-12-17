@@ -299,3 +299,23 @@ test("reject missing pairs and changes to unaffected trials", () => {
   short.rows.pop();
   assert.throws(() => homepage(s, short, ""));
 });
+test("allow a new HTTPS report directory but reject unsafe or ambiguous links", () => {
+  const s = study(),
+    release = edition();
+  const renderAt = (report) =>
+    homepage(s, { ...release, report }, "__REPORT__en/");
+  assert.equal(
+    renderAt("https://reports.example.org/study/"),
+    "https://reports.example.org/study/en/",
+  );
+  for (const url of [
+    "http://example.org/",
+    "javascript:alert(1)/",
+    "https://name@example.org/",
+    "https://example.org/path",
+    "https://example.org/?q=/",
+    'https://example.org/"onclick="/',
+    "https://example.org/#/",
+  ])
+    assert.throws(() => renderAt(url));
+});

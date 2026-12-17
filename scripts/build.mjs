@@ -377,7 +377,10 @@ export function render(s, html, script) {
 }
 export function homepage(s, release, html) {
   const { rows, report } = release;
-  assert.equal(report, "https://lexmount-ostone-reports.pages.dev/");
+  const base = new URL(report);
+  assert(base.protocol === "https:" && !base.username && !base.password);
+  assert.equal(report, base.origin + base.pathname);
+  assert(base.pathname.endsWith("/") && !/[&'"]/.test(report));
   complete(rows, 260, (r) => r.arm + "/" + r.id);
   const tables = ["typed", "audio"].map((arm, i) => {
     const group = rows.filter((r) => r.arm === arm);
@@ -413,7 +416,7 @@ export function homepage(s, release, html) {
     return `<table aria-label="${arm}" ${i ? "hidden" : ""}><thead><tr><th>Product</th><th>Pass rate</th><th>Full credit</th><th>Misses</th></tr></thead><tbody>${body}</tbody></table>`;
   });
   return html
-    .replaceAll("__REPORT__", report)
+    .replaceAll("__REPORT__", () => report)
     .replace("__TABLES__", tables.join(""));
 }
 
