@@ -193,6 +193,7 @@ export function validate(s) {
     assert.equal(r.sha, source.sha);
     assert.equal(r.group, source.group);
     const [a, b] = source.spans?.[0] ?? source.span;
+    assert.deepEqual(r.window, [a, b]);
     const inside = (t) => a <= t && t <= b;
     assert.equal(r.first, r.stream[0]?.[0] ?? null);
     assert.equal(r.startsInside, r.first !== null && inside(r.first));

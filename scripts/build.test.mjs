@@ -163,3 +163,10 @@ for (const [group, key] of [
     assert.throws(() => validate(s));
   });
 }
+
+test("displayed interruption windows must match the source annotation", () => {
+  const s = study();
+  const r = s.realtime.find((x) => x.group === "synthetic_user_interruption");
+  r.window = r.window.map((t) => t + 1);
+  assert.throws(() => validate(s));
+});
