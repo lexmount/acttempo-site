@@ -1,0 +1,1422 @@
+[
+  {
+    "id": "bisect-angle",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 0.9926537001013258
+  },
+  {
+    "id": "book-flight-nodelay",
+    "arm": "audio",
+    "verb": "type",
+    "reason": "the focused element is unknown",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "book-flight",
+    "arm": "audio",
+    "verb": "type",
+    "reason": "the focused element is unknown",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "choose-date-easy",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-date-medium",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-date-nodelay",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-date",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-list",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": -1
+  },
+  {
+    "id": "circle-center",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": -1
+  },
+  {
+    "id": "click-checkboxes-large",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 7,
+    "raw": 1
+  },
+  {
+    "id": "click-checkboxes-soft",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "click-checkboxes-transfer",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "click-checkboxes",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "click-collapsible-nodelay",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "click-collapsible",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "click-option",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "click-scroll-list",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "click-shades",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 5,
+    "raw": null
+  },
+  {
+    "id": "copy-paste-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "copy-paste",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "daily-calendar",
+    "arm": "audio",
+    "verb": "press",
+    "reason": "the focused element is unknown",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "drag-circle",
+    "arm": "audio",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "drag-shapes-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "drag-single-shape",
+    "arm": "audio",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "draw-circle",
+    "arm": "audio",
+    "verb": "hold",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "draw-line",
+    "arm": "audio",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "email-inbox-delete",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "email-inbox-forward-nl-turk",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-forward-nl",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-forward",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-nl-turk",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "email-inbox-noscroll",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-reply",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-star-reply",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "enter-date",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 4,
+    "raw": null
+  },
+  {
+    "id": "enter-password",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 5,
+    "raw": -1
+  },
+  {
+    "id": "enter-text-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "enter-text-dynamic",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "enter-text",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "enter-time",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 4,
+    "raw": null
+  },
+  {
+    "id": "find-greatest",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 3,
+    "raw": null
+  },
+  {
+    "id": "find-midpoint",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": -1
+  },
+  {
+    "id": "find-word",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "form-sequence",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "generate-number",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "guess-number",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 3,
+    "raw": null
+  },
+  {
+    "id": "highlight-text-2",
+    "arm": "audio",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "highlight-text",
+    "arm": "audio",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "login-user-popup",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 5,
+    "raw": null
+  },
+  {
+    "id": "login-user",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 5,
+    "raw": -1
+  },
+  {
+    "id": "number-checkboxes",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 6,
+    "raw": null
+  },
+  {
+    "id": "odd-or-even",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "read-table-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "read-table",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "resize-textarea",
+    "arm": "audio",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "right-angle",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": -1
+  },
+  {
+    "id": "scroll-text-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "scroll-text",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 2,
+    "raw": null
+  },
+  {
+    "id": "simple-algebra",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "simple-arithmetic",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "social-media-all",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "social-media-some",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "terminal",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 3,
+    "raw": null
+  },
+  {
+    "id": "text-editor",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "text-transform",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "use-colorwheel-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "use-colorwheel",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "use-slider-2",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "use-slider",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "use-spinner",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "visual-addition",
+    "arm": "audio",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "bisect-angle",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 0.9963772349326675
+  },
+  {
+    "id": "book-flight-nodelay",
+    "arm": "typed",
+    "verb": "type",
+    "reason": "the focused element is unknown",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "book-flight",
+    "arm": "typed",
+    "verb": "type",
+    "reason": "the focused element is unknown",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "buy-ticket",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "choose-date-easy",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-date-medium",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-date-nodelay",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-date",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "choose-list",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": -1
+  },
+  {
+    "id": "circle-center",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": -1
+  },
+  {
+    "id": "click-checkboxes-large",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 6,
+    "raw": null
+  },
+  {
+    "id": "click-checkboxes-soft",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "click-checkboxes-transfer",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "click-checkboxes",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "click-collapsible-nodelay",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 2,
+    "raw": null
+  },
+  {
+    "id": "click-collapsible",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "click-option",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "click-scroll-list",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "click-shades",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 6,
+    "raw": 1
+  },
+  {
+    "id": "copy-paste-2",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "copy-paste",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "drag-circle",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "drag-single-shape",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "draw-circle",
+    "arm": "typed",
+    "verb": "hold",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "draw-line",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "email-inbox-delete",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "email-inbox-forward-nl-turk",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-forward-nl",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-forward",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-nl-turk",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "email-inbox-noscroll",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-reply",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "email-inbox-star-reply",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "enter-date",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 5,
+    "raw": -1
+  },
+  {
+    "id": "enter-password",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "enter-text-2",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "enter-text-dynamic",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "enter-text",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "enter-time",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 4,
+    "raw": null
+  },
+  {
+    "id": "find-greatest",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 3,
+    "raw": null
+  },
+  {
+    "id": "find-midpoint",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": -1
+  },
+  {
+    "id": "find-word",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "form-sequence",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "generate-number",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "guess-number",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 3,
+    "raw": null
+  },
+  {
+    "id": "highlight-text-2",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "highlight-text",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "login-user-popup",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 5,
+    "raw": null
+  },
+  {
+    "id": "login-user",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 5,
+    "raw": 1
+  },
+  {
+    "id": "number-checkboxes",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 6,
+    "raw": null
+  },
+  {
+    "id": "odd-or-even",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "read-table-2",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 4,
+    "raw": 1
+  },
+  {
+    "id": "read-table",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "resize-textarea",
+    "arm": "typed",
+    "verb": "drag",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": 1
+  },
+  {
+    "id": "right-angle",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 2,
+    "raw": -1
+  },
+  {
+    "id": "scroll-text-2",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "scroll-text",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 2,
+    "raw": null
+  },
+  {
+    "id": "simple-algebra",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "simple-arithmetic",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "social-media-all",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "social-media-some",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "stock-market",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": -1
+  },
+  {
+    "id": "terminal",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 3,
+    "raw": null
+  },
+  {
+    "id": "text-editor",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "text-transform",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "use-colorwheel-2",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 0.9882352941176471
+  },
+  {
+    "id": "use-colorwheel",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  },
+  {
+    "id": "use-slider-2",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "max_turns",
+    "prompts": 1,
+    "raw": null
+  },
+  {
+    "id": "use-slider",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 1,
+    "raw": 1
+  },
+  {
+    "id": "use-spinner",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": -1
+  },
+  {
+    "id": "visual-addition",
+    "arm": "typed",
+    "verb": "click",
+    "reason": "risk 1.00 >= 0.6",
+    "unanswered": "stopped",
+    "accepted": "graded",
+    "prompts": 3,
+    "raw": 1
+  }
+]

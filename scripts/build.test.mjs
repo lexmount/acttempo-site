@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { validate, render } from "./build.mjs";
+import { validate, render, homepage } from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
+  confirmations: JSON.parse(readFileSync("results/confirmations.json", "utf8")),
   skydiveSpoken: JSON.parse(readFileSync("results/spoken.json", "utf8")),
   skydiveVoice: JSON.parse(readFileSync("results/voice.json", "utf8")),
 });
@@ -116,7 +117,7 @@ test("template tokens in data and code survive rendering literally", () => {
 function buildFixture(t) {
   const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const name of ["results", "index.html", "report.js"])
+  for (const name of ["results", "index.html", "report.js", "home.html"])
     symlinkSync(resolve(name), resolve(cwd, name));
   mkdirSync(resolve(cwd, "out"));
   return {
@@ -258,4 +259,80 @@ test("spoken runs require all tasks, matching source audio and events before gra
     change(s.skydiveSpoken);
     assert.throws(() => validate(s));
   }
+});
+
+test("confirmation controls must match the original stop and cannot fabricate terminal rewards", () => {
+  for (const change of [
+    (a) => a.pop(),
+    (a) => (a[0].verb = "other"),
+    (a) => (a[0].prompts = 0),
+    (a) => (a.find((x) => x.raw === null).raw = 1),
+    (a) => (a[0].unanswered = "graded"),
+  ]) {
+    const s = study();
+    change(s.confirmations);
+    assert.throws(() => validate(s));
+  }
+});
+
+const edition = () => JSON.parse(readFileSync("results/miniwob.json", "utf8"));
+test("website and original trial archive are separate destinations", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const page = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  assert(page.includes("Read the full report"));
+  assert(!page.includes('id="study"'));
+  assert.equal(page.match(/<meter /g).length, 4);
+  assert(
+    readFileSync(resolve(cwd, "out/archive.html"), "utf8").includes(
+      'id="study"',
+    ),
+  );
+});
+test("reject missing pairs and changes to unaffected trials", () => {
+  const s = study();
+  const d = edition();
+  const unchanged = d.rows.find((r) => !r.retried);
+  unchanged.free = unchanged.free === 1 ? 0 : 1;
+  assert.throws(() => homepage(s, d, ""));
+  const short = edition();
+  short.rows.pop();
+  assert.throws(() => homepage(s, short, ""));
+});
+test("allow a new HTTPS report directory but reject unsafe or ambiguous links", () => {
+  const s = study(),
+    release = edition();
+  const renderAt = (report) =>
+    homepage(s, { ...release, report }, "__REPORT__en/");
+  assert.equal(
+    renderAt("https://reports.example.org/study/"),
+    "https://reports.example.org/study/en/",
+  );
+  for (const url of [
+    "http://example.org/",
+    "javascript:alert(1)/",
+    "https://name@example.org/",
+    "https://example.org/path",
+    "https://example.org/?q=/",
+    'https://example.org/"onclick="/',
+    "https://example.org/#/",
+  ])
+    assert.throws(() => renderAt(url));
+});
+
+test("older private exports load the matching confirmation records", (t) => {
+  const { cwd, build } = buildFixture(t);
+  const local = study();
+  local.local = true;
+  delete local.confirmations;
+  writeFileSync(resolve(cwd, "legacy.json"), JSON.stringify(local));
+  build("legacy.json", "offline.html");
+  const output = readFileSync(resolve(cwd, "offline.html"), "utf8");
+  const data = JSON.parse(
+    output.match(
+      /<script id="study" type="application\/json">([\s\S]*?)<\/script>/,
+    )[1],
+  );
+  assert.deepEqual(data.confirmations, study().confirmations);
+  assert(!existsSync(resolve(cwd, "out/index.html")));
 });

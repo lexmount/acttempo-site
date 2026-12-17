@@ -177,6 +177,32 @@ export function validate(s) {
     );
     assert.equal(r.passed, r.done && r.reward === 1);
   }
+  const interrupted = s.wob.filter(
+    (x) =>
+      x.status === "stopped" &&
+      x.trace.some((l) => l.endsWith("(not confirmed)")),
+  );
+  complete(s.confirmations, interrupted.length, (x) => x.arm + "/" + x.id);
+  for (const x of s.confirmations) {
+    const original = interrupted.find((r) => r.arm === x.arm && r.id === x.id);
+    assert(
+      original?.trace.some(
+        (l) =>
+          l.startsWith("DENIED " + x.verb + " ") &&
+          l.endsWith(": " + x.reason + " (not confirmed)"),
+      ),
+    );
+    assert(
+      ["risk 1.00 >= 0.6", "the focused element is unknown"].includes(x.reason),
+    );
+    assert.equal(x.unanswered, "stopped");
+    assert(Number.isInteger(x.prompts) && x.prompts > 0);
+    assert(
+      x.accepted === "graded"
+        ? Number.isFinite(x.raw) && x.raw >= -1 && x.raw <= 1
+        : x.accepted === "max_turns" && x.raw === null,
+    );
+  }
   assert.equal(s.gatepairs.length, 6);
   for (let i = 0; i < s.gatepairs.length; i += 2) {
     const [a, b] = s.gatepairs.slice(i, i + 2);
@@ -349,6 +375,51 @@ export function render(s, html, script) {
     token === "__SCRIPT__" ? script : data,
   );
 }
+export function homepage(s, release, html) {
+  const { rows, report } = release;
+  const base = new URL(report);
+  assert(base.protocol === "https:" && !base.username && !base.password);
+  assert.equal(report, base.origin + base.pathname);
+  assert(base.pathname.endsWith("/") && !/[&'"]/.test(report));
+  complete(rows, 260, (r) => r.arm + "/" + r.id);
+  const tables = ["typed", "audio"].map((arm, i) => {
+    const group = rows.filter((r) => r.arm === arm);
+    const sky = new Map(
+      (i ? s.skydiveSpoken : s.skydiveWob).map((r) => [r.id, r.raw]),
+    );
+    complete(group, 130, (r) => r.id);
+    for (const r of group) {
+      assert(sky.has(r.id));
+      const original = s.wob.find((x) => x.id === r.id && x.arm === arm);
+      assert.equal(r.sky, sky.get(r.id));
+      assert(Number.isFinite(r.free) && Math.abs(r.free) <= 1);
+      assert.equal(typeof r.done, "boolean");
+      assert(r.done || r.free !== 1);
+      const interrupted = ["stopped", "timeout"].includes(original.status);
+      assert.equal(r.retried, interrupted);
+      if (!interrupted) {
+        assert.equal(r.free, original.reward);
+        assert.equal(r.done, original.done);
+      }
+    }
+    const data = [
+      ["Skydive", group.filter((x) => x.sky === 1).length],
+      ["Freefall", group.filter((x) => x.done && x.free === 1).length],
+    ];
+    const body = data
+      .sort((a, b) => b[1] - a[1])
+      .map(
+        ([name, n]) =>
+          `<tr><td>${name}</td><td>${((100 * n) / group.length).toFixed(1)}%<meter aria-label="${name}" max="${group.length}" value="${n}"></meter></td><td>${n} / ${group.length}</td><td>${group.length - n}</td></tr>`,
+      )
+      .join("");
+    return `<table aria-label="${arm}" ${i ? "hidden" : ""}><thead><tr><th>Product</th><th>Pass rate</th><th>Full credit</th><th>Misses</th></tr></thead><tbody>${body}</tbody></table>`;
+  });
+  return html
+    .replaceAll("__REPORT__", () => report)
+    .replace("__TABLES__", tables.join(""));
+}
+
 function checkDirectory(dir, allowed) {
   const stat = lstatSync(dir, { throwIfNoEntry: false });
   if (!stat) return;
@@ -379,6 +450,8 @@ if (
 ) {
   const read = (p) => readFileSync(p, "utf8");
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
+  if (!s.local || s.confirmations === undefined)
+    s.confirmations = JSON.parse(read("results/confirmations.json"));
   if (!s.local) s.skydiveSpoken = JSON.parse(read("results/spoken.json"));
   if (!s.local) s.skydiveVoice = JSON.parse(read("results/voice.json"));
   validate(s);
@@ -392,7 +465,7 @@ if (
         ...s.wob.flatMap((r) => [r.before, r.after]),
       ].filter(Boolean),
     );
-    checkDirectory("out", new Set(["index.html"]));
+    checkDirectory("out", new Set(["index.html", "archive.html"]));
     checkDirectory("out/screens", new Set([...refs].map((h) => h + ".png")));
     mkdirSync("out/screens", { recursive: true });
     for (const h of refs) {
@@ -408,8 +481,16 @@ if (
       copyFileSync("results/" + file, "out/" + file);
     }
   }
+  if (!s.local) {
+    const home = homepage(
+      s,
+      JSON.parse(read("results/miniwob.json")),
+      read("home.html"),
+    );
+    writeFileSync("out/index.html", home);
+  }
   writeFileSync(
-    process.argv[3] || "out/index.html",
+    process.argv[3] || "out/archive.html",
     render(s, read("index.html"), read("report.js")),
   );
 }
