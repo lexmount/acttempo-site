@@ -1,6 +1,14 @@
 # OStone Site
 
-Explore English-language computer-use evaluations from [OStone](https://github.com/lexmount/ostone). Compare inputs, open a task to inspect its events, or follow a recording back to its source. Every view has a shareable URL.
+**Benchmarking how AI agents see, hear, and act.**
+
+[![CI](https://github.com/lexmount/ostone-site/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/ostone-site/actions/workflows/check.yml)
+[![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
+[![Reports](https://img.shields.io/badge/Reports-OStone-51735b)](https://lexmount-ostone.pages.dev/)
+
+OStone publishes computer use and multimodal agent evaluations in English and Chinese. Open a task to see what the agent heard, where it clicked and how the application responded.
+
+[Evaluation code](https://github.com/lexmount/ostone) · [Benchmark coverage](https://lexmount-ostone.pages.dev/#coverage) · [Webstone browser evaluations](https://webstone.lexmount.io/)
 
 ## Local preview
 
