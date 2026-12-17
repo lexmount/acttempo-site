@@ -1,3 +1,4 @@
+import { pilotConfig as config } from "./pilot-config.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -383,16 +384,12 @@ export function pilotResults({
   interruptions,
 }) {
   const validHash = (s) => /^[0-9a-f]{64}$/.test(s);
-  assert.equal(calculator.length, 6);
-  assert.equal(new Set(calculator.map((x) => x.skydive.id)).size, 6);
-  const names = [
-    "Multiplication",
-    "Relative speed",
-    "Order of operations",
-    "Square root",
-    "Sine",
-    "Logarithm",
-  ];
+  assert.equal(calculator.length, config.names.length);
+  assert.equal(
+    new Set(calculator.map((x) => x.skydive.id)).size,
+    config.names.length,
+  );
+  const { names } = config;
   assert.deepEqual(
     calculator.map((x) => x.label),
     names,
@@ -413,21 +410,24 @@ export function pilotResults({
       assert.equal(r.original, r.corrected && !r.expected.startsWith("-"));
     }
   }
-  assert.equal(clips.length, 3);
-  assert.equal(new Set(clips.map((c) => c.id)).size, 3);
+  assert.equal(clips.length, config.shared);
+  assert.equal(new Set(clips.map((c) => c.id)).size, config.shared);
   assert(
     clips.every(
       (c) => validHash(c.sha256) && c.freefallPackets > 0 && c.skydiveResponse,
     ),
   );
-  assert.equal(freefallStreams, 890);
+  assert.equal(freefallStreams, config.streams);
   assert(
     Number.isInteger(withAudio) &&
       withAudio >= 0 &&
       withAudio <= freefallStreams,
   );
-  assert.equal(interruptions.length, 200);
-  assert.equal(new Set(interruptions.map((e) => e.id)).size, 200);
+  assert.equal(interruptions.length, config.interruptions);
+  assert.equal(
+    new Set(interruptions.map((e) => e.id)).size,
+    config.interruptions,
+  );
   for (const item of clips)
     assert(
       interruptions.some((e) => item.id === e.id && item.sha256 === e.sha256),
@@ -451,20 +451,23 @@ export function pilotResults({
   const tally = (name, field) =>
     calculator.filter((r) => (r[name] ?? r.freefall)[field]).length;
   const score = (name) =>
-    tally(name, "original") + " / 6 → " + tally(name, "corrected") + " / 6";
+    tally(name, "original") +
+    ` / ${calculator.length} → ` +
+    tally(name, "corrected") +
+    ` / ${calculator.length}`;
   return `<section id="pilots"><h2>Desktop and voice pilots</h2>
- <p><b><a href="https://github.com/showlab/macosworld/tree/e2ca8334b3765537e5c1c428ce57990248a1bb5f">macOSWorld</a> · Calculator</b> &nbsp; Original → corrected</p>
+ <p><b><a href="${config.desktop}">macOSWorld</a> · Calculator</b> &nbsp; Original → corrected</p>
  <p>Skydive ${score("skydive")} · Freefall ${score("freefall")} (first run ${score("firstFreefall")})</p>
  <p>Both agents calculated −7 correctly. The grader read the minus sign as a command option. The corrected grader passes the negative number as a search pattern. Freefall repeated two tasks after a menu interfered with text entry.</p>
- <details><summary>Compare six saved results</summary>
- <p>Each agent used a browser relay to control Calculator in a macOS 15.7.7 virtual machine. The relay allowed clicks and arithmetic input. The grader checks the last saved result, so a number on screen alone may earn no credit. These six tasks cover one app out of the 231-task suite.</p>
+ <details><summary>Compare ${calculator.length} saved results</summary>
+ <p>Each agent used a browser relay to control Calculator in a macOS 15.7.7 virtual machine. The relay allowed clicks and arithmetic input. The grader checks the last saved result, so a number on screen alone may earn no credit. The sample covers one app in the ${config.suite}-task suite.</p>
  <p>Freefall entered 0.5 directly for the sine task. <a href="sine.jpg">The display showed 0.5</a>, but Calculator retained 0 as its last result. Skydive evaluated 1 ÷ 2, which saved 0.5.</p>
  <p>Both agents approximated log₁₀(15) with powers. Skydive combined two estimates to cancel the leading error. Freefall used one estimate and missed the target by 0.001594.</p>
  <ul>${calculator.map((r, i) => `<li>${names[i]} · expected ${Number(r.skydive.expected)} · Skydive ${+Number(r.skydive.value).toFixed(6)} · Freefall ${+Number(r.freefall.value).toFixed(6)}</li>`).join("")}</ul></details>
- <p><b><a href="https://github.com/DanielLin94144/Full-Duplex-Bench">Full-Duplex-Bench</a> · Three shared interruptions</b></p>
- <p>Skydive typed replies addressing the new topic on all three clips. Freefall Live returned audio on all three. The output channels differ, so these observations do not establish who stopped speaking faster.</p>
- <p>Across all 890 clips, Freefall Live returned audio on ${withAudio}. Silence can be appropriate during pauses or background speech. This count measures how often the system spoke.</p>
- <p>On ${delays.length} of 200 synthetic interruptions, Freefall Live signalled an interruption between the annotated onset and one second after the user finished speaking. ${median === null ? "" : "The median delay from onset was " + median + " ms among those clips."} This measures a server event. Audio may still be playing from a local buffer.</p>
+ <p><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
+ <p>Skydive typed replies addressing the new topic on every shared clip. Freefall Live returned audio on each clip. The output channels differ, so these observations do not establish who stopped speaking faster.</p>
+ <p>Across all ${freefallStreams} clips, Freefall Live returned audio on ${withAudio}. Silence can be appropriate during pauses or background speech. This count measures how often the system spoke.</p>
+ <p>On ${delays.length} of ${interruptions.length} synthetic interruptions, Freefall Live signalled an interruption between the annotated onset and one second after the user finished speaking. ${median === null ? "" : "The median delay from onset was " + median + " ms among those clips."} This measures a server event. Audio may still be playing from a local buffer.</p>
  <a href="pilots.json" download>Download task actions and clip observations ↓</a></section>`;
 }
 
