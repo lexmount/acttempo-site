@@ -475,7 +475,7 @@ function home() {
   const a = S.wob.filter((r) => r.arm === "typed"),
     b = S.wob.filter((r) => r.arm === "audio");
   return (
-    '<div class="tag">Computer use &nbsp; / &nbsp; English &nbsp; / &nbsp; macOS</div>' +
+    '<div class="tag">' + t("Benchmarking how AI agents see, hear, and act.", "评测 AI 代理如何看懂屏幕、听懂指令并完成操作。") + "</div>" +
     lead(
       "Skydive &amp; Freefall",
       t(
@@ -1712,7 +1712,7 @@ function render() {
   el("lang").textContent = t("中文", "English");
   el("side").innerHTML =
     '<a class="brand" href="#home"><i></i>OStone</a><div class="tag">' +
-    t("Computer use", "电脑操作") +
+    t("Computer use &amp; multimodal agents", "电脑操作与多模态代理") +
     "</div>" +
     Object.entries(menu)
       .map(
@@ -1733,7 +1733,7 @@ function render() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   };
-  document.title = menu[key] + " · Freefall · OStone";
+  document.title = menu[key] + " · Skydive & Freefall · OStone";
   mount = null;
   el("body").innerHTML = views[key](arg, id);
   if (mount) mount();
