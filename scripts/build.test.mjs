@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { validate, render } from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
+  confirmations: JSON.parse(readFileSync("results/confirmations.json", "utf8")),
   skydiveSpoken: JSON.parse(readFileSync("results/spoken.json", "utf8")),
   skydiveVoice: JSON.parse(readFileSync("results/voice.json", "utf8")),
 });
@@ -256,6 +257,20 @@ test("spoken runs require all tasks, matching source audio and events before gra
   ]) {
     const s = study();
     change(s.skydiveSpoken);
+    assert.throws(() => validate(s));
+  }
+});
+
+test("confirmation controls must match the original stop and cannot fabricate terminal rewards", () => {
+  for (const change of [
+    (a) => a.pop(),
+    (a) => (a[0].verb = "other"),
+    (a) => (a[0].prompts = 0),
+    (a) => (a.find((x) => x.raw === null).raw = 1),
+    (a) => (a[0].unanswered = "graded"),
+  ]) {
+    const s = study();
+    change(s.confirmations);
     assert.throws(() => validate(s));
   }
 });

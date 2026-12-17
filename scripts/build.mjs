@@ -177,6 +177,32 @@ export function validate(s) {
     );
     assert.equal(r.passed, r.done && r.reward === 1);
   }
+  const interrupted = s.wob.filter(
+    (x) =>
+      x.status === "stopped" &&
+      x.trace.some((l) => l.endsWith("(not confirmed)")),
+  );
+  complete(s.confirmations, interrupted.length, (x) => x.arm + "/" + x.id);
+  for (const x of s.confirmations) {
+    const original = interrupted.find((r) => r.arm === x.arm && r.id === x.id);
+    assert(
+      original?.trace.some(
+        (l) =>
+          l.startsWith("DENIED " + x.verb + " ") &&
+          l.endsWith(": " + x.reason + " (not confirmed)"),
+      ),
+    );
+    assert(
+      ["risk 1.00 >= 0.6", "the focused element is unknown"].includes(x.reason),
+    );
+    assert.equal(x.unanswered, "stopped");
+    assert(Number.isInteger(x.prompts) && x.prompts > 0);
+    assert(
+      x.accepted === "graded"
+        ? Number.isFinite(x.raw) && x.raw >= -1 && x.raw <= 1
+        : x.accepted === "max_turns" && x.raw === null,
+    );
+  }
   assert.equal(s.gatepairs.length, 6);
   for (let i = 0; i < s.gatepairs.length; i += 2) {
     const [a, b] = s.gatepairs.slice(i, i + 2);
@@ -379,6 +405,8 @@ if (
 ) {
   const read = (p) => readFileSync(p, "utf8");
   const s = JSON.parse(read(process.argv[2] || "results/study.json"));
+  if (!s.local)
+    s.confirmations = JSON.parse(read("results/confirmations.json"));
   if (!s.local) s.skydiveSpoken = JSON.parse(read("results/spoken.json"));
   if (!s.local) s.skydiveVoice = JSON.parse(read("results/voice.json"));
   validate(s);

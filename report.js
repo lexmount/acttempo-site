@@ -467,6 +467,23 @@ function coverage(section, id) {
       "Skydive 视频来自公开演示。DuplexWorld-Omni 的九套系统数据来自第三方。两者都不算参评产品实测。VisualWebArena 和 WorkArena 提供任务评分器，本对比还需接入语音和连续屏幕输入。",
     ) +
     "</p>" +
+    h(t("Reproducing a Mac desktop", "复现 Mac 测试环境")) +
+    "<p>" +
+    t(
+      "macOSWorld’s published setup uses AWS. The runner also supports VMware snapshot restore. The English tasks reference two starting states, 133 on the standard snapshot and 98 on the snapshot with additional apps. Fourteen tasks carry an EC2 flag. The pinned runner leaves that filter disabled. A clean macOS installation alone lacks the prepared app data and files.",
+      "macOSWorld 的公开部署使用 AWS，运行器还保留 VMware 快照恢复功能。英文任务中，133 题依赖标准快照，98 题依赖额外预装应用的快照。14 题带有 EC2 标记，固定版本没有启用该筛选。仅安装干净的 macOS 缺少预置应用数据和文件。",
+    ) +
+    "</p>" +
+    link(
+      "https://github.com/showlab/macosworld/blob/e2ca8334b3765537e5c1c428ce57990248a1bb5f/utils/run_task.py#L79-L108",
+      t("Snapshot restoration", "快照恢复"),
+    ) +
+    " · " +
+    link(
+      "https://huggingface.co/datasets/nvidia/video-full-duplex-benchmark",
+      t("VideoFDB access request", "VideoFDB 申请入口"),
+    ) +
+    " · " +
     jump("grid", t("Published video", "公开视频")) +
     " · " +
     jump("live", t("External results", "第三方结果"))
@@ -507,7 +524,7 @@ function spokenSummary() {
           total(same),
         ],
         [
-          t("Freefall denied an action", "Freefall 拒绝操作"),
+          t("Unanswered confirmation", "请求未获确认"),
           total(denied, "full"),
           total(denied),
         ],
@@ -536,6 +553,101 @@ function spokenSummary() {
     "</p>"
   );
 }
+function confirmationSummary() {
+  return (
+    h(
+      t(
+        "When Freefall asked for confirmation",
+        "Freefall 请求确认后发生了什么",
+      ),
+    ) +
+    "<p>" +
+    t(
+      "The browser adapter had no confirmation handler. Freefall treated every unanswered prompt as a denial. To isolate that effect, we replayed each interrupted plan twice on fresh pages. In the second run the adapter accepted requests only on the original simulation page.",
+      "原浏览器适配器没有接入确认回调。Freefall 把每次无人应答的请求都记作拒绝。我们在新页面上将每条中止的计划回放两次，第二次仅在原模拟页面内响应确认。",
+    ) +
+    "</p>" +
+    table(
+      [
+        t("Original input", "原始输入"),
+        t("Risk score", "风险评分触发"),
+        t("Unknown focus", "焦点未知"),
+        t("Unanswered · full credit", "未确认满分"),
+        t("Accepted · full credit", "确认后满分"),
+        t("No terminal grade after confirmation", "确认后未到终局"),
+      ],
+      ["typed", "audio"].map((arm) => {
+        const a = S.confirmations.filter((x) => x.arm === arm);
+        return [
+          mode(arm),
+          a.filter((x) => x.reason.startsWith("risk ")).length,
+          a.filter((x) => x.reason.includes("focused element")).length,
+          "0 / " + a.length,
+          a.filter((x) => x.raw === 1).length + " / " + a.length,
+          a.filter((x) => x.raw === null).length,
+        ];
+      }),
+    ) +
+    "<p>" +
+    t(
+      "Only the original commands were available. A plan that needed another screenshot and a new decision could end without a page reward. These replay results are separate from the product scores.",
+      "回放只执行原来已记录的指令。若下一步需要根据新截图再做决定，计划可能在网页判分前结束。回放结果单独列出，不计入产品成绩。",
+    ) +
+    "</p>"
+  );
+}
+function confirmations() {
+  return (
+    lead(
+      t("Confirmation replay", "确认回放"),
+      t(
+        "One recorded plan, two responses to the same prompt.",
+        "同一条操作计划，对同一次确认请求作出两种回应。",
+      ),
+    ) +
+    panel(
+      confirmationSummary() +
+        t(
+          "Freefall’s local risk threshold was 0.6. An unknown focused field can also trigger a prompt. The adapter delivered events through Chrome only. Hard denials stayed in effect. On a real desktop, send the request to the user and wait for an explicit answer.",
+          "Freefall 本地风险阈值为 0.6。无法识别焦点控件也会触发确认。回放只向 Chrome 模拟页发送操作，保留强制拒绝规则。在真实桌面上，应把请求交给用户明确确认。",
+        ) +
+        "<p>" +
+        link(
+          "https://github.com/walidboulanouar/freefall/blob/9f629e494186bab87a19731037c3d03981a15d91/src/freefall/safety/gate.py#L1331-L1344",
+          "Freefall · SafetyGate.finalize",
+        ) +
+        " · " +
+        link(
+          "https://github.com/lexmount/ostone/pull/3",
+          t("Replay implementation", "回放实现"),
+        ) +
+        "</p>",
+    ) +
+    table(
+      [
+        t("Task", "任务"),
+        t("Input", "输入"),
+        t("First request", "首次请求"),
+        t("Prompts accepted", "确认次数"),
+        t("Raw reward", "原始奖励"),
+      ],
+      S.confirmations.map((x) => [
+        jump("gui/" + x.arm + "/" + x.id, x.id),
+        mode(x.arm),
+        e(x.verb) +
+          " · " +
+          (x.reason.startsWith("risk ")
+            ? t("risk", "风险")
+            : t("focus", "焦点")),
+        x.prompts,
+        x.raw === null
+          ? t("Unfinished", "未到终局")
+          : badge(x.raw === 1, String(x.raw)),
+      ]),
+    )
+  );
+}
+
 function pairedOverview() {
   const pairs = pairedTasks(),
     same = pairs.filter((x) => x.reference === x.sky.query);
@@ -562,17 +674,14 @@ function pairedOverview() {
         [
           [t("All tasks", "全部任务"), ...score(pairs)],
           [t("Identical wording", "题面逐字相同"), ...score(same)],
-          [
-            t("Freefall denied an action", "Freefall 拒绝操作"),
-            ...score(stops),
-          ],
+          [t("Unanswered confirmation", "请求未获确认"), ...score(stops)],
           [t("Remaining tasks", "其余任务"), ...score(other)],
         ],
       ) +
       "<p>" +
       t(
-        `Freefall stopped at a safety check on ${stops.length} tasks. Skydive earned full credit on ${sum(stops, "full")} of them. A blocked action counts as an unfinished task here. These simulated pages do not establish whether approving a similar action in a real app would be safe.`,
-        `Freefall 有 ${stops.length} 题因安全检查中止，其中 ${sum(stops, "full")} 题 Skydive 得了满分。这里按任务是否完成计分。在模拟网页上完成任务，不能证明在真实应用中执行类似操作是安全的。`,
+        `Freefall received no reply to a confirmation request on ${stops.length} tasks. Skydive earned full credit on ${sum(stops, "full")} of them. A blocked action counts as an unfinished task here. These simulated pages do not establish whether approving a similar action in a real app would be safe.`,
+        `Freefall 有 ${stops.length} 题因确认请求无人应答而中止，其中 ${sum(stops, "full")} 题 Skydive 得了满分。这里按任务是否完成计分。在模拟网页上完成任务，不能证明在真实应用中执行类似操作是安全的。`,
       ) +
       "</p>" +
       "<p>" +
@@ -594,6 +703,11 @@ function pairedOverview() {
       ) +
       "</p>" +
       jump("actions/paired", t("Inspect all commands", "核对每次操作")) +
+      confirmationSummary() +
+      jump(
+        "gui/confirmations",
+        t("Inspect every interrupted plan", "查看每条中止计划"),
+      ) +
       voiceSummary() +
       jump("stream/paired", t("Compare all recordings", "逐条对照录音")),
   );
@@ -710,6 +824,57 @@ function skyDetail(id, audio) {
   );
 }
 
+function commonTasks() {
+  const arms = ["typed", "audio"].map((arm) => {
+    const rows = pairedTasks(arm);
+    const count = (sky, free) =>
+      rows.filter((x) => x.full === sky && x.passed === free).length;
+    return [
+      jump(arm === "typed" ? "gui/paired" : "gui/spoken", mode(arm)),
+      total(rows, "full"),
+      total(rows),
+      count(true, true),
+      count(true, false),
+      count(false, true),
+      count(false, false),
+    ];
+  });
+  return panel(
+    h(t("MiniWoB++ · same 130 tasks", "MiniWoB++ · 同一套 130 题")) +
+      table(
+        [
+          t("Input", "输入"),
+          "Skydive",
+          "Freefall",
+          t("Both", "双方满分"),
+          t("Skydive only", "仅 Skydive"),
+          t("Freefall only", "仅 Freefall"),
+          t("Neither", "均未满分"),
+        ],
+        arms,
+      ) +
+      "<p>" +
+      t(
+        "Skydive earned full credit on every text task Freefall completed. With speech, Freefall alone earned full credit on three tasks. Both products saw the page. Browser, timing and confirmation handling differed.",
+        "文字组中，Freefall 满分的题目，Skydive 也都拿到了满分。语音组有三题只有 Freefall 拿到满分。两款产品都能看到题面，浏览器、计时和确认处理方式有所不同。",
+      ) +
+      "</p>" +
+      pairedTasks("audio")
+        .filter((x) => x.passed && !x.full)
+        .map((x) => jump("gui/audio/" + x.id, x.id))
+        .join(" · ") +
+      "<p>" +
+      jump(
+        "gui/confirmations",
+        t(
+          "What changed when confirmation requests were answered?",
+          "响应确认请求后，结果有何变化？",
+        ),
+      ) +
+      "</p>",
+  );
+}
+
 function home() {
   const a = S.wob.filter((r) => r.arm === "typed"),
     b = S.wob.filter((r) => r.arm === "audio");
@@ -727,6 +892,7 @@ function home() {
         "两款代理分别能完成哪些浏览器任务？从页面判分出发，逐题查看点击记录和安全决策。",
       ),
     ) +
+    commonTasks() +
     pairedOverview() +
     panel(
       jump(
@@ -1151,6 +1317,8 @@ function gateEvidence() {
   );
 }
 function gui(arm, id) {
+  if (arm === "confirmations") return confirmations();
+  const replay = S.confirmations.find((x) => x.arm === arm && x.id === id);
   if (arm === "spoken") return pairExplorer(true);
   if (arm === "paired") return pairExplorer();
   const r = S.wob.find((x) => x.id === id && x.arm === arm);
@@ -1160,6 +1328,12 @@ function gui(arm, id) {
       r.id,
       r,
       skyDetail(r.id, arm === "audio") +
+        (replay
+          ? panel(
+              jump("gui/confirmations", t("Confirmation replay", "确认回放")) +
+                pre(replay),
+            )
+          : "") +
         "<p>" +
         mode(arm) +
         " · " +
