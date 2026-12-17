@@ -66,3 +66,8 @@ test("long-form transcripts stay in the offline edition", () => {
   s.longSpeech[0].text = "private";
   assert.throws(() => validate(s));
 });
+test("recordings from a different executor must not enter the cohort", () => {
+  const s = study();
+  s.calls[0].revision = "legacy";
+  assert.throws(() => validate(s));
+});

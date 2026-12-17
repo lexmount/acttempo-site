@@ -29,6 +29,7 @@ export function validate(s) {
   ])
     assert.equal(end.flatMap((x) => x.cues[label]).length, n);
   for (const x of s.calls) {
+    assert.equal(x.revision, "97554b6c846f530e557fcd548240658c7fc07b65dace4f531a5cdd29f025b78c");
     assert(
       x.events.length &&
         x.seconds > 0 &&

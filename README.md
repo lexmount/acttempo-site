@@ -22,6 +22,6 @@ MiniWoB++ screenshots are covered by the MIT license reproduced in [NOTICE](NOTI
 
 The benchmark coverage view separates product runs, component diagnostics and
 outside results. The 11 routes use the
-[OSStone diagnostic template](https://github.com/lexmount/osstone/blob/fdce71229194e34dd1e5033931444b5c66c41e63/osstone/report.py).
+[OSStone diagnostic template](https://github.com/lexmount/osstone/blob/17fd8073fd59dc4d82f0e32fcb8e99a60fab50e6/osstone/report.py).
 The public speech index excludes the long-form scripts and transcripts.
 The Webstone base template defines the page roles and permitted slots.

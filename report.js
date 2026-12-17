@@ -1526,7 +1526,7 @@ function methods() {
         "七条指令，每种模式各重复三次。Samantha、Daniel、Karen 分别以每分钟 165、180、200 词朗读，音色与语速同时变化。新页面记录全部按钮点击与最终文本，点击顺序和文本都准确才得分。",
       ),
       "OSStone",
-      gh + "/tree/fdce71229194e34dd1e5033931444b5c66c41e63",
+      gh + "/tree/17fd8073fd59dc4d82f0e32fcb8e99a60fab50e6",
     ) +
     item(
       "MiniWoB++",
