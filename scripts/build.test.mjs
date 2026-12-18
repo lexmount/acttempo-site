@@ -564,7 +564,7 @@ test("action scores, downloads and language links refer to the same paired event
   assert.throws(() => actionSection(incomplete, meta));
 });
 
-test("navigation credits the guest checks and binds both reports to the download", (t) => {
+test("withdrawn navigation results retain the archive but expose no rankings or report links", (t) => {
   const { cwd, build } = buildFixture(t);
   build();
   const file = (name) => readFileSync(resolve(cwd, "out", name));
@@ -580,6 +580,26 @@ test("navigation credits the guest checks and binds both reports to the download
     .split('<article id="navigation">')[1]
     .split("</article>")[0];
   assert(article.includes('href="navigation.json"'));
+  for (const url of Object.values(meta.urls))
+    assert(!article.includes(url));
+  assert(article.includes("Navigation scores withdrawn"));
+  assert(!article.includes("<table"));
+});
+
+test("a replacement navigation study shows the paired scores and reports", () => {
+  const fixture = JSON.parse(readFileSync("results/navigation.json", "utf8"));
+  for (const records of Object.values(fixture.runs))
+    for (const trial of Object.values(records)) {
+      trial.actions = [trial.actions[0]];
+      trial.status = "finish";
+      delete trial.digest;
+      trial.digest = createHash("sha256").update(JSON.stringify(trial)).digest("hex");
+    }
+  const data = JSON.stringify(fixture);
+  const metadata = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const meta = metadata.reports["macosworld-navigation"];
+  meta.evidenceSha256 = createHash("sha256").update(data).digest("hex");
+  const article = navigationSection(data, metadata);
   for (const url of Object.values(meta.urls))
     assert(article.includes('href="' + url + '"'));
   const { runs } = JSON.parse(data);

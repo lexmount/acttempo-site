@@ -570,6 +570,15 @@ export function bindReports(html, metadata, study = "miniwob-standalone") {
   return html.replaceAll("__YOURS_EN__", en).replaceAll("__YOURS_ZH__", zh);
 }
 
+const withdrawnNavigation = new Set([
+  "6f9ba79cdf5b9b4c7c74b4a3341a5e2db64c813e1417e26bbcccd17c93ab345d",
+  "e206abecc4c1133ae3c0eefa0ffd16083d97fdfc4f41b76919ec5ad1a0774816",
+  "fb4365340d67ffba036dfa53b8b34f9222069def997d5a4ba4fa2107bad1802c",
+  "071b0a72cf6beb156f27c46586e284c9831ff0b82948878740b3491107a6c9dc",
+  "d56a751358229265231174ec2b3457187396d9a885481507e7b83103d6f644a7",
+  "dc11ab04382aa5825d88eb8f852e48a27ca604001a5bdf89dd8893ae5e378123",
+]);
+
 export function navigationSection(bytes, metadata) {
   const report = "macosworld-navigation";
   const digest = createHash("sha256").update(bytes).digest("hex");
@@ -604,6 +613,15 @@ export function navigationSection(bytes, metadata) {
     }
     return passed;
   });
+  if (products.some((p) => ids.some((id) => withdrawnNavigation.has(runs[p][id].digest)))) {
+    return `<article id="navigation">
+    <small>MACOSWORLD　 /　 DESKTOP NAVIGATION</small>
+    <h3>Navigation scores withdrawn</h3>
+    <p>The remote desktop sent an extra click during four Freefall tasks. Two Skydive runs also timed out without a reliable record of when the last input reached the Mac. These results are excluded from the comparison.</p>
+    <p>The separate Calculator study used a different controller.</p>
+    <div class="actions"><a href="navigation.json" download>Archived records · withdrawn</a></div>
+    </article>`;
+  }
   const both = ids.filter((id) =>
     products.every((p) => runs[p][id].score === 100),
   ).length;
