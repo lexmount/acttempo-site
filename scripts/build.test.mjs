@@ -357,12 +357,14 @@ test("both Yours links and the downloadable study identify the displayed results
   const { cwd, build } = buildFixture(t);
   build();
   const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
-  const { urls, evidenceSha256 } = JSON.parse(
+  const { urls, evidenceSha256, reportBase } = JSON.parse(
     readFileSync("reports/metadata.json", "utf8"),
   ).reports["miniwob-standalone"];
   assert.notEqual(urls.en, urls.zh);
   for (const href of Object.values(urls))
     assert(html.includes('href="' + href + '"'));
+  for (const page of ["tasks", "methods", "findings", "reproduce"])
+    assert(html.includes('href="' + reportBase + "en/" + page + '.html"'));
   const [, file] = html.match(/class="download-link" href="([^"]+)"/);
   assert.equal(file, "standalone.json");
   assert.equal(

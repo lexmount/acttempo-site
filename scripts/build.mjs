@@ -751,11 +751,13 @@ if (
     writeFileSync("out/pilots.json", JSON.stringify(pilots));
     const meta = JSON.parse(read("reports/metadata.json"));
     const evidence = readFileSync("results/standalone.json");
-    const edition = projectStudy(
-      evidence,
-      meta,
-      "https://d05affd8.lexmount-ostone-reports.pages.dev/",
+    const { reportBase } = meta.reports["miniwob-standalone"];
+    assert(
+      /^https:\/\/[a-f0-9]{8}\.lexmount-ostone-reports\.pages\.dev\/$/.test(
+        reportBase,
+      ),
     );
+    const edition = projectStudy(evidence, meta, reportBase);
     const home = homepage(
       s,
       edition,

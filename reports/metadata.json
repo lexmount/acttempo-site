@@ -32,7 +32,8 @@
         "en": "ver_50fd897a19c346e080656dfdf29a86d7",
         "zh": "ver_c0c6ec1ab1c54f9088a2f6c64d63746c"
       },
-      "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03"
+      "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
+      "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/"
     }
   }
 }
