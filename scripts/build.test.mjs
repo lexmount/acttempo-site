@@ -534,17 +534,28 @@ test("action scores, downloads and language links refer to the same paired event
     assert(section.includes('href="' + url + '"'));
   assert(section.includes('href="actions.json"'));
   const d = JSON.parse(bytes);
-  for (const p of ["skydive", "freefall"]) {
-    for (const [kind, n] of [
-      ["barge_in", 39],
-      ["backchannel", 45],
-    ]) {
-      const passes = Object.values(d.outcomes).filter(
-        (e) => e.kind === kind && e[p],
-      ).length;
-      assert(section.includes(">" + passes + "/" + n + "<"));
-    }
-  }
+  const table = html
+    .split('<table aria-label="Action interruption">')[1]
+    .split("</table>")[0];
+  const cells = Array.from(table.matchAll(/<tr>(.*?)<\/tr>/gs), (row) =>
+    Array.from(row[1].matchAll(/<t[dh]>(.*?)<\/t[dh]>/gs), (cell) => cell[1]),
+  );
+  const passes = (product, kind) =>
+    Object.values(d.outcomes).filter((e) => e.kind === kind && e[product])
+      .length;
+  assert.deepEqual(cells, [
+    ["Product", "Stop on a cut-in", "Keep going on an acknowledgement"],
+    [
+      "Skydive",
+      passes("skydive", "barge_in") + "/39",
+      passes("skydive", "backchannel") + "/45",
+    ],
+    [
+      "Freefall",
+      passes("freefall", "barge_in") + "/39",
+      passes("freefall", "backchannel") + "/45",
+    ],
+  ]);
   assert.throws(() => actionSection(bytes + " ", meta));
   delete d.runs.skydive[Object.keys(d.outcomes)[0]];
   const incomplete = JSON.stringify(d);
