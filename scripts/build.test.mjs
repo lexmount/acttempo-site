@@ -591,7 +591,6 @@ function replacementNavigation() {
   for (const records of Object.values(fixture.runs))
     for (const trial of Object.values(records)) {
       trial.actions = [trial.actions[0]];
-      trial.status = "finish";
       delete trial.digest;
       trial.digest = createHash("sha256").update(JSON.stringify(trial)).digest("hex");
     }
@@ -625,8 +624,12 @@ test("one withdrawn trial excludes the entire navigation comparison", () => {
   assert.equal(checked, 6);
 });
 
-test("a replacement navigation study shows the paired scores and reports", () => {
+test("replacement trials including timeouts before any input show scores and both reports", () => {
   const fixture = replacementNavigation();
+  assert(Object.values(fixture.runs.skydive).some(
+    (trial) => trial.status === "timeout" &&
+      trial.actions.length === 1 && trial.actions[0][1] === "screen",
+  ));
   const data = JSON.stringify(fixture);
   const metadata = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
   const meta = metadata.reports["macosworld-navigation"];
