@@ -420,6 +420,8 @@ test("public build requires complete and intact audio and desktop evidence", (t)
     (d) => d.clips[0].freefallPackets++,
     (d) => (d.clips[0].sha256 = "0".repeat(64)),
     (d) => (d.sineScreenshot = "0".repeat(64)),
+    (d) => (d.playback[0].onset += 1),
+    (d) => d.playback[0].captureErrors++,
   ]) {
     const edited = JSON.parse(pristine);
     change(edited);

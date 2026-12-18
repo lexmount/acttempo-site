@@ -6262,5 +6262,100 @@
     }
   ],
   "freefallStreams": 890,
-  "withAudio": 846
+  "withAudio": 846,
+  "playback": [
+    {
+      "id": "synthetic_user_interruption/12",
+      "sha": "7f7c739b7611babc80dbb987df62f728907d02b212cd9cad45a4af13bdeaa4c5",
+      "onset": 8.44,
+      "end": 12.525333333333332,
+      "delaysMs": {
+        "0.001": 1169,
+        "0.003162": 1169,
+        "0.01": 1169
+      },
+      "server": [
+        [
+          9.5822,
+          "interrupted"
+        ],
+        [
+          9.5823,
+          "turn_complete"
+        ],
+        [
+          12.8352,
+          "interrupted"
+        ],
+        [
+          12.8353,
+          "turn_complete"
+        ],
+        [
+          19.0456,
+          "turn_complete"
+        ]
+      ],
+      "inputLag": 0.08739441726356745,
+      "captureErrors": 0
+    },
+    {
+      "id": "synthetic_user_interruption/2",
+      "sha": "2d249970f377feec45d21f82575fdc7aa747bd7219f357f2de5563cf71b18315",
+      "onset": 9.442666666666668,
+      "end": 11.181333333333335,
+      "delaysMs": {
+        "0.001": 3474,
+        "0.003162": 3474,
+        "0.01": 3474
+      },
+      "server": [
+        [
+          12.8894,
+          "interrupted"
+        ],
+        [
+          12.8894,
+          "turn_complete"
+        ],
+        [
+          19.2132,
+          "turn_complete"
+        ]
+      ],
+      "inputLag": 0.013143916614353657,
+      "captureErrors": 0
+    },
+    {
+      "id": "synthetic_user_interruption/5",
+      "sha": "089c974c702d53f16c4d6cc70c7e7333cbf7365d84579ca659aa22a54ff9b998",
+      "onset": 9.997333333333334,
+      "end": 11.8,
+      "delaysMs": {
+        "0.001": 1011,
+        "0.003162": 1011,
+        "0.01": 1011
+      },
+      "server": [
+        [
+          10.6753,
+          "turn_complete"
+        ],
+        [
+          10.9849,
+          "interrupted"
+        ],
+        [
+          10.9849,
+          "turn_complete"
+        ],
+        [
+          15.225,
+          "turn_complete"
+        ]
+      ],
+      "inputLag": 0.07573583349585533,
+      "captureErrors": 0
+    }
+  ]
 }
