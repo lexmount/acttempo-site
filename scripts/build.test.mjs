@@ -429,3 +429,15 @@ test("public build requires complete and intact audio and desktop evidence", (t)
   writeFileSync(file, pristine);
   build();
 });
+
+test("track directory links resolve to the matching evidence", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const page = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  for (const id of ["rankings", "duplex", "pilots", "reports"]) {
+    assert(page.includes('href="#' + id + '"'));
+    assert(page.includes('id="' + id + '"'));
+  }
+  assert(page.includes("No paired stop latency"));
+  assert(!page.includes("__YOURS_"));
+});

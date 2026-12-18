@@ -478,8 +478,8 @@ export function pilotResults(
  <p>Freefall entered 0.5 directly for the sine task. <a href="sine.jpg">The display showed 0.5</a>, but Calculator retained 0 as its last result. Skydive evaluated 1 ÷ 2, which saved 0.5.</p>
  <p>Both agents approximated log₁₀(15) with powers. Skydive combined two estimates to cancel the leading error. Freefall used one estimate and missed the target by 0.001594.</p>
  <ul>${calculator.map((r, i) => `<li>${names[i]} · expected ${Number(r.skydive.expected)} · Skydive ${+Number(r.skydive.value).toFixed(6)} · Freefall ${+Number(r.freefall.value).toFixed(6)}</li>`).join("")}</ul></details>
- <p><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
- <p>Skydive typed replies addressing the new topic on every shared clip. Freefall Live returned audio on each clip. The output channels differ, so these observations do not establish who stopped speaking faster.</p>
+ <p id="duplex"><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
+ <p>No paired stop latency is available. Skydive returned text during the shared trials. Freefall Live returned audio packets. Neither observation identifies the last audible sample after an interruption.</p>
  <p>Across all ${freefallStreams} clips, Freefall Live returned audio on ${withAudio}. Silence can be appropriate during pauses or background speech. This count measures how often the system spoke.</p>
  <p>On ${delays.length} of ${interruptions.length} synthetic interruptions, Freefall Live signalled an interruption between the annotated onset and one second after the user finished speaking. ${median === null ? "" : "The median delay from onset was " + median + " ms among those clips."} This measures a server event. Audio may still be playing from a local buffer.</p>
  <a href="pilots.json" download>Download task actions and clip observations ↓</a></section>`;
