@@ -588,6 +588,7 @@ export function navigationSection(bytes, metadata) {
       return [file.split("/").at(-1).slice(0, -5), sha];
     });
   const ids = keys.map(([id]) => id).sort();
+  const total = ids.length;
   const products = ["skydive", "freefall"];
   const scores = products.map((product) => {
     const records = runs[product];
@@ -612,9 +613,9 @@ export function navigationSection(bytes, metadata) {
     <h3>Did the requested window open?</h3>
     <p>Both products controlled a remote Mac through Chrome. The guest checked the final window or setting. Only full credit counts.</p>
     <table aria-label="Desktop navigation"><thead><tr><th>Product</th><th>Passed</th><th>Passed by this product alone</th></tr></thead>
-    <tbody><tr><td>Skydive</td><td>${scores[0]}/12</td><td>${scores[0] - both}</td></tr><tr><td>Freefall</td><td>${scores[1]}/12</td><td>${scores[1] - both}</td></tr></tbody></table>
-    <p>These 12 navigation tasks cover apps and settings. The Calculator study below uses a separate set of tasks.</p>
-    <div class="actions"><a href="__YOURS_EN__">Compare the 12 tasks ↗</a><a href="__YOURS_ZH__">中文报告 ↗</a><a href="navigation.json" download>Download data ↓</a></div>
+    <tbody><tr><td>Skydive</td><td>${scores[0]}/${total}</td><td>${scores[0] - both}</td></tr><tr><td>Freefall</td><td>${scores[1]}/${total}</td><td>${scores[1] - both}</td></tr></tbody></table>
+    <p>These ${total} navigation tasks cover apps and settings. The Calculator study below uses a separate set of tasks.</p>
+    <div class="actions"><a href="__YOURS_EN__">Compare the ${total} tasks ↗</a><a href="__YOURS_ZH__">中文报告 ↗</a><a href="navigation.json" download>Download data ↓</a></div>
   </article>`,
     metadata,
     report,

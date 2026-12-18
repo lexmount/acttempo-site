@@ -9,6 +9,7 @@ import {
   pilotResults,
   bindReports,
   actionSection,
+  navigationSection,
   projectStudy,
 } from "./build.mjs";
 const study = () => ({
@@ -601,5 +602,37 @@ test("navigation credits the guest checks and binds both reports to the download
           "</td></tr>",
       ),
     );
+  }
+});
+
+test("navigation rejects mismatched publications, inventories and product records", () => {
+  const bytes = readFileSync("results/navigation.json");
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  assert.throws(() => navigationSection(bytes + " ", meta));
+  for (const change of [
+    (data) => {
+      data.inventory = data.inventory.trim();
+    },
+    (_, group, id) => {
+      delete group[id];
+    },
+    (_, group, id) => {
+      group[id].task = "0".repeat(64);
+    },
+    (_, group, id) => {
+      group[id].profile.product = "freefall";
+    },
+    (_, group, id) => {
+      group[id].score = 50;
+    },
+  ]) {
+    const data = JSON.parse(bytes);
+    const group = data.runs.skydive;
+    change(data, group, Object.keys(group)[0]);
+    const edited = JSON.stringify(data);
+    meta.reports["macosworld-navigation"].evidenceSha256 = createHash("sha256")
+      .update(edited)
+      .digest("hex");
+    assert.throws(() => navigationSection(edited, meta));
   }
 });
