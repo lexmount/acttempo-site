@@ -121,11 +121,15 @@ export function validate(s) {
       mode === "listen" ? 3 : 0,
     );
   }
-  complete(s.wob, 260, (r) => r.arm + "/" + r.id);
+  complete(
+    s.wob,
+    config.miniwob.tasks * config.miniwob.arms.length,
+    (r) => r.arm + "/" + r.id,
+  );
   const typed = new Map(
     s.wob.filter((r) => r.arm === "typed").map((r) => [r.id, r.reference]),
   );
-  assert.equal(typed.size, 130);
+  assert.equal(typed.size, config.miniwob.tasks);
   complete(s.skydiveNotes, 21, (x) => x.id);
   for (const x of s.skydiveNotes) {
     assert(s.trials.some((r) => r.mode === "typed" && r.id === x.id));
@@ -135,8 +139,8 @@ export function validate(s) {
     );
     assert.equal(typeof x.note, "string");
   }
-  complete(s.skydiveWob, 130, (x) => x.id);
-  complete(s.skydiveSpoken, 130, (x) => x.id);
+  complete(s.skydiveWob, config.miniwob.tasks, (x) => x.id);
+  complete(s.skydiveSpoken, config.miniwob.tasks, (x) => x.id);
   for (const x of s.skydiveSpoken) {
     const clip = s.wob.find((r) => r.arm === "audio" && r.id === x.id);
     assert.match(x.sha256, /^[a-f0-9]{64}$/);
@@ -575,11 +579,11 @@ export function projectStudy(bytes, metadata, report) {
   const study = JSON.parse(bytes);
   assert.equal(study.edition, "standalone-1");
   const rows = [];
-  for (const arm of ["typed", "audio"]) {
+  for (const arm of config.miniwob.arms) {
     const a = study.runs.sky[arm],
       b = study.runs.free[arm];
-    assert.equal(Object.keys(a).length, 130);
-    assert.equal(Object.keys(b).length, 130);
+    assert.equal(Object.keys(a).length, config.miniwob.tasks);
+    assert.equal(Object.keys(b).length, config.miniwob.tasks);
     for (const [id, entry] of Object.entries(a)) {
       const sky = entry.result,
         free = b[id].result;
@@ -608,13 +612,17 @@ export function homepage(s, release, html) {
   assert(base.protocol === "https:" && !base.username && !base.password);
   assert.equal(report, base.origin + base.pathname);
   assert(base.pathname.endsWith("/") && !/[&'"]/.test(report));
-  complete(rows, 260, (r) => r.arm + "/" + r.id);
-  const tables = ["typed", "audio"].map((arm, i) => {
+  complete(
+    rows,
+    config.miniwob.tasks * config.miniwob.arms.length,
+    (r) => r.arm + "/" + r.id,
+  );
+  const tables = config.miniwob.arms.map((arm, i) => {
     const group = rows.filter((r) => r.arm === arm);
     const sky = new Map(
       (i ? s.skydiveSpoken : s.skydiveWob).map((r) => [r.id, r.raw]),
     );
-    complete(group, 130, (r) => r.id);
+    complete(group, config.miniwob.tasks, (r) => r.id);
     for (const r of group) {
       assert(sky.has(r.id));
       const original = s.wob.find((x) => x.id === r.id && x.arm === arm);
