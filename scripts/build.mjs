@@ -442,8 +442,39 @@ export function pilotResults(
     const source = annotations.get(r.id);
     assert(source && source.sha === r.sha);
     assert.deepEqual([r.onset, r.end], source.spans?.[0] ?? source.span);
+    const capture = r.capture;
+    assert.equal(
+      createHash("sha256").update(JSON.stringify(capture)).digest("hex"),
+      config.captureHashes[r.id],
+    );
+    assert.equal(capture.sha, r.sha);
+    assert.deepEqual(capture.responses, r.server);
+    assert.equal(capture.maxLag, r.inputLag);
+    assert.equal(
+      capture.frames.filter((row) => row[2]).length,
+      r.captureErrors,
+    );
     assert.equal(r.captureErrors, 0);
-    assert(Number.isFinite(r.inputLag) && r.inputLag>=0 && r.inputLag<=1);
+    for (const threshold of [0.001, 0.003162, 0.01]) {
+      const active = capture.frames
+        .filter(([t, v]) => v > threshold && t >= r.onset - 0.25)
+        .map(([t]) => t);
+      assert(
+        active[0] < r.onset &&
+          active.some((t) => t >= r.onset && t <= r.onset + 0.15),
+      );
+      const last = active.find(
+        (t, i) =>
+          t + 0.01 >= r.onset &&
+          (active[i + 1] ?? capture.frames.at(-1)[0]) - t >= 0.26,
+      );
+      assert(Number.isFinite(last));
+      assert.equal(
+        Math.round((last + 0.01 - r.onset) * 1000),
+        r.delaysMs[String(threshold)],
+      );
+    }
+    assert(Number.isFinite(r.inputLag) && r.inputLag >= 0 && r.inputLag <= 1);
     const ms = r.delaysMs["0.003162"];
     assert(Number.isSafeInteger(ms) && ms >= 0);
     const event = r.server.find(

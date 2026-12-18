@@ -422,6 +422,13 @@ test("public build requires complete and intact audio and desktop evidence", (t)
     (d) => (d.sineScreenshot = "0".repeat(64)),
     (d) => (d.playback[0].onset += 1),
     (d) => d.playback[0].captureErrors++,
+    (d) => d.playback[0].delaysMs["0.003162"]++,
+    (d) => d.playback[0].server[0][0]++,
+    (d) => d.playback[0].capture.frames.pop(),
+    (d) => {
+      d.playback[0].server[0][0]++;
+      d.playback[0].capture.responses[0][0]++;
+    },
   ]) {
     const edited = JSON.parse(pristine);
     change(edited);
