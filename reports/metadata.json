@@ -16,6 +16,24 @@
         "zh": "ver_e7ef6c6102524df2ba7a40fc7b2a0b9f"
       },
       "evidenceSha256": "6800ec99ae0a1d5cee6fe35d8bc598c0bc794d15c7d9cff25f55092866b67819"
+    },
+    "miniwob-standalone": {
+      "title": "Skydive and Freefall on 130 browser tasks",
+      "summary": "Compare 520 Chrome trials across text and speech, with scores for every matched task.",
+      "benchmarkIds": [
+        "miniwob"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/0f3QoMevN3xb"
+      },
+      "versions": {
+        "en": "ver_50fd897a19c346e080656dfdf29a86d7",
+        "zh": "ver_c0c6ec1ab1c54f9088a2f6c64d63746c"
+      },
+      "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
+      "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/"
     }
   }
 }
