@@ -330,6 +330,66 @@
           font-size: 13px;
         }
       }
+      .overview {
+        max-width: 1160px;
+        margin: auto;
+        padding-top: 44px;
+      }
+      .overview h1 {
+        font-size: clamp(36px, 5vw, 58px);
+        letter-spacing: -0.05em;
+        margin: 0 0 12px;
+      }
+      .overview > p {
+        font-size: 17px;
+        margin: 0 0 22px;
+      }
+      .directory {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+        gap: 16px;
+      }
+      .directory article {
+        margin: 0;
+        padding: 20px;
+        border: 1px solid #dfe7e1;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .directory article:hover {
+        border-color: #8ea697;
+      }
+      .directory h3,
+      .directory p {
+        margin: 0;
+      }
+      .directory small {
+        font-size: 11px;
+        letter-spacing: 0.07em;
+        color: #6b572c;
+      }
+      .directory a {
+        color: #235539;
+        font-weight: 550;
+      }
+      .directory a:first-of-type {
+        margin-top: auto;
+      }
+      .overview details {
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .overview h2 {
+        margin: 28px 0 16px;
+      }
+      :target {
+        scroll-margin-top: 16px;
+      }
     </style>
   </head>
   <body>
@@ -340,8 +400,14 @@
           >Computer use &amp; multimodal agents</span
         ></a
       >
-      <div class="sidebar-label">BENCHMARKS</div>
-      <a class="nav-item active" href="#rankings">Computer use</a>
+      <div class="sidebar-label">TRACKS</div>
+      <a class="nav-item" href="#rankings">Browser use</a>
+      <a class="nav-item" href="#pilots">Desktop use</a>
+      <a class="nav-item" href="#duplex">Turn-taking</a>
+      <a class="nav-item" href="archive.html#stream/paired"
+        >Voice and action ↗</a
+      >
+      <div class="sidebar-label">RESOURCES</div>
       <a class="nav-item" href="#reports">Reports</a>
       <a class="nav-item" href="archive.html#coverage">Diagnostics ↗</a>
       <div class="sidebar-label">PROJECT</div>
@@ -351,9 +417,82 @@
       >
     </aside>
     <main class="main-shell">
+      <section class="overview">
+        <h1>OStone</h1>
+        <p>
+          Compare how agents use a computer by text and voice. Follow each score
+          back to the task, the actions and the outcome.
+        </p>
+        <div class="actions">
+          <a class="primary" href="#rankings">Explore leaderboards ↓</a
+          ><a href="__YOURS_EN__">Read the study ↗</a
+          ><a href="__YOURS_ZH__">中文报告 ↗</a>
+        </div>
+        <h2>Explore by track</h2>
+        <div class="directory">
+          <article>
+            <small>BROWSER USE · PAIRED</small>
+            <h3>MiniWoB++</h3>
+            <p>
+              Can the agent fill a form, click a moving target or handle email
+              with the same instruction spoken aloud?
+            </p>
+            <a href="#rankings">Text and speech scores ↓</a
+            ><a href="__REPORT__en/tasks.html">Compare individual runs ↗</a>
+          </article>
+          <article>
+            <small>DESKTOP USE · SUBSET</small>
+            <h3>macOSWorld</h3>
+            <p>
+              Does the app save the requested result? Compare the display with
+              the value read by the grader.
+            </p>
+            <a href="#pilots">Calculator results ↓</a
+            ><a href="sine.jpg">View the sine example ↗</a>
+          </article>
+          <article>
+            <small>TURN-TAKING · DIAGNOSTIC</small>
+            <h3>Full-Duplex-Bench</h3>
+            <p>
+              When the user interrupts, does the agent yield? Inspect timing
+              signals separately from audible speech.
+            </p>
+            <a href="#duplex">Interruption evidence ↓</a
+            ><a href="archive.html#turns">Pause handling ↗</a>
+          </article>
+          <article>
+            <small>VOICE AND ACTION · PAIRED</small>
+            <h3>Spoken controls</h3>
+            <p>
+              Does the agent act on a request and ignore unrelated speech?
+              Inspect the order of clicks on the same recordings.
+            </p>
+            <a href="archive.html#stream/paired">Compare voice controls ↗</a>
+          </article>
+          <article>
+            <small>SPEECH · DIAGNOSTIC</small>
+            <h3>Talk2AgentBench</h3>
+            <p>
+              Which words change during transcription? Explore human recordings
+              and the instructions agents receive.
+            </p>
+            <a href="archive.html#speech">Inspect recognition errors ↗</a>
+          </article>
+          <article>
+            <small>RESOURCES</small>
+            <h3>Run an evaluation</h3>
+            <p>
+              Read the scoring rules and inspect the evidence before comparing a
+              new run.
+            </p>
+            <a href="https://github.com/lexmount/ostone">Evaluation code ↗</a
+            ><a href="__REPORT__en/reproduce.html">Reproduction guide ↗</a>
+          </article>
+        </div>
+      </section>
       <header class="topbar">
         <div class="benchmark-heading">
-          <h1>Computer use</h1>
+          <h2>Browser use</h2>
           <p class="benchmark-description">
             Compare how agents follow English instructions on the same browser
             tasks, from filling forms to drawing shapes.

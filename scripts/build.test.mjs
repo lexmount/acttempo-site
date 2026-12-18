@@ -420,6 +420,15 @@ test("public build requires complete and intact audio and desktop evidence", (t)
     (d) => d.clips[0].freefallPackets++,
     (d) => (d.clips[0].sha256 = "0".repeat(64)),
     (d) => (d.sineScreenshot = "0".repeat(64)),
+    (d) => (d.playback[0].onset += 1),
+    (d) => d.playback[0].captureErrors++,
+    (d) => d.playback[0].delaysMs["0.003162"]++,
+    (d) => d.playback[0].server[0][0]++,
+    (d) => d.playback[0].capture.frames.pop(),
+    (d) => {
+      d.playback[0].server[0][0]++;
+      d.playback[0].capture.responses[0][0]++;
+    },
   ]) {
     const edited = JSON.parse(pristine);
     change(edited);
@@ -428,4 +437,16 @@ test("public build requires complete and intact audio and desktop evidence", (t)
   }
   writeFileSync(file, pristine);
   build();
+});
+
+test("track directory links resolve to the matching evidence", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const page = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  for (const id of ["rankings", "duplex", "pilots", "reports"]) {
+    assert(page.includes('href="#' + id + '"'));
+    assert(page.includes('id="' + id + '"'));
+  }
+  assert(page.includes("No paired stop latency"));
+  assert(!page.includes("__YOURS_"));
 });

@@ -377,7 +377,7 @@ export function render(s, html, script) {
   );
 }
 export function pilotResults(
-  { calculator, clips, freefallStreams, withAudio, interruptions },
+  { calculator, clips, freefallStreams, withAudio, interruptions, playback },
   audio,
 ) {
   const validHash = (s) => /^[0-9a-f]{64}$/.test(s);
@@ -429,12 +429,73 @@ export function pilotResults(
     assert(
       interruptions.some((e) => item.id === e.id && item.sha256 === e.sha256),
     );
-  const delays = [];
+  assert.deepEqual(
+    playback.map((r) => r.id).sort(),
+    clips.map((r) => r.id).sort(),
+  );
   const annotations = new Map(
     audio
       .filter((x) => x.id.startsWith("synthetic_user_interruption/"))
       .map((x) => [x.id, x]),
   );
+  const policy = config.playback;
+  const block = policy.blockMs / 1000;
+  const gap = (policy.blockMs + policy.silenceMs) / 1000;
+  const observations = playback.map((r) => {
+    const source = annotations.get(r.id);
+    assert(source && source.sha === r.sha);
+    assert.deepEqual([r.onset, r.end], source.spans?.[0] ?? source.span);
+    const capture = r.capture;
+    assert.equal(
+      createHash("sha256").update(JSON.stringify(capture)).digest("hex"),
+      config.captureHashes[r.id],
+    );
+    assert.equal(capture.sha, r.sha);
+    assert.deepEqual(capture.responses, r.server);
+    assert.equal(capture.maxLag, r.inputLag);
+    assert.equal(
+      capture.frames.filter((row) => row[2]).length,
+      r.captureErrors,
+    );
+    assert.equal(r.captureErrors, 0);
+    for (const threshold of [policy.threshold, ...policy.controls]) {
+      const active = capture.frames
+        .filter(
+          ([t, v]) => v > threshold && t >= r.onset - policy.beforeMs / 1000,
+        )
+        .map(([t]) => t);
+      assert(
+        active[0] < r.onset &&
+          active.some(
+            (t) => t >= r.onset && t <= r.onset + policy.activityMs / 1000,
+          ),
+      );
+      const last = active.find(
+        (t, i) =>
+          t + block >= r.onset &&
+          (active[i + 1] ?? capture.frames.at(-1)[0]) - t >= gap,
+      );
+      assert(Number.isFinite(last));
+      assert.equal(
+        Math.round((last + block - r.onset) * 1000),
+        r.delaysMs[String(threshold)],
+      );
+    }
+    assert(
+      Number.isFinite(r.inputLag) &&
+        r.inputLag >= 0 &&
+        r.inputLag <= policy.maxLagSeconds,
+    );
+    const ms = r.delaysMs[policy.threshold];
+    assert(Number.isSafeInteger(ms) && ms >= 0);
+    const event = r.server.find(
+      ([time, kind]) => kind === "interrupted" && time >= r.onset,
+    );
+    assert(event && Number.isFinite(event[0]));
+    const lag = Math.round((r.onset + ms / 1000 - event[0]) * 1000);
+    return `<li>Clip ${Number(r.id.split("/")[1])} · ${ms} ms from user onset · ${lag} ms after the interrupt signal</li>`;
+  });
+  const delays = [];
   for (const {
     id,
     sha256,
@@ -478,8 +539,12 @@ export function pilotResults(
  <p>Freefall entered 0.5 directly for the sine task. <a href="sine.jpg">The display showed 0.5</a>, but Calculator retained 0 as its last result. Skydive evaluated 1 ÷ 2, which saved 0.5.</p>
  <p>Both agents approximated log₁₀(15) with powers. Skydive combined two estimates to cancel the leading error. Freefall used one estimate and missed the target by 0.001594.</p>
  <ul>${calculator.map((r, i) => `<li>${names[i]} · expected ${Number(r.skydive.expected)} · Skydive ${+Number(r.skydive.value).toFixed(6)} · Freefall ${+Number(r.freefall.value).toFixed(6)}</li>`).join("")}</ul></details>
- <p><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
- <p>Skydive typed replies addressing the new topic on every shared clip. Freefall Live returned audio on each clip. The output channels differ, so these observations do not establish who stopped speaking faster.</p>
+ <p id="duplex"><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
+ <p>No paired stop latency is available. Skydive returned text during the shared trials. Freefall Live returned audio packets. Neither observation identifies the last audible sample after an interruption.</p>
+ <details open><summary>Freefall Live · Native playback follow-up</summary>
+ <p>In a separate replay, the Freefall VoicePlayer sent its output to BlackHole. The input went directly to the realtime backend. Each delay runs from the annotated onset of the interruption to the first ${policy.silenceMs} ms of silence at the virtual output. We sampled peaks in ${policy.blockMs} ms blocks at −${Math.round(-20 * Math.log10(policy.threshold))} dBFS. The speaker and room are outside this measurement.</p>
+ <ul>${observations.join("")}</ul>
+ <p>Input scheduling lag reached ${Math.round(1000 * Math.max(...playback.map((x) => x.inputLag)))} ms. These individual observations describe the shared clips only.</p></details>
  <p>Across all ${freefallStreams} clips, Freefall Live returned audio on ${withAudio}. Silence can be appropriate during pauses or background speech. This count measures how often the system spoke.</p>
  <p>On ${delays.length} of ${interruptions.length} synthetic interruptions, Freefall Live signalled an interruption between the annotated onset and one second after the user finished speaking. ${median === null ? "" : "The median delay from onset was " + median + " ms among those clips."} This measures a server event. Audio may still be playing from a local buffer.</p>
  <a href="pilots.json" download>Download task actions and clip observations ↓</a></section>`;
