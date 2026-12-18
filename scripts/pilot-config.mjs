@@ -1,4 +1,5 @@
 export const pilotConfig = {
+  cekura: { barge_in: 39, backchannel: 45 },
   miniwob: { tasks: 130, arms: ["typed", "audio"] },
   desktop:
     "https://github.com/showlab/macosworld/tree/e2ca8334b3765537e5c1c428ce57990248a1bb5f",

@@ -467,6 +467,7 @@
               Does the agent act on a request and ignore unrelated speech?
               Inspect the order of clicks on the same recordings.
             </p>
+            <a href="#interruptions">Cekura action results ↓</a>
             <a href="archive.html#stream/paired">Compare voice controls ↗</a>
           </article>
           <article>
@@ -540,6 +541,7 @@
             ><a href="__REPORT__en/findings.html">Paired differences</a>
           </div>
         </article>
+        __INTERRUPTIONS__
         <article>
           <small>FULL-DUPLEX-BENCH　 /　 HUMAN SPEECH</small>
           <h3>Did the agent speak before the interruption?</h3>
@@ -580,7 +582,7 @@
               b.setAttribute("aria-pressed", String(i === j)),
             );
             document
-              .querySelectorAll("table")
+              .querySelectorAll('table[aria-label="typed"], table[aria-label="audio"]')
               .forEach((table, j) => (table.hidden = i !== j));
           }),
       );
