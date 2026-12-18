@@ -564,7 +564,7 @@ test("action scores, downloads and language links refer to the same paired event
   assert.throws(() => actionSection(incomplete, meta));
 });
 
-test("navigation credits the guest checks and binds both reports to the download", (t) => {
+test("withdrawn navigation results retain the archive but expose no rankings or report links", (t) => {
   const { cwd, build } = buildFixture(t);
   build();
   const file = (name) => readFileSync(resolve(cwd, "out", name));
@@ -580,6 +580,61 @@ test("navigation credits the guest checks and binds both reports to the download
     .split('<article id="navigation">')[1]
     .split("</article>")[0];
   assert(article.includes('href="navigation.json"'));
+  for (const url of Object.values(meta.urls))
+    assert(!article.includes(url));
+  assert(article.includes("Navigation scores withdrawn"));
+  assert(!article.includes("<table"));
+});
+
+function replacementNavigation() {
+  const fixture = JSON.parse(readFileSync("results/navigation.json", "utf8"));
+  for (const records of Object.values(fixture.runs))
+    for (const trial of Object.values(records)) {
+      trial.actions = [trial.actions[0]];
+      delete trial.digest;
+      trial.digest = createHash("sha256").update(JSON.stringify(trial)).digest("hex");
+    }
+  return fixture;
+}
+
+test("one withdrawn trial excludes the entire navigation comparison", () => {
+  const original = JSON.parse(readFileSync("results/navigation.json", "utf8"));
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const report = meta.reports["macosworld-navigation"];
+  let checked = 0;
+  for (const [product, records] of Object.entries(original.runs)) {
+    for (const trial of Object.values(records)) {
+      const duplicate = trial.actions.some(([, cmd], i) =>
+        cmd.startsWith("double ") &&
+        trial.actions[i - 1]?.[1] === "click " + cmd.slice(7),
+      );
+      if (!duplicate && trial.status !== "timeout") continue;
+      const fixture = replacementNavigation();
+      fixture.runs[product][trial.id] = trial;
+      const bytes = JSON.stringify(fixture);
+      report.evidenceSha256 = createHash("sha256").update(bytes).digest("hex");
+      const article = navigationSection(bytes, meta);
+      assert(article.includes("Navigation scores withdrawn"));
+      assert(article.includes('href="navigation.json"'));
+      assert(!article.includes("<table"));
+      for (const url of Object.values(report.urls)) assert(!article.includes(url));
+      checked++;
+    }
+  }
+  assert.equal(checked, 6);
+});
+
+test("replacement trials including timeouts before any input show scores and both reports", () => {
+  const fixture = replacementNavigation();
+  assert(Object.values(fixture.runs.skydive).some(
+    (trial) => trial.status === "timeout" &&
+      trial.actions.length === 1 && trial.actions[0][1] === "screen",
+  ));
+  const data = JSON.stringify(fixture);
+  const metadata = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const meta = metadata.reports["macosworld-navigation"];
+  meta.evidenceSha256 = createHash("sha256").update(data).digest("hex");
+  const article = navigationSection(data, metadata);
   for (const url of Object.values(meta.urls))
     assert(article.includes('href="' + url + '"'));
   const { runs } = JSON.parse(data);
