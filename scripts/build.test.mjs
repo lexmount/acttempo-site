@@ -586,7 +586,7 @@ test("withdrawn navigation results retain the archive but expose no rankings or 
   assert(!article.includes("<table"));
 });
 
-test("a replacement navigation study shows the paired scores and reports", () => {
+function replacementNavigation() {
   const fixture = JSON.parse(readFileSync("results/navigation.json", "utf8"));
   for (const records of Object.values(fixture.runs))
     for (const trial of Object.values(records)) {
@@ -595,6 +595,38 @@ test("a replacement navigation study shows the paired scores and reports", () =>
       delete trial.digest;
       trial.digest = createHash("sha256").update(JSON.stringify(trial)).digest("hex");
     }
+  return fixture;
+}
+
+test("one withdrawn trial excludes the entire navigation comparison", () => {
+  const original = JSON.parse(readFileSync("results/navigation.json", "utf8"));
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const report = meta.reports["macosworld-navigation"];
+  let checked = 0;
+  for (const [product, records] of Object.entries(original.runs)) {
+    for (const trial of Object.values(records)) {
+      const duplicate = trial.actions.some(([, cmd], i) =>
+        cmd.startsWith("double ") &&
+        trial.actions[i - 1]?.[1] === "click " + cmd.slice(7),
+      );
+      if (!duplicate && trial.status !== "timeout") continue;
+      const fixture = replacementNavigation();
+      fixture.runs[product][trial.id] = trial;
+      const bytes = JSON.stringify(fixture);
+      report.evidenceSha256 = createHash("sha256").update(bytes).digest("hex");
+      const article = navigationSection(bytes, meta);
+      assert(article.includes("Navigation scores withdrawn"));
+      assert(article.includes('href="navigation.json"'));
+      assert(!article.includes("<table"));
+      for (const url of Object.values(report.urls)) assert(!article.includes(url));
+      checked++;
+    }
+  }
+  assert.equal(checked, 6);
+});
+
+test("a replacement navigation study shows the paired scores and reports", () => {
+  const fixture = replacementNavigation();
   const data = JSON.stringify(fixture);
   const metadata = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
   const meta = metadata.reports["macosworld-navigation"];
