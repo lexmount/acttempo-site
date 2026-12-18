@@ -9,6 +9,7 @@ import {
   pilotResults,
   bindReports,
   actionSection,
+  navigationSection,
   projectStudy,
 } from "./build.mjs";
 const study = () => ({
@@ -561,4 +562,77 @@ test("action scores, downloads and language links refer to the same paired event
   const incomplete = JSON.stringify(d);
   report.evidenceSha256 = createHash("sha256").update(incomplete).digest("hex");
   assert.throws(() => actionSection(incomplete, meta));
+});
+
+test("navigation credits the guest checks and binds both reports to the download", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const file = (name) => readFileSync(resolve(cwd, "out", name));
+  const data = file("navigation.json");
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"))
+    .reports["macosworld-navigation"];
+  assert.equal(
+    createHash("sha256").update(data).digest("hex"),
+    meta.evidenceSha256,
+  );
+  const article = file("index.html")
+    .toString()
+    .split('<article id="navigation">')[1]
+    .split("</article>")[0];
+  assert(article.includes('href="navigation.json"'));
+  for (const url of Object.values(meta.urls))
+    assert(article.includes('href="' + url + '"'));
+  const { runs } = JSON.parse(data);
+  for (const product of ["Skydive", "Freefall"]) {
+    const key = product.toLowerCase();
+    const pass = Object.keys(runs[key]).filter(
+      (id) => runs[key][id].score === 100,
+    );
+    const alone = pass.filter(
+      (id) => runs[key === "freefall" ? "skydive" : "freefall"][id].score === 0,
+    );
+    assert(
+      article.includes(
+        "<tr><td>" +
+          product +
+          "</td><td>" +
+          pass.length +
+          "/12</td><td>" +
+          alone.length +
+          "</td></tr>",
+      ),
+    );
+  }
+});
+
+test("navigation rejects mismatched publications, inventories and product records", () => {
+  const bytes = readFileSync("results/navigation.json");
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  assert.throws(() => navigationSection(bytes + " ", meta));
+  for (const change of [
+    (data) => {
+      data.inventory = data.inventory.trim();
+    },
+    (_, group, id) => {
+      delete group[id];
+    },
+    (_, group, id) => {
+      group[id].task = "0".repeat(64);
+    },
+    (_, group, id) => {
+      group[id].profile.product = "freefall";
+    },
+    (_, group, id) => {
+      group[id].score = 50;
+    },
+  ]) {
+    const data = JSON.parse(bytes);
+    const group = data.runs.skydive;
+    change(data, group, Object.keys(group)[0]);
+    const edited = JSON.stringify(data);
+    meta.reports["macosworld-navigation"].evidenceSha256 = createHash("sha256")
+      .update(edited)
+      .digest("hex");
+    assert.throws(() => navigationSection(edited, meta));
+  }
 });
