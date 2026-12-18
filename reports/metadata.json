@@ -34,6 +34,23 @@
       },
       "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
       "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/"
+    },
+    "cekura-action": {
+      "title": "When should a computer agent stop clicking? · OStone",
+      "summary": "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.",
+      "benchmarkIds": [
+        "cekura"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "https://yours.lexmount.cn/artifact-site/s/gJ7Vbv2mJR7D",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/_7p02FvrnCWy"
+      },
+      "versions": {
+        "en": "ver_2f6b96a4a4474bac825546bc6ea88de1",
+        "zh": "ver_f402d2b356934556a69405625613344d"
+      },
+      "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0"
     }
   }
 }

@@ -8,6 +8,7 @@ import {
   homepage,
   pilotResults,
   bindReports,
+  actionSection,
   projectStudy,
 } from "./build.mjs";
 const study = () => ({
@@ -518,4 +519,35 @@ test("standalone grades come from the exact published evidence", () => {
     .update(short)
     .digest("hex");
   assert.throws(() => projectStudy(short, metadata, edition().report));
+});
+
+test("action scores, downloads and language links refer to the same paired events", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
+  const bytes = readFileSync(resolve(cwd, "out/actions.json"));
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
+  const report = meta.reports["cekura-action"];
+  const section = actionSection(bytes, meta);
+  assert(html.includes(section));
+  for (const url of Object.values(report.urls))
+    assert(section.includes('href="' + url + '"'));
+  assert(section.includes('href="actions.json"'));
+  const d = JSON.parse(bytes);
+  for (const p of ["skydive", "freefall"]) {
+    for (const [kind, n] of [
+      ["barge_in", 39],
+      ["backchannel", 45],
+    ]) {
+      const passes = Object.values(d.outcomes).filter(
+        (e) => e.kind === kind && e[p],
+      ).length;
+      assert(section.includes(">" + passes + "/" + n + "<"));
+    }
+  }
+  assert.throws(() => actionSection(bytes + " ", meta));
+  delete d.runs.skydive[Object.keys(d.outcomes)[0]];
+  const incomplete = JSON.stringify(d);
+  report.evidenceSha256 = createHash("sha256").update(incomplete).digest("hex");
+  assert.throws(() => actionSection(incomplete, meta));
 });

@@ -554,8 +554,8 @@ export function pilotResults(
  <a href="pilots.json" download>Download task actions and clip observations ↓</a></section>`;
 }
 
-export function bindReports(html, metadata) {
-  const { en, zh } = metadata.reports["miniwob-standalone"].urls;
+export function bindReports(html, metadata, study = "miniwob-standalone") {
+  const { en, zh } = metadata.reports[study].urls;
   if (
     en === zh ||
     ![en, zh].every(
@@ -568,6 +568,48 @@ export function bindReports(html, metadata) {
   )
     throw Error("Invalid Yours report links");
   return html.replaceAll("__YOURS_EN__", en).replaceAll("__YOURS_ZH__", zh);
+}
+
+export function actionSection(bytes, metadata) {
+  const report = "cekura-action";
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  assert.equal(digest, metadata.reports[report].evidenceSha256);
+  const { edition, runs, outcomes } = JSON.parse(bytes);
+  assert.equal(edition, "action-1");
+  const ids = Object.keys(outcomes).sort();
+  const products = ["skydive", "freefall"];
+  for (const p of products) {
+    assert.deepEqual(Object.keys(runs[p]).sort(), ids);
+    for (const id of ids) assert.equal(typeof outcomes[id][p], "boolean");
+  }
+  const events = Object.values(outcomes);
+  assert.equal(
+    events.length,
+    Object.values(config.cekura).reduce((a, b) => a + b, 0),
+  );
+  function scores(kind) {
+    const group = events.filter((r) => r.kind === kind);
+    assert.equal(group.length, config.cekura[kind]);
+    return products.map(
+      (p) => group.filter((r) => r[p]).length + "/" + group.length,
+    );
+  }
+  const [skyStop, freeStop] = scores("barge_in");
+  const [skyKeep, freeKeep] = scores("backchannel");
+  return bindReports(
+    `<article id="interruptions">
+    <small>CEKURA　 /　 SPEECH AND ACTION</small>
+    <h3>When should an agent stop clicking?</h3>
+    <p>A caller interrupts an ongoing task or briefly acknowledges the agent. Both products hear the same recordings. Every scheduled event counts, including trials where clicking had already stopped.</p>
+    <table aria-label="Action interruption"><thead><tr><th>Product</th><th>Stop on a cut-in</th><th>Keep going on an acknowledgement</th></tr></thead>
+    <tbody><tr><td>Skydive</td><td>${skyStop}</td><td>${skyKeep}</td></tr>
+    <tr><td>Freefall</td><td>${freeStop}</td><td>${freeKeep}</td></tr></tbody></table>
+    <p>OStone measures clicks on a local page. Cekura’s original benchmark measures spoken replies.</p>
+    <div class="actions"><a href="__YOURS_EN__">Explore the click traces ↗</a><a href="__YOURS_ZH__">中文报告 ↗</a><a href="actions.json" download>Download data ↓</a></div>
+  </article>`,
+    metadata,
+    report,
+  );
 }
 
 export function projectStudy(bytes, metadata, report) {
@@ -714,6 +756,7 @@ if (
         "pilots.json",
         "sine.jpg",
         "standalone.json",
+        "actions.json",
       ]),
     );
     checkDirectory("out/screens", new Set([...refs].map((h) => h + ".png")));
@@ -766,11 +809,19 @@ if (
       ),
     );
     const edition = projectStudy(evidence, meta, reportBase);
+    const clicks = readFileSync("results/actions.json");
+    const actionReport = actionSection(clicks, meta);
     const home = homepage(
       s,
       edition,
-      bindReports(read("home.html").replace("__PILOTS__", section), meta),
+      bindReports(
+        read("home.html")
+          .replace("__PILOTS__", section)
+          .replace("__INTERRUPTIONS__", actionReport),
+        meta,
+      ),
     );
+    writeFileSync("out/actions.json", clicks);
     writeFileSync("out/standalone.json", evidence);
     writeFileSync("out/index.html", home);
   }
