@@ -570,6 +570,57 @@ export function bindReports(html, metadata, study = "miniwob-standalone") {
   return html.replaceAll("__YOURS_EN__", en).replaceAll("__YOURS_ZH__", zh);
 }
 
+export function navigationSection(bytes, metadata) {
+  const report = "macosworld-navigation";
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  assert.equal(digest, metadata.reports[report].evidenceSha256);
+  const { edition, inventory, runs } = JSON.parse(bytes);
+  assert.equal(edition, "navigation-1");
+  assert.equal(
+    createHash("sha256").update(inventory).digest("hex"),
+    "8e789907f2cfac6ef048ce761c9d4779242bfe4c19e6ad08929666f081503914",
+  );
+  const keys = inventory
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [file, sha] = line.split("\t");
+      return [file.split("/").at(-1).slice(0, -5), sha];
+    });
+  const ids = keys.map(([id]) => id).sort();
+  const products = ["skydive", "freefall"];
+  const scores = products.map((product) => {
+    const records = runs[product];
+    assert.deepEqual(Object.keys(records).sort(), ids);
+    let passed = 0;
+    for (const [id, sha] of keys) {
+      const trial = records[id];
+      assert.equal(trial.id, id);
+      assert.equal(trial.task, sha);
+      assert.equal(trial.profile.product, product);
+      assert([0, 100].includes(trial.score));
+      passed += Number(trial.score === 100);
+    }
+    return passed;
+  });
+  const both = ids.filter((id) =>
+    products.every((p) => runs[p][id].score === 100),
+  ).length;
+  return bindReports(
+    `<article id="navigation">
+    <small>MACOSWORLD　 /　 DESKTOP NAVIGATION</small>
+    <h3>Did the requested window open?</h3>
+    <p>Both products controlled a remote Mac through Chrome. The guest checked the final window or setting. Only full credit counts.</p>
+    <table aria-label="Desktop navigation"><thead><tr><th>Product</th><th>Passed</th><th>Passed by this product alone</th></tr></thead>
+    <tbody><tr><td>Skydive</td><td>${scores[0]}/12</td><td>${scores[0] - both}</td></tr><tr><td>Freefall</td><td>${scores[1]}/12</td><td>${scores[1] - both}</td></tr></tbody></table>
+    <p>These 12 navigation tasks cover apps and settings. The Calculator study below uses a separate set of tasks.</p>
+    <div class="actions"><a href="__YOURS_EN__">Compare the 12 tasks ↗</a><a href="__YOURS_ZH__">中文报告 ↗</a><a href="navigation.json" download>Download data ↓</a></div>
+  </article>`,
+    metadata,
+    report,
+  );
+}
+
 export function actionSection(bytes, metadata) {
   const report = "cekura-action";
   const digest = createHash("sha256").update(bytes).digest("hex");
@@ -757,6 +808,7 @@ if (
         "sine.jpg",
         "standalone.json",
         "actions.json",
+        "navigation.json",
       ]),
     );
     checkDirectory("out/screens", new Set([...refs].map((h) => h + ".png")));
@@ -811,16 +863,20 @@ if (
     const edition = projectStudy(evidence, meta, reportBase);
     const clicks = readFileSync("results/actions.json");
     const actionReport = actionSection(clicks, meta);
+    const guest = readFileSync("results/navigation.json");
+    const navigation = navigationSection(guest, meta);
     const home = homepage(
       s,
       edition,
       bindReports(
         read("home.html")
           .replace("__PILOTS__", section)
+          .replace("__NAVIGATION__", navigation)
           .replace("__INTERRUPTIONS__", actionReport),
         meta,
       ),
     );
+    writeFileSync("out/navigation.json", guest);
     writeFileSync("out/actions.json", clicks);
     writeFileSync("out/standalone.json", evidence);
     writeFileSync("out/index.html", home);

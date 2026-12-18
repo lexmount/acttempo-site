@@ -562,3 +562,44 @@ test("action scores, downloads and language links refer to the same paired event
   report.evidenceSha256 = createHash("sha256").update(incomplete).digest("hex");
   assert.throws(() => actionSection(incomplete, meta));
 });
+
+test("navigation credits the guest checks and binds both reports to the download", (t) => {
+  const { cwd, build } = buildFixture(t);
+  build();
+  const file = (name) => readFileSync(resolve(cwd, "out", name));
+  const data = file("navigation.json");
+  const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"))
+    .reports["macosworld-navigation"];
+  assert.equal(
+    createHash("sha256").update(data).digest("hex"),
+    meta.evidenceSha256,
+  );
+  const article = file("index.html")
+    .toString()
+    .split('<article id="navigation">')[1]
+    .split("</article>")[0];
+  assert(article.includes('href="navigation.json"'));
+  for (const url of Object.values(meta.urls))
+    assert(article.includes('href="' + url + '"'));
+  const { runs } = JSON.parse(data);
+  for (const product of ["Skydive", "Freefall"]) {
+    const key = product.toLowerCase();
+    const pass = Object.keys(runs[key]).filter(
+      (id) => runs[key][id].score === 100,
+    );
+    const alone = pass.filter(
+      (id) => runs[key === "freefall" ? "skydive" : "freefall"][id].score === 0,
+    );
+    assert(
+      article.includes(
+        "<tr><td>" +
+          product +
+          "</td><td>" +
+          pass.length +
+          "/12</td><td>" +
+          alone.length +
+          "</td></tr>",
+      ),
+    );
+  }
+});

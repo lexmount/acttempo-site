@@ -51,6 +51,23 @@
         "zh": "ver_f402d2b356934556a69405625613344d"
       },
       "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0"
+    },
+    "macosworld-navigation": {
+      "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
+      "summary": "Compare app and settings navigation on a local macOS Sequoia guest.",
+      "benchmarkIds": [
+        "macosworld"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "https://yours.lexmount.cn/artifact-site/s/goC6acRswcHL",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/PIJfnCDel2XO"
+      },
+      "versions": {
+        "en": "ver_098f58c7263c4c2e8f55b9d5430a056e",
+        "zh": "ver_6cc2c6c5bc634884b2af16dbd62b7363"
+      },
+      "evidenceSha256": "6f0a25bca08c733c905e8875f48a355afe5bc05e147de5364d0341435c8c5cf1"
     }
   }
 }
