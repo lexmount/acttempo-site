@@ -585,6 +585,7 @@ export function projectStudy(bytes, metadata, report) {
         free = b[id].result;
       for (const r of [sky, free]) {
         assert.equal(r.arm, arm);
+        assert(typeof r.reference === "string" && r.reference.trim());
         assert.equal(r.id, id);
         assert.equal(typeof r.done, "boolean");
         assert(
@@ -699,7 +700,13 @@ if (
     );
     checkDirectory(
       "out",
-      new Set(["index.html", "archive.html", "pilots.json", "sine.jpg"]),
+      new Set([
+        "index.html",
+        "archive.html",
+        "pilots.json",
+        "sine.jpg",
+        "standalone.json",
+      ]),
     );
     checkDirectory("out/screens", new Set([...refs].map((h) => h + ".png")));
     mkdirSync("out/screens", { recursive: true });
@@ -743,17 +750,18 @@ if (
     writeFileSync("out/sine.jpg", picture);
     writeFileSync("out/pilots.json", JSON.stringify(pilots));
     const meta = JSON.parse(read("reports/metadata.json"));
-    const original = JSON.parse(read("results/miniwob.json"));
+    const evidence = readFileSync("results/standalone.json");
     const edition = projectStudy(
-      readFileSync("results/standalone.json"),
+      evidence,
       meta,
-      original.report,
+      "https://d05affd8.lexmount-ostone-reports.pages.dev/",
     );
     const home = homepage(
       s,
       edition,
       bindReports(read("home.html").replace("__PILOTS__", section), meta),
     );
+    writeFileSync("out/standalone.json", evidence);
     writeFileSync("out/index.html", home);
   }
   writeFileSync(

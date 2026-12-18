@@ -353,16 +353,30 @@ test("older private exports load the matching confirmation records", (t) => {
   assert(!existsSync(resolve(cwd, "out/index.html")));
 });
 
-test("both language editions open on Yours without replacing original data links", (t) => {
+test("both Yours links and the downloadable study identify the displayed results", (t) => {
   const { cwd, build } = buildFixture(t);
   build();
   const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
-  const { urls } = JSON.parse(readFileSync("reports/metadata.json", "utf8"))
-    .reports["miniwob-standalone"];
+  const { urls, evidenceSha256 } = JSON.parse(
+    readFileSync("reports/metadata.json", "utf8"),
+  ).reports["miniwob-standalone"];
   assert.notEqual(urls.en, urls.zh);
   for (const href of Object.values(urls))
     assert(html.includes('href="' + href + '"'));
-  assert(html.includes(edition().report + "en/paired.json"));
+  const [, file] = html.match(/class="download-link" href="([^"]+)"/);
+  assert.equal(file, "standalone.json");
+  assert.equal(
+    createHash("sha256")
+      .update(readFileSync(resolve(cwd, "out", file)))
+      .digest("hex"),
+    evidenceSha256,
+  );
+  assert.deepEqual(
+    Array.from(html.matchAll(/<meter [^>]*max="130" value="(\d+)"/g), (m) =>
+      Number(m[1]),
+    ),
+    [112, 88, 114, 76],
+  );
 });
 
 test("reject wrong hosts and duplicate language links", () => {
@@ -487,6 +501,15 @@ test("standalone grades come from the exact published evidence", () => {
     4,
   );
   assert.throws(() => projectStudy(bytes + " ", metadata, edition().report));
+  for (const product of ["sky", "free"])
+    delete runs[product].typed["click-button"].result.reference;
+  const missing = JSON.stringify({ edition: "standalone-1", runs });
+  metadata.reports["miniwob-standalone"].evidenceSha256 = createHash("sha256")
+    .update(missing)
+    .digest("hex");
+  assert.throws(() => projectStudy(missing, metadata, edition().report));
+  for (const product of ["sky", "free"])
+    runs[product].typed["click-button"].result.reference = "click-button";
   delete runs.sky.typed["click-button"];
   const short = JSON.stringify({ edition: "standalone-1", runs });
   metadata.reports["miniwob-standalone"].evidenceSha256 = createHash("sha256")
