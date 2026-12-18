@@ -504,7 +504,7 @@
       </header>
       <section id="rankings">
         <h2>MiniWoB++</h2>
-        <p>130 tasks · Seed 1 · Full credit only · 17 Dec 2026</p>
+        <p>130 tasks · Seed 1 · Full credit only · Standalone edition</p>
         <nav aria-label="Input">
           <button class="benchmark-tab" aria-pressed="true">
             Text instructions</button
@@ -514,9 +514,8 @@
         </nav>
         <div aria-live="polite">__TABLES__</div>
         <p>
-          The task stayed visible during speech playback. Skydive used Safari.
-          Freefall used Chrome with local transcription. Freefall results
-          include targeted retries for interrupted tasks.
+          Both products used Chrome. Skydive controlled the desktop. Freefall sent
+          actions to a headless browser. The instruction stayed visible during speech playback.
         </p>
         <div class="actions">
           <a href="__REPORT__en/tasks.html">Compare individual tasks →</a
@@ -529,17 +528,34 @@
       <section id="reports">
         <h2>Reports</h2>
         <article>
-          <small>17 DEC 2026　 /　 MINIWOB++</small>
+          <small>CHROME　 /　 MINIWOB++</small>
           <h3>Skydive and Freefall on 130 browser tasks</h3>
           <p>
-            Which tasks did only one product complete? How did the results
-            change when Freefall could respond to confirmation requests?
+            Compare 520 runs by input, task family and outcome. Inspect the original
+            page rewards and see which tasks changed when the user spoke.
           </p>
           <div class="actions">
             <a class="primary" href="__YOURS_EN__">Read the full report ↗</a
             ><a href="__YOURS_ZH__">中文报告 ↗</a
-            ><a href="__REPORT__en/findings.html">Retry analysis</a>
+            ><a href="__REPORT__en/findings.html">Paired differences</a>
           </div>
+        </article>
+        <article>
+          <small>FULL-DUPLEX-BENCH　 /　 HUMAN SPEECH</small>
+          <h3>Did the agent speak before the interruption?</h3>
+          <p>On clips 5, 11 and 14, Freefall stopped after 1,012, 593 and 483 ms, respectively.
+          The Skydive app audio capture was silent throughout all three clips.
+          Without overlapping speech there is no stop time to compare.
+          The capture only covers audio attributed to the app.</p>
+          <a href="https://github.com/lexmount/ostone/releases/download/miniwob-standalone-v1/OStone-native-voice.zip">Download audio measurements ↓</a>
+        </article>
+        <article>
+          <small>FULL-DUPLEX-BENCH　 /　 FREEFALL</small>
+          <h3>When does Freefall stop speaking?</h3>
+          <p>Of 200 human interruptions, 154 had a verified stop. Their median delay was 693 ms.
+          For 200 synthetic interruptions, 94 qualified and the median was 749.5 ms.
+          The study measures playback through a virtual audio device.</p>
+          <a href="https://yours.lexmount.cn/artifact-site/v/m83k98qyyYD0hXcBXS8nvCbAb-Y_1NiY">Explore all 400 recordings ↗</a>
         </article>
         <article>
           <small>ARCHIVE</small>
@@ -548,6 +564,7 @@
             First-run scores precede the adapter correction. The archive also
             includes voice recordings, screen captures and control experiments.
           </p>
+          <a href="https://yours.lexmount.cn/artifact-site/s/SAbC8K40l2OR">Earlier Safari and Chrome comparison ↗</a> ·
           <a href="archive.html#gui/confirmations">Confirmation replays</a> ·
           <a href="archive.html#stream/paired">Voice controls</a>
         </article>

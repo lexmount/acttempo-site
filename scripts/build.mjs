@@ -551,7 +551,7 @@ export function pilotResults(
 }
 
 export function bindReports(html, metadata) {
-  const { en, zh } = metadata.reports["miniwob-v1"].urls;
+  const { en, zh } = metadata.reports["miniwob-standalone"].urls;
   if (
     en === zh ||
     ![en, zh].every(
@@ -564,6 +564,41 @@ export function bindReports(html, metadata) {
   )
     throw Error("Invalid Yours report links");
   return html.replaceAll("__YOURS_EN__", en).replaceAll("__YOURS_ZH__", zh);
+}
+
+export function projectStudy(bytes, metadata, report) {
+  const item = metadata.reports["miniwob-standalone"];
+  assert.equal(
+    createHash("sha256").update(bytes).digest("hex"),
+    item.evidenceSha256,
+  );
+  const study = JSON.parse(bytes);
+  assert.equal(study.edition, "standalone-1");
+  const rows = [];
+  for (const arm of ["typed", "audio"]) {
+    const a = study.runs.sky[arm],
+      b = study.runs.free[arm];
+    assert.equal(Object.keys(a).length, 130);
+    assert.equal(Object.keys(b).length, 130);
+    for (const [id, entry] of Object.entries(a)) {
+      const sky = entry.result,
+        free = b[id].result;
+      for (const r of [sky, free]) {
+        assert.equal(r.arm, arm);
+        assert.equal(r.id, id);
+        assert.equal(typeof r.done, "boolean");
+        assert(
+          r.done
+            ? Number.isFinite(r.raw) && Math.abs(r.raw) <= 1
+            : r.raw === null,
+        );
+      }
+      assert.equal(sky.done, true);
+      assert.equal(sky.reference, free.reference);
+      rows.push({ id, arm, sky: sky.raw, free: free.raw, done: free.done });
+    }
+  }
+  return { report, rows, edition: study.edition };
 }
 
 export function homepage(s, release, html) {
@@ -582,6 +617,12 @@ export function homepage(s, release, html) {
     for (const r of group) {
       assert(sky.has(r.id));
       const original = s.wob.find((x) => x.id === r.id && x.arm === arm);
+      if (release.edition === "standalone-1") {
+        assert(Number.isFinite(r.sky));
+        assert.equal(typeof r.done, "boolean");
+        assert(r.done ? Number.isFinite(r.free) : r.free === null);
+        continue;
+      }
       assert.equal(r.sky, sky.get(r.id));
       assert(Number.isFinite(r.free) && Math.abs(r.free) <= 1);
       assert.equal(typeof r.done, "boolean");
@@ -701,13 +742,17 @@ if (
     );
     writeFileSync("out/sine.jpg", picture);
     writeFileSync("out/pilots.json", JSON.stringify(pilots));
+    const meta = JSON.parse(read("reports/metadata.json"));
+    const original = JSON.parse(read("results/miniwob.json"));
+    const edition = projectStudy(
+      readFileSync("results/standalone.json"),
+      meta,
+      original.report,
+    );
     const home = homepage(
       s,
-      JSON.parse(read("results/miniwob.json")),
-      bindReports(
-        read("home.html").replace("__PILOTS__", section),
-        JSON.parse(read("reports/metadata.json")),
-      ),
+      edition,
+      bindReports(read("home.html").replace("__PILOTS__", section), meta),
     );
     writeFileSync("out/index.html", home);
   }

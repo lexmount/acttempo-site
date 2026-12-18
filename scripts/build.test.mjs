@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, cpSync } from "node:fs";
@@ -7,6 +8,7 @@ import {
   homepage,
   pilotResults,
   bindReports,
+  projectStudy,
 } from "./build.mjs";
 const study = () => ({
   ...JSON.parse(readFileSync("results/study.json", "utf8")),
@@ -356,7 +358,7 @@ test("both language editions open on Yours without replacing original data links
   build();
   const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
   const { urls } = JSON.parse(readFileSync("reports/metadata.json", "utf8"))
-    .reports["miniwob-v1"];
+    .reports["miniwob-standalone"];
   assert.notEqual(urls.en, urls.zh);
   for (const href of Object.values(urls))
     assert(html.includes('href="' + href + '"'));
@@ -365,7 +367,7 @@ test("both language editions open on Yours without replacing original data links
 
 test("reject wrong hosts and duplicate language links", () => {
   const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
-  const urls = meta.reports["miniwob-v1"].urls;
+  const urls = meta.reports["miniwob-standalone"].urls;
   for (const bad of [urls.en, urls.zh.replace(".cn/", ".cn.example.org/")]) {
     urls.zh = bad;
     assert.throws(() => bindReports("", meta));
@@ -449,4 +451,46 @@ test("track directory links resolve to the matching evidence", (t) => {
   }
   assert(page.includes("No paired stop latency"));
   assert(!page.includes("__YOURS_"));
+});
+
+test("standalone grades come from the exact published evidence", () => {
+  const runs = {
+    sky: { typed: {}, audio: {} },
+    free: { typed: {}, audio: {} },
+  };
+  for (const r of edition().rows) {
+    for (const product of ["sky", "free"]) {
+      const done = product === "sky" || r.done;
+      runs[product][r.arm][r.id] = {
+        result: {
+          id: r.id,
+          arm: r.arm,
+          reference: r.id,
+          done,
+          raw: done ? r[product] : null,
+        },
+      };
+    }
+  }
+  const bytes = JSON.stringify({ edition: "standalone-1", runs });
+  const metadata = {
+    reports: {
+      "miniwob-standalone": {
+        evidenceSha256: createHash("sha256").update(bytes).digest("hex"),
+      },
+    },
+  };
+  const result = projectStudy(bytes, metadata, edition().report);
+  assert.equal(result.rows.length, 260);
+  assert.equal(
+    homepage(study(), result, "__TABLES__").match(/<meter /g).length,
+    4,
+  );
+  assert.throws(() => projectStudy(bytes + " ", metadata, edition().report));
+  delete runs.sky.typed["click-button"];
+  const short = JSON.stringify({ edition: "standalone-1", runs });
+  metadata.reports["miniwob-standalone"].evidenceSha256 = createHash("sha256")
+    .update(short)
+    .digest("hex");
+  assert.throws(() => projectStudy(short, metadata, edition().report));
 });
