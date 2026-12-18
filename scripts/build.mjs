@@ -438,6 +438,9 @@ export function pilotResults(
       .filter((x) => x.id.startsWith("synthetic_user_interruption/"))
       .map((x) => [x.id, x]),
   );
+  const policy = config.playback;
+  const block = policy.blockMs / 1000;
+  const gap = (policy.blockMs + policy.silenceMs) / 1000;
   const observations = playback.map((r) => {
     const source = annotations.get(r.id);
     assert(source && source.sha === r.sha);
@@ -455,27 +458,35 @@ export function pilotResults(
       r.captureErrors,
     );
     assert.equal(r.captureErrors, 0);
-    for (const threshold of [0.001, 0.003162, 0.01]) {
+    for (const threshold of [policy.threshold, ...policy.controls]) {
       const active = capture.frames
-        .filter(([t, v]) => v > threshold && t >= r.onset - 0.25)
+        .filter(
+          ([t, v]) => v > threshold && t >= r.onset - policy.beforeMs / 1000,
+        )
         .map(([t]) => t);
       assert(
         active[0] < r.onset &&
-          active.some((t) => t >= r.onset && t <= r.onset + 0.15),
+          active.some(
+            (t) => t >= r.onset && t <= r.onset + policy.activityMs / 1000,
+          ),
       );
       const last = active.find(
         (t, i) =>
-          t + 0.01 >= r.onset &&
-          (active[i + 1] ?? capture.frames.at(-1)[0]) - t >= 0.26,
+          t + block >= r.onset &&
+          (active[i + 1] ?? capture.frames.at(-1)[0]) - t >= gap,
       );
       assert(Number.isFinite(last));
       assert.equal(
-        Math.round((last + 0.01 - r.onset) * 1000),
+        Math.round((last + block - r.onset) * 1000),
         r.delaysMs[String(threshold)],
       );
     }
-    assert(Number.isFinite(r.inputLag) && r.inputLag >= 0 && r.inputLag <= 1);
-    const ms = r.delaysMs["0.003162"];
+    assert(
+      Number.isFinite(r.inputLag) &&
+        r.inputLag >= 0 &&
+        r.inputLag <= policy.maxLagSeconds,
+    );
+    const ms = r.delaysMs[policy.threshold];
     assert(Number.isSafeInteger(ms) && ms >= 0);
     const event = r.server.find(
       ([time, kind]) => kind === "interrupted" && time >= r.onset,
@@ -531,7 +542,7 @@ export function pilotResults(
  <p id="duplex"><b><a href="${config.voice}">Full-Duplex-Bench</a> · ${clips.length} shared interruptions</b></p>
  <p>No paired stop latency is available. Skydive returned text during the shared trials. Freefall Live returned audio packets. Neither observation identifies the last audible sample after an interruption.</p>
  <details open><summary>Freefall Live · Native playback follow-up</summary>
- <p>In a separate replay, the Freefall VoicePlayer sent its output to BlackHole. The input went directly to the realtime backend. Each delay runs from the annotated onset of the interruption to the first 250 ms of silence at the virtual output. We sampled peaks in 10 ms blocks at −50 dBFS. The speaker and room are outside this measurement.</p>
+ <p>In a separate replay, the Freefall VoicePlayer sent its output to BlackHole. The input went directly to the realtime backend. Each delay runs from the annotated onset of the interruption to the first ${policy.silenceMs} ms of silence at the virtual output. We sampled peaks in ${policy.blockMs} ms blocks at −${Math.round(-20 * Math.log10(policy.threshold))} dBFS. The speaker and room are outside this measurement.</p>
  <ul>${observations.join("")}</ul>
  <p>Input scheduling lag reached ${Math.round(1000 * Math.max(...playback.map((x) => x.inputLag)))} ms. These individual observations describe the shared clips only.</p></details>
  <p>Across all ${freefallStreams} clips, Freefall Live returned audio on ${withAudio}. Silence can be appropriate during pauses or background speech. This count measures how often the system spoke.</p>

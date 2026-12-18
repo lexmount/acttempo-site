@@ -2,6 +2,15 @@ export const pilotConfig = {
   desktop:
     "https://github.com/showlab/macosworld/tree/e2ca8334b3765537e5c1c428ce57990248a1bb5f",
   voice: "https://github.com/DanielLin94144/Full-Duplex-Bench",
+  playback: {
+    threshold: 0.003162,
+    controls: [0.001, 0.01],
+    beforeMs: 250,
+    activityMs: 150,
+    blockMs: 10,
+    silenceMs: 250,
+    maxLagSeconds: 1,
+  },
   captureHashes: {
     "synthetic_user_interruption/12":
       "68b4305da5e426341c1ee4503d58aa4e00b859c77cba2f33d0608fa81ff118d7",
