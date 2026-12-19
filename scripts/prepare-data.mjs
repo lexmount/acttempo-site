@@ -1,0 +1,315 @@
+import { methodTags, tagsForMethod } from "../web/lib/method-tags.mjs";
+import { readFile, readdir, mkdir, writeFile, lstat, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { createHash } from "node:crypto";
+
+import { isSemanticVersion, versionParts } from "../web/lib/result-version.mjs";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const catalogPath = path.join(root, "benchmarks/catalog.json");
+const resultRoot = path.join(root, "results");
+const outputRoot = path.join(root, "web/public/results");
+
+function metricMaximum(metric) {
+  if (metric?.chartRange) return metric.chartRange[1];
+  if (metric?.unit === "ratio") return 1;
+  if (["percent", "score", "points"].includes(metric?.unit)) return 100;
+  return Infinity;
+}
+
+function uniqueIds(items, label) {
+  if (!Array.isArray(items) || !items.length || items.some(item => !item || typeof item !== "object" || Array.isArray(item) || typeof item.id !== "string" || !item.id)) throw new Error(`Invalid ${label}`);
+  if (new Set(items.map(item => item.id)).size !== items.length) throw new Error(`Duplicate ${label} id`);
+}
+
+function httpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch { return false; }
+}
+
+export function publicEvidenceUrl(value) {
+  if (!httpsUrl(value)) return false;
+  const host = new URL(value).hostname.toLowerCase().replace(/\.$/, "");
+  // Evidence is linked, never fetched by the validator. Reviewers still verify access.
+  return host.includes(".") && !host.includes(":") && !/^\d+\.\d+\.\d+\.\d+$/.test(host) &&
+    !/(^|\.)(localhost|local|internal|test|invalid)$/.test(host);
+}
+
+function record(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function validateTranslations(value) {
+  if (value === undefined) return;
+  if (!record(value) || Object.entries(value).some(([language, messages]) =>
+    !["en", "zh"].includes(language) || !record(messages) || Object.entries(messages).some(([key, text]) => !key || typeof text !== "string" || !text.trim()))) throw new Error("Invalid display translations");
+}
+
+// A project URL is evidence for review, never an instruction to merge products.
+export function projectKey(value) {
+  const url = new URL(value);
+  const host = url.hostname.replace(/^www\./, "").replace(/\.$/, "");
+  const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  if (host === "github.com" && parts.length >= 2)
+    return "github:" + parts[0].toLowerCase() + "/" + parts[1].replace(/\.git$/i, "").toLowerCase();
+  return host + "/" + parts.join("/");
+}
+
+function validateProductIdentities(catalog) {
+  const roots = new Map();
+  const names = new Map();
+  const projects = new Map();
+  for (const method of catalog.methods) {
+    const id = method.productId;
+    if (!method.variantOf) {
+      if (roots.has(id)) throw new Error("Shared product identity requires an explicit variantOf: " + id);
+      roots.set(id,method.id);
+    }
+    const display = Object.hasOwn(catalog.productNames,id) ? catalog.productNames[id] : method.name;
+    // Ignore a trailing release when checking stable product names. Never infer an alias.
+    const key = display.normalize("NFKC").trim().toLowerCase()
+      .replace(/\s+(?:v(?:ersion)?\s*\d+|\d+\.\d+)(?:\.\d+)*(?:[-+][\w.-]+)?$/, "");
+    if (names.has(key) && names.get(key)!==id) throw new Error("Conflicting product identity or version: "+display);
+    names.set(key,id);
+    for (const alias of method.providerIds) {
+      const project = projectKey(catalog.providerUrls[alias]);
+      if (projects.has(id) && projects.get(id)!==project) throw new Error("Product identity spans different projects: "+id);
+      projects.set(id,project);
+    }
+  }
+  for (const method of catalog.methods) {
+    if (method.variantOf!==undefined && (typeof method.variantOf!=="string" || !method.variantOf ||
+        roots.get(method.productId)!==method.variantOf || method.id===method.variantOf))
+      throw new Error("Invalid variantOf for product identity: "+method.id);
+  }
+}
+
+export function validateCatalog(catalog) {
+  validateTranslations(catalog.translations);
+  if (catalog.schemaVersion !== 1) throw new Error("Invalid benchmark catalog");
+  if (!catalog.providerUrls || typeof catalog.providerUrls !== "object" || Array.isArray(catalog.providerUrls) || !Object.keys(catalog.providerUrls).length || !Object.values(catalog.providerUrls).every(httpsUrl)) throw new Error("Missing or invalid provider project URL");
+  if (!Array.isArray(catalog.methods) || !catalog.methods.length) throw new Error("Missing global method registry");
+  uniqueIds(catalog.methods, "method");
+  const methodMembers = [];
+  for (const method of catalog.methods) {
+    if (![method.id, method.productId, method.name].every(value => typeof value === "string" && value.trim()) ||
+      !Array.isArray(method.providerIds) || !method.providerIds.length || method.providerIds.some(id => typeof id !== "string" || !Object.hasOwn(catalog.providerUrls, id))) throw new Error("Invalid global method identity");
+    if (Object.hasOwn(catalog.providerUrls, method.id) && !method.providerIds.includes(method.id)) throw new Error("Method ID collides with another participant");
+    if (method.tags !== undefined) {
+      if (!Array.isArray(method.tags) || method.tags.some(tag => typeof tag !== "string") ||
+          new Set(method.tags).size !== method.tags.length) throw new Error("Invalid method tags");
+      tagsForMethod("", method.tags);
+    }
+    methodMembers.push(...method.providerIds);
+  }
+  if (new Set(methodMembers).size !== methodMembers.length) throw new Error("Ambiguous global method identity");
+  if (Object.keys(catalog.providerUrls).some(id => !methodMembers.includes(id))) throw new Error("Missing global method identity");
+  if (!record(catalog.productNames) || Object.entries(catalog.productNames).some(([id,name]) =>
+    !catalog.methods.some(method=>method.productId===id) || typeof name!=="string" || !name.trim())) throw new Error("Invalid product display name");
+  validateProductIdentities(catalog);
+  if (catalog.pricingSources !== undefined && (!record(catalog.pricingSources) || Object.entries(catalog.pricingSources).some(([id, sources]) =>
+    !Object.hasOwn(catalog.providerUrls, id) || !Array.isArray(sources) || sources.length === 0 || sources.some(source =>
+      !record(source) || typeof source.label !== "string" || !source.label.trim() || !publicEvidenceUrl(source.url))))) throw new Error("Invalid official pricing sources");
+  uniqueIds(catalog.tracks, "track");
+  uniqueIds(catalog.benchmarks, "benchmark");
+  if (catalog.navigationGroups !== undefined) {
+    uniqueIds(catalog.navigationGroups, "navigation group");
+    const upcoming = [];
+    for (const group of catalog.navigationGroups) {
+      if (![group.name, group.description].every(value => typeof value === "string" && value.trim())) throw new Error("Missing navigation group information");
+      if (group.upcoming !== undefined && !Array.isArray(group.upcoming)) throw new Error("Invalid upcoming tracks");
+      for (const item of group.upcoming ?? []) {
+        if (!record(item) || ![item.name, item.description].every(value => typeof value === "string" && value.trim()) || catalog.tracks.some(track => track.id === item.id)) throw new Error("An upcoming track must be separate from published tracks");
+        upcoming.push(item);
+      }
+    }
+    if (upcoming.length) uniqueIds(upcoming, "upcoming track");
+    if (catalog.tracks.some(track => !catalog.navigationGroups.some(group => group.id === track.groupId))) throw new Error("Unknown track navigation group");
+  }
+
+  for (const track of catalog.tracks) {
+    if (track.url !== undefined && !httpsUrl(track.url)) throw new Error("Invalid external track URL");
+    const hasBenchmarks = catalog.benchmarks.some(benchmark => benchmark.trackId === track.id);
+    if (track.url ? hasBenchmarks : !hasBenchmarks) throw new Error("A track must have either local benchmarks or an external URL");
+    if (track.overview !== undefined) {
+      if (track.url || !record(track.overview)) throw new Error("Invalid track overview");
+      if (Object.keys(track.overview).length) throw new Error("Overview identities belong in the global method registry");
+    }
+  }
+  for (const benchmark of catalog.benchmarks) {
+    if (!catalog.tracks.some(track => track.id === benchmark.trackId)) throw new Error("Unknown benchmark track");
+    if (![benchmark.name, benchmark.datasetName, benchmark.description, benchmark.providerLabel].every(value => typeof value === "string" && value)) throw new Error("Missing benchmark information");
+    if (![benchmark.datasetUrl, benchmark.reportUrl].every(httpsUrl)) throw new Error("Missing or invalid benchmark resource URL");
+    if (benchmark.datasetUrl === benchmark.reportUrl) throw new Error("Dataset and report must have separate URLs");
+    if (new URL(benchmark.datasetUrl).pathname.split("/").filter(Boolean).at(-1) !== benchmark.datasetName) throw new Error("Dataset name must match its URL");
+    if (benchmark.releaseTransitions !== undefined) {
+      if (!Array.isArray(benchmark.releaseTransitions) || new Set(benchmark.releaseTransitions.map(item => item?.version)).size !== benchmark.releaseTransitions.length) throw new Error("Invalid approved release transitions");
+      for (const transition of benchmark.releaseTransitions) {
+        if (!record(transition) || !isSemanticVersion(transition.previous) || !isSemanticVersion(transition.version)
+          || transition.kind !== "protocol" || !/^v[1-9]\d*\.0\.0$/.test(transition.version)
+          || versionParts(transition.version)[0] <= versionParts(transition.previous)[0]
+          || typeof transition.reason !== "string" || !transition.reason.trim() || /\p{Script=Han}/u.test(transition.reason)) throw new Error("Invalid approved release transition");
+      }
+    }
+    if (benchmark.example !== undefined) {
+      const example = benchmark.example;
+      if (!record(example) || ![example.taskId, example.input, example.outputLabel, example.output, example.check].every(value => typeof value === "string" && value.trim())
+        || !publicEvidenceUrl(example.sourceUrl) || (example.referenceUrl !== undefined && !publicEvidenceUrl(example.referenceUrl))
+        || !Array.isArray(example.steps) || example.steps.length < 2 || example.steps.some(step => typeof step !== "string" || !step.trim())) throw new Error("Invalid benchmark example");
+      if (example.recording !== undefined && (!record(example.recording)
+        || typeof example.recording.provider !== "string" || !example.recording.provider.trim()
+        || !publicEvidenceUrl(example.recording.reportUrl)
+        || typeof example.recording.file !== "string" || !/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+\.json$/.test(example.recording.file)
+        || !/^[a-f0-9]{64}$/.test(example.recording.sha256))) throw new Error("Invalid recorded example provenance");
+    }
+    uniqueIds(benchmark.definitions, "definition");
+    for (const definition of benchmark.definitions) {
+      if (definition.comparisonMode !== undefined && (definition.comparisonMode !== "reported" || definition.rankable === false)) throw new Error("Invalid reported-value comparison");
+      if (definition.rankable !== undefined && typeof definition.rankable !== "boolean") throw new Error("Invalid ranking presentation");
+      uniqueIds(definition.metrics, "metric");
+      if (!definition.metrics.some(metric => metric.id === definition.primaryMetric)) throw new Error("Unknown primary metric");
+      if (!Array.isArray(definition.keyMetricIds) || definition.keyMetricIds[0] !== definition.primaryMetric
+        || new Set(definition.keyMetricIds).size !== definition.keyMetricIds.length
+        || definition.keyMetricIds.some(id => !definition.metrics.some(metric => metric.id === id))) throw new Error("Invalid key metric presentation");
+      const means = definition.metrics.filter(metric => ["ms", "seconds"].includes(metric.unit)
+        && /\b(mean|avg|average)\b/i.test(metric.label));
+      const costs = definition.metrics.filter(metric => metric.unit === "usd");
+      for (const group of [means, costs]) {
+        if (group.length && !group.some(metric => definition.keyMetricIds.includes(metric.id))) {
+          throw new Error(`Key metrics must include a representative mean time and cost when defined for ${benchmark.id}`);
+        }
+      }
+      if (definition.leadingMetricIds && (new Set(definition.leadingMetricIds).size !== definition.leadingMetricIds.length || definition.leadingMetricIds.some(id => !definition.metrics.some(metric => metric.id === id)))) throw new Error("Unknown or duplicate leading metric");
+      if (definition.categories) uniqueIds(definition.categories, "category");
+      for (const metric of definition.metrics) {
+        if (!["percent", "score", "seconds", "usd", "ratio", "ms", "mib", "points", "count", "characters"].includes(metric.unit)) throw new Error("Invalid metric unit");
+        if (metric.measuredCost !== undefined && (metric.measuredCost !== true || metric.unit !== "usd" ||
+            metric.direction !== "asc" || metric.comparisonMode === "reported" || metric.highlightBest === false))
+          throw new Error("Invalid measured cost metric");
+        if (!["asc", "desc"].includes(metric.direction)) throw new Error("Invalid metric direction");
+        if (metric.highlightBest !== undefined && typeof metric.highlightBest !== "boolean") throw new Error("Invalid metric highlight rule");
+        if (metric.comparisonMode !== undefined && (metric.comparisonMode !== "reported" || metric.highlightBest === false)) throw new Error("Invalid reported metric comparison");
+        if (metric.chartRange !== undefined && (!Array.isArray(metric.chartRange) || metric.chartRange.length !== 2 || metric.chartRange[0] !== 0 || !Number.isFinite(metric.chartRange[1]) || metric.chartRange[1] <= 0)) throw new Error("Invalid metric chart range");
+        if (metric.signed !== undefined && typeof metric.signed !== "boolean") throw new Error("Invalid metric sign");
+        if (metric.decimals !== undefined && (!Number.isInteger(metric.decimals) || metric.decimals < 0 || metric.decimals > 6)) throw new Error("Invalid metric display precision");
+        if ("sampleCount" in metric || "scope" in metric) throw new Error("Metric samples belong in the result file");
+      }
+    }
+  }
+}
+
+export async function releaseFingerprint(files, sourceRoot = root) {
+  const hash = createHash("sha256");
+  async function add(relative) {
+    hash.update(relative).update("\0").update(await readFile(path.join(sourceRoot, relative))).update("\0");
+  }
+  async function visit(relative) {
+    for (const name of (await readdir(path.join(sourceRoot, relative))).sort()) {
+      if (name === "release.generated.ts" || /\.test\./.test(name)) continue;
+      if (relative === "web/public" && ["benchmarks", "results", "release.json"].includes(name)) continue;
+      const child = path.join(relative, name);
+      if ((await lstat(path.join(sourceRoot, child))).isDirectory()) await visit(child);
+      else await add(child);
+    }
+  }
+  for (const folder of ["web/app", "web/components", "web/lib", "web/public"]) await visit(folder);
+  for (const file of ["benchmarks/catalog.json", "benchmarks/dataset-profiles.json", "reports/metadata.json", "web/next.config.ts", "web/package.json", "package-lock.json"]) await add(file);
+  await add("scripts/prepare-data.mjs");
+  hash.update(JSON.stringify(files));
+  return hash.digest("hex");
+}
+
+import { actionSection, projectStudy } from "./build.mjs";
+import assert from "node:assert/strict";
+
+export async function loadStudies(directory, catalog, metadata) {
+  const outputs = [];
+  for (const [id, source, file] of [
+    ["miniwob", "miniwob-standalone", "standalone.json"],
+    ["cekura", "cekura-action", "actions.json"],
+  ]) {
+    const study = metadata.reports[source];
+    const raw = await readFile(path.join(directory, file));
+    const info = catalog.benchmarks.find(item => item.id === id);
+    assert.deepEqual(study.benchmarkIds, [id]);
+    assert.equal(info.reportUrl, study.urls.en);
+    const samples = [];
+    if (id === "miniwob") {
+      const { rows } = projectStudy(raw, metadata, study.urls.en);
+      for (const r of rows) samples.push({
+        group: r.arm === "typed" ? "typed" : "spoken",
+        skydive: r.sky === 1, freefall: r.done && r.free === 1,
+      });
+    } else {
+      actionSection(raw, metadata);
+      for (const r of Object.values(JSON.parse(raw).outcomes))
+        samples.push({ ...r, group: r.kind === "barge_in" ? "stop" : "continue" });
+    }
+    const [definition] = info.definitions;
+    const providers = catalog.methods.map(({ id, name }) => {
+      const scores = {}, counts = {};
+      for (const { id: metric } of definition.metrics) {
+        const group = samples.filter(r => metric === "overall" || r.group === metric);
+        assert(group.length && group.every(r => typeof r[id] === "boolean"));
+        const count = group.filter(r => r[id]).length;
+        counts[metric] = { count, total: group.length };
+        scores[metric] = count * 100 / group.length;
+      }
+      return { id, name, mode: "Agent", description: name, scores, counts, passed: counts.overall.count };
+    });
+    const version = "v1.0.0";
+    outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
+      id: source, version, datasetDifference: info.description,
+      source: { url: study.urls.en, title: study.title, sha256: study.evidenceSha256,
+        importedAt: study.publishedAt, method: study.summary, scope: info.description, dateNote: "Published" },
+      benchmarks: [{ id, definitionId: definition.id, taskCount: samples.length, providers,
+        notes: [info.description], reportUrl: study.urls.en }],
+      evidence: [{ id, section: info.name, text: study.summary }],
+    }});
+  }
+  return outputs;
+}
+
+export async function prepareData({ write = true } = {}) {
+  const catalogBytes = await readFile(catalogPath);
+  const catalog = JSON.parse(catalogBytes);
+  validateCatalog(catalog);
+  const metadata = JSON.parse(await readFile(path.join(root, "reports/metadata.json"), "utf8"));
+  const files = await loadStudies(resultRoot, catalog, metadata);
+  const release = await releaseFingerprint(files);
+  if (write) {
+    const builtAt = new Date().toISOString();
+    await mkdir(path.join(root, "web/public"), { recursive: true });
+    await writeFile(path.join(root, "web/public/release.json"), JSON.stringify({ release, builtAt }) + "\n");
+    await writeFile(path.join(root, "web/lib/release.generated.ts"), `// Generated by prepare:data.\nexport const RELEASE = "${release}";\nexport const BUILT_AT = "${builtAt}";\n`);
+    await rm(outputRoot, { recursive: true, force: true });
+    await mkdir(outputRoot, { recursive: true });
+    await mkdir(path.join(root, "web/public/benchmarks"), { recursive: true });
+    await writeFile(path.join(root, "web/public/benchmarks/catalog.json"), JSON.stringify(catalog) + "\n");
+    await writeFile(path.join(outputRoot, "reports.json"), JSON.stringify(files) + "\n");
+    await mkdir(path.join(outputRoot, "tracks"), { recursive: true });
+    for (const track of catalog.tracks.filter(track => !track.url)) {
+      if (!/^[a-z0-9-]+$/.test(track.id)) throw new Error("Invalid track ID");
+      const benchmarks = catalog.benchmarks.filter(item => item.trackId === track.id);
+      const definitions = Object.fromEntries(benchmarks.map(item => [item.id, item.definitions]));
+      const reports = files.filter(file => Object.hasOwn(definitions, file.report.benchmarks[0].id));
+      const { methods, productNames, providerUrls, pricingSources } = catalog;
+      const bundle = { release, definitions, reports, methods, productNames, providerUrls, pricingSources };
+      await writeFile(path.join(outputRoot, "tracks", track.id + ".json"), JSON.stringify(bundle));
+    }
+    for (const file of files) {
+      const target = path.join(outputRoot, file.file);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, JSON.stringify(file.report) + "\n");
+    }
+  }
+  return { files: files.length, benchmarks: new Set(files.flatMap(item => item.report.benchmarks.map(benchmark => benchmark.id))).size };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const summary = await prepareData();
+  console.log(`Prepared ${summary.files} result versions with ${summary.benchmarks} benchmark views.`);
+}

@@ -1,7 +1,7 @@
 OStone
 Copyright 2026 LexMount
 
-Includes adapted website styles and PR title validation from Webstone Site, Copyright 2026 LexMount.
+Includes adapted Next.js frontend, static export, data preparation and PR title validation from Webstone Site (lexmount/webstone-site@4cbd6d9), Copyright 2026 LexMount.
 
 MiniWoB++
 

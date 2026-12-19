@@ -15,7 +15,8 @@
         "en": "ver_c4f18cdf6de14dc8a4448139acf2da8c",
         "zh": "ver_e7ef6c6102524df2ba7a40fc7b2a0b9f"
       },
-      "evidenceSha256": "6800ec99ae0a1d5cee6fe35d8bc598c0bc794d15c7d9cff25f55092866b67819"
+      "evidenceSha256": "6800ec99ae0a1d5cee6fe35d8bc598c0bc794d15c7d9cff25f55092866b67819",
+      "publishedAt": "2026-12-18T00:30:58+07:00"
     },
     "miniwob-standalone": {
       "title": "Skydive and Freefall on 130 browser tasks",
@@ -33,7 +34,8 @@
         "zh": "ver_c0c6ec1ab1c54f9088a2f6c64d63746c"
       },
       "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
-      "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/"
+      "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/",
+      "publishedAt": "2026-12-18T17:39:01+07:00"
     },
     "cekura-action": {
       "title": "When should a computer agent stop clicking? · OStone",
@@ -50,7 +52,8 @@
         "en": "ver_2f6b96a4a4474bac825546bc6ea88de1",
         "zh": "ver_f402d2b356934556a69405625613344d"
       },
-      "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0"
+      "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0",
+      "publishedAt": "2026-12-18T19:22:05+07:00"
     },
     "macosworld-navigation": {
       "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
@@ -67,7 +70,9 @@
         "en": "ver_098f58c7263c4c2e8f55b9d5430a056e",
         "zh": "ver_6cc2c6c5bc634884b2af16dbd62b7363"
       },
-      "evidenceSha256": "6f0a25bca08c733c905e8875f48a355afe5bc05e147de5364d0341435c8c5cf1"
+      "evidenceSha256": "6f0a25bca08c733c905e8875f48a355afe5bc05e147de5364d0341435c8c5cf1",
+      "publishedAt": "2026-12-18T20:39:04+07:00"
     }
-  }
+  },
+  "evaluations": {}
 }
