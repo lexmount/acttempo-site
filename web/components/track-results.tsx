@@ -40,7 +40,7 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
   return <>
     <ResultsTable caption={`${t(comparison.track.name)} ${t('Overview')}`} rows={ordered} columns={columns.map((col):TableColumn<ComparisonRow>=>({
       id:`benchmark:${col.info.id}`,label:t(col.info.name).replace(/^LexBench /,''),direction:col.metric.direction,value:row=>row.results[col.info.id]?.provider.scores[col.metric.id],rankable:rankableMetric(col.benchmark??{}),
-      highlight:rankableMetric(col.benchmark??{}),winnerLabel:t(bestValueLabel(col.benchmark??{},col.metric.direction,col.metric)),
+      highlight:rankableMetric(col.benchmark??{}) && col.metric.highlightBest !== false,winnerLabel:t(bestValueLabel(col.benchmark??{},col.metric.direction,col.metric)),
       details:<InfoTooltip label={`${t(col.info.name)} · ${col.snapshot?canonicalVersion(col.snapshot.version):t('No published results')}`} description={t(col.metric.description??'')} sources={[{label:t('Evaluation report'),url:localizedReport(col.snapshot?.id,col.benchmark?.reportUrl??col.info.reportUrl,language)}]} sourcesLabel={t('Reports')} detailsLabel={t('details')}/>,
       after:<a className="overview-benchmark-link" href={`${benchmarkHref(col.info.id)}${col.snapshot?'&version='+canonicalVersion(col.snapshot.version):''}`}><span>{t(col.metric.label)}</span><ArrowUpRight size={11} aria-hidden="true"/></a>,
       render:row=>{

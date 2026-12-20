@@ -1,4 +1,4 @@
-import {counts, scores, recordings} from "../publication-v1.mjs";
+import {counts, scores, recordings, cases} from "../publication-v1.mjs";
 import metadata from "../../reports/metadata.json" with {type:"json"};
 import { test, expect } from '@playwright/test';
 
@@ -43,9 +43,29 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   }
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('OStone');
-  for(const [id,score] of Object.entries(scores)){
+  for(const {id,metrics,decimals,expected} of cases){
     await page.goto('/?benchmark='+id);
-    await expect(page.locator('body')).toContainText(score,{timeout:5000});
+    const exportLink=page.locator('.download-link');
+    const {benchmarks}=await (await page.request.get(await exportLink.getAttribute('href'))).json();
+    expect(benchmarks).toHaveLength(1);
+    const [benchmark]=benchmarks;
+    expect(benchmark.id).toBe(id);
+    expect(benchmark.providers).toHaveLength(expected.length);
+    const diagnostic=id==='full-duplex-audio';
+    for(const [index,product] of ['skydive','freefall'].entries()){
+      const provider=benchmark.providers.find(item=>item.id===product);
+      const row=page.locator(`tr[data-provider="${product}"]`);
+      expect(provider.passed).toBe(diagnostic?null:expected[index][0][0]);
+      for(const [column,metric] of metrics.entries()){
+        const [count,total]=expected[index][column];
+        const cell=row.locator(`td[data-column="metric:${metric}"]`);
+        expect(provider.counts[metric]).toEqual({count,total});
+        expect(provider.scores[metric]).toBeCloseTo(100*count/total,8);
+        await expect(cell).toContainText((100*count/total).toFixed(decimals)+'%');
+        await expect(cell).toHaveAttribute('title',new RegExp(`^${count} / ${total}(?: ·|$)`));
+      }
+    }
+    if(diagnostic)await expect(page.locator('#results .best-value, #results [data-column="passed"]')).toHaveCount(0);
     const selected=page.locator('.benchmark-navigation [aria-current="page"]');
     await expect(selected).toHaveText(await page.locator('.benchmark-heading h1').innerText());
     if (id === 'cekura' || id === 'full-duplex-audio') {
@@ -72,7 +92,7 @@ test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await page.keyboard.press('Escape');
   await page.locator('.overview-primary').click();
   await page.locator('.stats-open').first().click();
-  await expect(page.locator('dialog[open]')).toContainText(String(counts[0][0][0][1]));
+  await expect(page.locator('dialog[open] dd[data-count]')).toHaveText(String(counts[0][0][0][1]));
   await page.keyboard.press('Escape');
   await expect(page.locator('#charts')).toBeVisible();
   await page.locator('.method-open').first().click();
@@ -90,9 +110,6 @@ test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await page.goBack();
   await expect(page).not.toHaveURL(/#reports$/);
   await expect(bars).toHaveAttribute("aria-pressed","true");
-  const href=await page.locator('.download-link').getAttribute('href');
-  const exportData=await (await page.request.get(href)).json();
-  expect(exportData.benchmarks[0].providers).toHaveLength(2);
   const sort=page.locator('th[data-column="metric:typed"] button').first();
   await sort.click();
   await expect(page.locator('th[data-column="metric:typed"]').first()).toHaveAttribute('aria-sort',/ascending|descending/);

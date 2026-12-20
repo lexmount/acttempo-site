@@ -310,7 +310,7 @@ export async function loadStudies(directory, catalog, metadata) {
         counts[metric] = { count, total: group.length };
         scores[metric] = count * 100 / group.length;
       }
-      return { id, name, mode: "Agent", description: name, scores, counts, passed: counts.overall.count };
+      return { id, name, mode: "Agent", description: name, scores, counts, passed: definition.rankable === false ? null : counts.overall.count };
     });
     outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
       id: source, version, datasetDifference: info.description,

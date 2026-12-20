@@ -8,3 +8,11 @@ export const counts = [
   ];
 export const scores = {miniwob:"86.9%",cekura:"88.1%","full-duplex-bench":"95.4%",macosworld:"76.2%","full-duplex-audio":"99.75%"};
 export const recordings = {cekura:45,fullDuplex:890};
+
+export const cases = [
+  ["miniwob", ["overall","typed","spoken"], 1],
+  ["cekura", ["overall","stop","continue"], 1],
+  ["full-duplex-bench", ["overall","stop","continue"], 1],
+  ["macosworld", ["overall","sys_apps","sys_and_interface","file_management","productivity","multi_apps","media","safety","advanced"], 1],
+  ["full-duplex-audio", ["overall","human","synthetic"], 2],
+].map(([id,metrics,decimals],i)=>({id,metrics,decimals,expected:counts[i]}));
