@@ -1,4 +1,4 @@
-{"report":"https://lexmount-ostone-reports.pages.dev/","rows":[
+{"report":"https://yours.lexmount.cn/artifact-site/s/SAbC8K40l2OR","rows":[
 {"id": "ascending-numbers", "arm": "typed", "sky": 0.2, "free": 0, "done": false, "retried": false},
 {"id": "bisect-angle", "arm": "typed", "sky": 0.9803211641579214, "free": 0.9875822286547377, "done": true, "retried": true},
 {"id": "book-flight", "arm": "typed", "sky": 1, "free": 0, "done": false, "retried": true},

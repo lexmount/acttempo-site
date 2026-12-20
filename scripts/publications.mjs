@@ -1,11 +1,11 @@
-// Bind a disposable release checkout to the bilingual receipts from ostone.release.
+// Bind a disposable release checkout to the bilingual receipts from acttempo.release.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { loadStudies } from "./prepare-data.mjs";
 
 export function applyPublications(catalog, metadata, publications) {
-  const ids = ["mac-desktop", "fdb-action", "fdb-acoustic"];
+  const ids = Object.keys(metadata.reports).filter(id=>metadata.reports[id].version);
   const urls = new Set();
   for (const id of ids) {
     const current = metadata.reports[id];

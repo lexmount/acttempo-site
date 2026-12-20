@@ -4,11 +4,11 @@ import {readFile} from "node:fs/promises";
 import {applyPublications} from "./publications.mjs";
 import {loadStudies} from "./prepare-data.mjs";
 
-test("Publishing requires both languages for all three reports and unchanged results",async()=>{
+test("Publishing requires both languages for all five reports and unchanged results",async()=>{
   const catalog=JSON.parse(await readFile("benchmarks/catalog.json"));
   const metadata=JSON.parse(await readFile("reports/metadata.json"));
   const entries={};
-  for(const id of ["mac-desktop","fdb-action","fdb-acoustic"]){
+  for(const id of ["mac-desktop","fdb-action","fdb-acoustic","miniwob-standalone","cekura-action"]){
     const base="https://yours.lexmount.cn/artifact-site/s/"+id;
     entries[id]={...metadata.reports[id],urls:{en:base+"en",zh:base+"zh"},versions:{en:"v1",zh:"v2"}};
   }

@@ -674,7 +674,7 @@ export function actionSection(bytes, metadata) {
     <table aria-label="Action interruption"><thead><tr><th>Product</th><th>Stop on a cut-in</th><th>Keep going on an acknowledgement</th></tr></thead>
     <tbody><tr><td>Skydive</td><td>${skyStop}</td><td>${skyKeep}</td></tr>
     <tr><td>Freefall</td><td>${freeStop}</td><td>${freeKeep}</td></tr></tbody></table>
-    <p>OStone measures clicks on a local page. Cekura’s original benchmark measures spoken replies.</p>
+    <p>ActTempo measures clicks on a local page. Cekura’s original benchmark measures spoken replies.</p>
     <div class="actions"><a href="__YOURS_EN__">Explore the click traces ↗</a><a href="__YOURS_ZH__">中文报告 ↗</a><a href="actions.json" download>Download data ↓</a></div>
   </article>`,
     metadata,
@@ -723,7 +723,7 @@ export function homepage(s, release, html) {
   const base = new URL(report);
   assert(base.protocol === "https:" && !base.username && !base.password);
   assert.equal(report, base.origin + base.pathname);
-  assert(base.pathname.endsWith("/") && !/[&'"]/.test(report));
+  assert(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/.test(report));
   complete(
     rows,
     config.miniwob.tasks * config.miniwob.arms.length,
@@ -873,12 +873,7 @@ if (
     writeFileSync("out/pilots.json", JSON.stringify(pilots));
     const meta = JSON.parse(read("reports/metadata.json"));
     const evidence = readFileSync("results/standalone.json");
-    const { reportBase } = meta.reports["miniwob-standalone"];
-    assert(
-      /^https:\/\/[a-f0-9]{8}\.lexmount-ostone-reports\.pages\.dev\/$/.test(
-        reportBase,
-      ),
-    );
+    const reportBase = meta.reports["miniwob-standalone"].urls.en;
     const edition = projectStudy(evidence, meta, reportBase);
     const clicks = readFileSync("results/actions.json");
     const actionReport = actionSection(clicks, meta);

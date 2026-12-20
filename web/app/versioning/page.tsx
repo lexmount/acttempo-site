@@ -10,7 +10,7 @@ export default function VersioningPage() {
   const zh = language === "zh";
   return <main className="submission-shell">
     <Analytics page={{url:'/versioning',title:'Result versioning'}} catalog={null} snapshots={[]} />
-    <header className="submission-header"><a className="brand" href="/">OStone</a><div className="language-control" role="group" aria-label="Language / 语言"><button onClick={() => chooseLanguage("en")} aria-pressed={!zh}>EN</button><button onClick={() => chooseLanguage("zh")} aria-pressed={zh}>中文</button></div></header>
+    <header className="submission-header"><a className="brand" href="/">ActTempo</a><div className="language-control" role="group" aria-label="Language / 语言"><button onClick={() => chooseLanguage("en")} aria-pressed={!zh}>EN</button><button onClick={() => chooseLanguage("zh")} aria-pressed={zh}>中文</button></div></header>
     <article className="submission-content">
       <a className="back-link" href="/">← {zh ? "返回排行榜" : "Back to leaderboard"}</a>
       <h1>{zh ? "结果版本规范" : "Result versioning"}</h1>

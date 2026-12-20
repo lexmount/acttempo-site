@@ -30,16 +30,15 @@
         "zh": "https://yours.lexmount.cn/artifact-site/s/0f3QoMevN3xb"
       },
       "versions": {
-        "en": "ver_50fd897a19c346e080656dfdf29a86d7",
-        "zh": "ver_c0c6ec1ab1c54f9088a2f6c64d63746c"
+        "en": "ver_7cb18f77b2d54197bdc4bd85dbbe93a6",
+        "zh": "ver_0f0571fa873143289c9fe832f87b0623"
       },
       "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
-      "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/",
       "publishedAt": "2026-12-18T17:39:01+07:00",
       "version": "v1.0.0"
     },
     "cekura-action": {
-      "title": "When should a computer agent stop clicking? · OStone",
+      "title": "When should a computer agent stop clicking? · ActTempo",
       "summary": "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.",
       "benchmarkIds": [
         "cekura"
@@ -50,15 +49,15 @@
         "zh": "https://yours.lexmount.cn/artifact-site/s/_7p02FvrnCWy"
       },
       "versions": {
-        "en": "ver_2f6b96a4a4474bac825546bc6ea88de1",
-        "zh": "ver_f402d2b356934556a69405625613344d"
+        "en": "ver_017569d725204a6298cdd5c2e7fbdb05",
+        "zh": "ver_818c363a74e54a3ba72c4cbf6c8cfc8f"
       },
       "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0",
       "publishedAt": "2026-12-18T19:22:05+07:00",
       "version": "v1.0.0"
     },
     "macosworld-navigation": {
-      "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
+      "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · ActTempo",
       "summary": "Compare app and settings navigation on a local macOS Sequoia guest.",
       "benchmarkIds": [
         "macosworld"
@@ -83,12 +82,16 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "/studies/fdb-action/en/index.html",
-        "zh": "/studies/fdb-action/zh/index.html"
+        "en": "https://yours.lexmount.cn/artifact-site/s/rtB6oI8zZNhZ",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/P4DLKu6Z6Rrm"
       },
       "publishedAt": "2026-12-19T17:05:08+08:00",
       "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
-      "version": "v1.0.0"
+      "version": "v1.0.0",
+      "versions": {
+        "en": "ver_c34ec438d5e841029712a38be54f8b22",
+        "zh": "ver_7108ceb028ef47b0ba1c6f3fb59b3231"
+      }
     },
     "fdb-acoustic": {
       "title": "How quickly did playback stop?",
@@ -98,12 +101,16 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "/studies/fdb-acoustic/en/index.html",
-        "zh": "/studies/fdb-acoustic/zh/index.html"
+        "en": "https://yours.lexmount.cn/artifact-site/s/zlNwoZhnNjsQ",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/og3Qu9nGW89D"
       },
       "publishedAt": "2026-12-19T21:23:04+08:00",
       "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed",
-      "version": "v1.0.0"
+      "version": "v1.0.0",
+      "versions": {
+        "en": "ver_7754c1a5ec614754ba550461999d585b",
+        "zh": "ver_570791f33c9b43d2a063092d87c24279"
+      }
     },
     "mac-desktop": {
       "title": "How agents handled 168 tasks on a Mac",
@@ -113,12 +120,16 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "/studies/mac-desktop/en/index.html",
-        "zh": "/studies/mac-desktop/zh/index.html"
+        "en": "https://yours.lexmount.cn/artifact-site/s/9x1s8o70SsTH",
+        "zh": "https://yours.lexmount.cn/artifact-site/s/N-vGcQ18Oq2y"
       },
       "publishedAt": "2026-12-20T02:05:26+08:00",
       "evidenceSha256": "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373",
-      "version": "v1.0.0"
+      "version": "v1.0.0",
+      "versions": {
+        "en": "ver_04724428da854c98bf90ac27a55f14d3",
+        "zh": "ver_9ec0e7d1fecb4ae48444799f5552c1a7"
+      }
     }
   },
   "evaluations": {}

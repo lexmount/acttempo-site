@@ -1,7 +1,7 @@
 import type { Catalog, Snapshot } from "./results.ts";
 
 export type Language = "en" | "zh";
-export const LANGUAGE_KEY = "ostone-language";
+export const LANGUAGE_KEY = "acttempo-language";
 
 const chinese: Record<string, string> = {
   "Dataset statistics": "数据集统计",
@@ -132,13 +132,13 @@ const chinese: Record<string, string> = {
   "Diagnostic results; no ranking or best-value claims.": "诊断结果，不提供名次或最优值标记。",
   "Benchmark navigation": "评测导航",
   "Coming soon": "开发中",
-  "Star OStone": "给 OStone 点个 Star",
-  "Star OStone on GitHub": "在 GitHub 给 OStone 点个 Star",
-  "If OStone helps, give it a star.": "觉得 OStone 有用，欢迎点个 Star。",
+  "Star ActTempo": "给 ActTempo 点个 Star",
+  "Star ActTempo on GitHub": "在 GitHub 给 ActTempo 点个 Star",
+  "If ActTempo helps, give it a star.": "觉得 ActTempo 有用，欢迎点个 Star。",
   "Benchmarks are in development. Stay tuned.": "评测正在开发，敬请期待。",
   "Get started": "开始使用",
   "Get datasets": "获取数据集",
-  "Choose benchmarks, run tools and score results with OStone.": "用 OStone 选择评测基准、运行工具并评分。",
+  "Choose benchmarks, run tools and score results with ActTempo.": "用 ActTempo 选择评测基准、运行工具并评分。",
   "Send measured results and public evidence to the leaderboard.": "将实测结果和公开证据提交到排行榜。",
   "Browse the dataset cards, tasks and reference data.": "查看数据集说明、评测任务和参考数据。",
   "Task success, memory and CPU time across seven Moli configurations.": "比较 Moli 七种配置的任务成功率、内存占用和 CPU 时间。",
@@ -147,9 +147,9 @@ const chinese: Record<string, string> = {
   "Select at least three metrics for a radar chart.": "请至少选择三项指标来绘制雷达图。",
   "Quality and category axes show a share of the maximum. Lower latency, memory and measured cost plot farther out when reported.": "质量和分类指标按满分换算。耗时越短、内存占用越少、实测成本越低，越靠外。",
   "Run an evaluation": "运行评测",
-  "Use OStone to choose benchmarks, prepare environments, run tools and score results. The evaluation skill guides your agent through each step.": "在 OStone 选择评测基准、准备环境、运行工具并评分。评测 Skill 会引导你的 Agent 完成这些步骤。",
-  "Already have measured results? The ostone-site submission skill checks the format and prepares a result PR for the leaderboard.": "已有实测结果？用 ostone-site 的提交 Skill 检查格式，准备结果 PR，提交到排行榜。",
-  "Install and use the OStone evaluation skill at {skill} to evaluate [the tools or models I want to compare].": "请安装并使用 {skill} 里的 OStone 评测 Skill，帮我评测［想比较的工具或模型］。",
+  "Use ActTempo to choose benchmarks, prepare environments, run tools and score results. The evaluation skill guides your agent through each step.": "在 ActTempo 选择评测基准、准备环境、运行工具并评分。评测 Skill 会引导你的 Agent 完成这些步骤。",
+  "Already have measured results? The acttempo-site submission skill checks the format and prepares a result PR for the leaderboard.": "已有实测结果？用 acttempo-site 的提交 Skill 检查格式，准备结果 PR，提交到排行榜。",
+  "Install and use the ActTempo evaluation skill at {skill} to evaluate [the tools or models I want to compare].": "请安装并使用 {skill} 里的 ActTempo 评测 Skill，帮我评测［想比较的工具或模型］。",
   "The table retains the evaluation report’s quoted price. Official rates may change.": "表格保留评测报告中的报价，官方费率可能变化。",
   "Source value": "原始数值",
   "Count / total": "计数 / 总数",
@@ -216,12 +216,12 @@ const chinese: Record<string, string> = {
   "Prompt copied": "提示词已复制",
   "Prompt selected. Use your device’s copy command.": "已选中提示词，可以手动复制。",
   "Select and copy the prompt below.": "请复制下方已选中的提示词。",
-  "Install the OStone submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/ostone-site.": "请安装 {skill} 中的 OStone 结果提交 Skill，并用它把本次评测结果和公开证据以 PR 提交到 lexmount/ostone-site。",
+  "Install the ActTempo submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/acttempo-site.": "请安装 {skill} 中的 ActTempo 结果提交 Skill，并用它把本次评测结果和公开证据以 PR 提交到 lexmount/acttempo-site。",
   "Methods to compare": "参与对比的方案",
   "Skip to results": "跳至评测结果",
   "Close navigation": "关闭导航",
   "Open navigation": "打开导航",
-  "OStone home": "OStone 首页",
+  "ActTempo home": "ActTempo 首页",
   "Tracks": "评测方向",
   "Download Report": "下载报告",
   "View website source on GitHub": "在 GitHub 查看网站源码",

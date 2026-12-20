@@ -3,7 +3,7 @@ import metadata from "../../reports/metadata.json" with {type:"json"};
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({page},info)=>{
-  await page.addInitScript(lang=>localStorage.setItem('ostone-language',lang),info.project.metadata.language);
+  await page.addInitScript(lang=>localStorage.setItem('acttempo-language',lang),info.project.metadata.language);
 });
 
 test('Open every paired study in the selected language', async ({page}, info)=>{
@@ -42,7 +42,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
     if (seen.size < articles) await page.locator('.report-pagination button').last().click();
   }
   expect(seen.size).toBe(articles);
-  await expect(page.locator('.overview h1')).toHaveText('OStone');
+  await expect(page.locator('.overview h1')).toHaveText('ActTempo');
   for(const {id,metrics,decimals,expected} of cases){
     await page.goto('/?benchmark='+id);
     const exportLink=page.locator('.download-link');
@@ -179,5 +179,24 @@ test('Empty track and benchmark parameters return to the home view',async({page}
     await expect(page.locator('.nav-track a[aria-current="page"]')).toHaveCount(1);
     await page.goBack();
     await expect(page.locator('.article-card').first()).toBeVisible();
+  }
+});
+
+test('Playback coverage and interruption latency stay separate',async({page})=>{
+  await page.goto('/?benchmark=full-duplex-audio');
+  const panel=page.locator('.timing');
+  await expect(panel).toContainText('248/400 (62.0%)');
+  await expect(panel).toContainText('186/400 (46.5%)');
+  await expect(panel.locator('tbody tr').filter({hasText:'Skydive'}).locator('td')).toHaveText(['0','—','—']);
+  await expect(panel.locator('tbody tr').filter({hasText:'Freefall'}).locator('td')).toHaveText(['248','706','2670']);
+});
+
+test('Audio-only reference prices appear only with measured input',async({page})=>{
+  for(const [id,price] of [['full-duplex-bench','$4.16'],['cekura','$0.67'],['macosworld',null]]){
+    await page.goto('/?benchmark='+id);
+    const panel=page.locator('.timing');
+    await expect(panel).toBeVisible();
+    if(price) await expect(panel).toContainText(price);
+    else await expect(panel).not.toContainText('$');
   }
 });

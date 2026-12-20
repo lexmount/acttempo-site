@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { studies } from "./studies.mjs";
 import { tagsForMethod } from "../web/lib/method-tags.mjs";
 import { readFile, readdir, mkdir, writeFile, lstat, rm } from "node:fs/promises";
@@ -330,6 +331,13 @@ export async function prepareData({ write = true } = {}) {
   validateCatalog(catalog);
   const metadata = JSON.parse(await readFile(path.join(root, "reports/metadata.json"), "utf8"));
   const files = await loadStudies(resultRoot, catalog, metadata);
+  const python = process.env.ACTTEMPO_PYTHON ?? path.resolve(root, "../acttempo/.venv/controller/bin/python");
+  const sources = studies.filter(s=>files.some(f=>f.report.id===s.source)).map(s=>path.join(resultRoot,s.file));
+  const measurements = JSON.parse(execFileSync(python, ["-I","-m","acttempo.performance",...sources], {encoding:"utf8"}));
+  for (const {report} of files) {
+    report.performance = measurements[report.source.sha256];
+    assert(report.performance, `Timing evidence changed for ${report.id}`);
+  }
   const release = await releaseFingerprint(files);
   if (write) {
     const builtAt = new Date().toISOString();
