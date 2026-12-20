@@ -28,4 +28,20 @@ Open http://127.0.0.1:4173. The static export is in `web/out/`.
 
 ## Frontend
 
-The dashboard, charts and static export use [Webstone Site at 4cbd6d9](https://github.com/lexmount/webstone-site/tree/4cbd6d945dc742a25a5e6014518655988bf795da). OStone supplies its own catalog, result adapters, report links and translations.
+The dashboard, charts and static export use [Webstone Site at 9126055](https://github.com/lexmount/webstone-site/tree/912605545dc742a25a5e6014518655988bf795da). OStone supplies its own catalog, result adapters, report links and translations.
+
+
+## Cloudflare Pages
+
+Build from a clean release checkout. After Yours verifies both languages for
+the desktop and two Full-Duplex-Bench reports, export their metadata with
+`python -m ostone.release metadata both STATE`. Keep credentials and private
+publication state outside the checkout.
+
+```sh
+node scripts/publications.mjs ../mac-desktop.json ../fdb-action.json ../fdb-acoustic.json
+npm run build
+```
+
+The release build links to Yours. Local builds render the same evidence from
+the OStone checkout. Deploy `web/out` to the `lexmount-ostone` Pages project.
