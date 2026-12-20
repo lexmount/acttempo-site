@@ -452,8 +452,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
               return;
             }
             if (item.overview) chooseTrack(item.id);
-            else if (track?.id === item.id) { window.scrollTo({top:0,left:0,behavior:'instant'}); setMenuOpen(false); }
-            else chooseBenchmark(item.benchmarks[0].id); }}
+            else { window.scrollTo({top:0,left:0,behavior:'instant'}); setMenuOpen(false); } }}
         ><Icon size={17} /><span className="track-name">{t(item.name)}<span>{t(item.description)}</span></span></a>
 
         </div>;
