@@ -24,6 +24,7 @@ export type Definition = {
 };
 export type BenchmarkExample = { recording?: { provider: string; reportUrl: string; file: string; sha256: string }; taskId: string; sourceUrl: string; referenceUrl?: string; input: string; steps: string[]; outputLabel: string; output: string; check: string };
 export type BenchmarkInfo = {
+  recordings?: { url: string; count: number };
   example?: BenchmarkExample;
   id: string; trackId: string; name: string; datasetName: string; description: string;
   datasetUrl: string; reportUrl: string; providerLabel: string;
@@ -85,7 +86,7 @@ export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult): Ben
     reportUrl: result.reportUrl ?? info.reportUrl,
     metrics: definition.metrics.map(metric => {
       const sample = result.metricSamples?.[metric.id];
-      const context = [sample?.sampleCount == null ? "" : `${sample.sampleCount} samples.`,
+      const context = [sample?.sampleCount === null || sample?.sampleCount === undefined ? "" : `${sample.sampleCount} samples.`,
         sample?.scope === "all-search-calls" ? "Shared across both query sets." : "", sample?.note].filter(Boolean).join(" ");
       return context ? { ...metric, description: `${metric.description ?? ""} ${context}`.trim() } : metric;
     }),
@@ -135,7 +136,7 @@ export function sortProviders(providers: Provider[], metric: string, direction: 
 }
 
 export function bestValue(values: (number | null | undefined)[], direction: "asc" | "desc") {
-  const valid = values.filter((value): value is number => value != null);
+  const valid = values.filter((value): value is number => value !== null && value !== undefined);
   if (valid.length < 2) return null;
   const best = direction === "asc" ? Math.min(...valid) : Math.max(...valid);
   if (valid.every(value => value === best)) return null;
@@ -149,7 +150,7 @@ export function bestValueLabel(definition: {comparisonMode?: "reported"}, direct
 }
 
 export function isBestValue(value: number | null | undefined, best: number | null) {
-  return value != null && best != null && value === best;
+  return value !== null && value !== undefined && best !== null && best !== undefined && value === best;
 }
 
 export function sumCategoryPasses(provider: Provider, categories: Category[]) {
@@ -177,7 +178,7 @@ export function formatMetric(value: number | null | undefined, unit: string, dec
 }
 
 export function formatPricing(pricing: Pricing) {
-  if (pricing.min == null || pricing.max == null) return pricing.softwareCost == null ? "—" : `Software $${pricing.softwareCost} + model`;
+  if (pricing.min === null || pricing.min === undefined || pricing.max === null || pricing.max === undefined) return pricing.softwareCost === null || pricing.softwareCost === undefined ? "—" : `Software $${pricing.softwareCost} + model`;
   const range = pricing.min === pricing.max ? `$${pricing.min}` : `$${pricing.min}–${pricing.max}`;
   return `${pricing.approximate ? "≈ " : ""}${range}`;
 }

@@ -10,14 +10,16 @@ export default function InfoTooltip({ label, description, detailsLabel = "detail
   const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const focusSources = useRef(false);
-  const [position, setPosition] = useState<{ left: number; top: number; width: number; above: boolean } | null>(null);
+  const [position, setPosition] = useState<{ left: number; top: number; width: number; maxHeight: number; above: boolean } | null>(null);
 
   function show() {
     clearTimeout(timer.current);
     const rect = button.current!.getBoundingClientRect();
     const width = Math.min(288, window.innerWidth - 24);
-    const above = window.innerHeight - rect.bottom < 160 && rect.top > 160;
-    setPosition({ width, left: Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)), top: above ? rect.top - 8 : rect.bottom + 8, above });
+    const below = window.innerHeight - rect.bottom;
+    const above = below < rect.top;
+    const maxHeight = Math.max(0, Math.max(below, rect.top) - 20);
+    setPosition({ maxHeight, width, left: Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12)), top: above ? rect.top - 8 : rect.bottom + 8, above });
   }
 
   function hideSoon() {
@@ -31,7 +33,8 @@ export default function InfoTooltip({ label, description, detailsLabel = "detail
   useEffect(() => {
     if (!position) return;
     if (focusSources.current) { panel.current?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true }); focusSources.current = false; }
-    const hide = () => {
+    const hide = (event?: Event) => {
+      if (event?.target instanceof Node && panel.current?.contains(event.target)) return;
       clearTimeout(timer.current);
       if (panel.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
       setPosition(null);
@@ -69,7 +72,7 @@ export default function InfoTooltip({ label, description, detailsLabel = "detail
       <CircleHelp size={13} strokeWidth={1.5} aria-hidden="true" />
     </button>
     {position && createPortal(<div ref={panel} id={id} role={sources.length > 0 ? "dialog" : "tooltip"} aria-label={sources.length > 0 ? `${label} ${detailsLabel}` : undefined} className="info-tooltip"
-      style={{ left: position.left, top: position.top, width: position.width, transform: position.above ? "translateY(-100%)" : undefined }}
+      style={{ left: position.left, top: position.top, width: position.width, maxHeight: position.maxHeight, overflowY: "auto", transform: position.above ? "translateY(-100%)" : undefined }}
       onKeyDown={event => {
         if (event.key !== "Tab") return;
         const links = [...(panel.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];

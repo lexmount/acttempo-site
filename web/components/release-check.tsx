@@ -18,16 +18,16 @@ export default function ReleaseCheck() {
       const timeout = window.setTimeout(() => controller.abort(), 15_000);
       try {
         if (!cacheResetAttempted) {
-          cacheResetAttempted = true;
-          await clearLegacyCache(() => window.localStorage, () => fetch("/cache-reset", { cache: "no-store", signal: controller.signal }));
+          cacheResetAttempted = await clearLegacyCache(() => window.localStorage, () => fetch("/cache-reset", { cache: "no-store", signal: controller.signal }));
         }
         const response = await fetch(`/release.json?check=${Date.now()}`, { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
         const { release } = await response.json();
         let previous: string | null = null;
-        try { previous = sessionStorage.getItem(key); } catch { /* Storage may be disabled. */ }
+        try { if (release === RELEASE) sessionStorage.removeItem(key);
+          else previous = sessionStorage.getItem(key); } catch { /* Storage may be disabled. */ }
         if (active && shouldReloadRelease(RELEASE, release, previous)) {
-          try { sessionStorage.setItem(key, release); } catch { return; }
+          try { sessionStorage.setItem(key, `${release}:${Date.now()}`); } catch { return; }
           window.location.reload();
         }
       } catch { /* An unavailable version check must not interrupt reading results. */ }

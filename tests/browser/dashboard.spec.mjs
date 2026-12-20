@@ -1,13 +1,19 @@
-import { readFileSync } from 'node:fs';
-const articles = JSON.parse(readFileSync("web/out/results/reports.json")).length;
 import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({page},info)=>{
+  await page.addInitScript(lang=>localStorage.setItem('ostone-language',lang),info.project.metadata.language);
+});
 
 test('Open every paired study in the selected language', async ({page}, info)=>{
   const {language} = info.project.metadata;
+  const response = await page.request.get('/results/reports.json');
+  expect(response.ok()).toBeTruthy();
+  const articles = (await response.json()).length;
+  expect(articles).toBeGreaterThan(0);
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
-  await page.addInitScript(lang=>localStorage.setItem('ostone-language',lang),language);
+
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang',language);
   const seen = new Set();

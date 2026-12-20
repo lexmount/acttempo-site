@@ -233,7 +233,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
   function metricDescription(item: Metric) {
     const original = details?.definitions.find(definition => definition.id === result?.definitionId)?.metrics.find(metric => metric.id === item.id);
     const sample = result?.metricSamples?.[item.id];
-    return [t(original?.description ?? ""), item.unit === "ratio" ? t("Displayed as a percentage; source scores use a 0–1 scale.") : "", sample?.sampleCount == null ? "" : `${sample.sampleCount} ${t("samples")}.`,
+    return [t(original?.description ?? ""), item.unit === "ratio" ? t("Displayed as a percentage; source scores use a 0–1 scale.") : "", sample?.sampleCount === null || sample?.sampleCount === undefined ? "" : `${sample.sampleCount} ${t("samples")}.`,
       sample?.scope === "all-search-calls" ? t("Shared across both query sets.") : "", sample?.note ? t(sample.note) : ""].filter(Boolean).join(" ");
   }
 
@@ -330,7 +330,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
 
   function renderTable() {
     if (!catalog) return null;
-    if (overviewTrack) return <TrackResults key={overviewTrack+overviewLayer} catalog={catalog} snapshots={snapshots}
+    if (overviewTrack) return <TrackResults language={language} key={overviewTrack+overviewLayer} catalog={catalog} snapshots={snapshots}
             trackId={overviewTrack} layer={overviewLayer} t={t}/>;
     if (!benchmark || !metric) return <div className="empty-state">
             <h2>{t(versions.length > 0 ? "No results for this version" : "No results for this benchmark")}</h2>
@@ -364,7 +364,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
               </MethodCell>}
             />
             <Insights key={`${benchmark.id}-${selection.version}`} benchmark={benchmark} t={t} />
-            <MethodDetails resultId={snapshot?.id} provider={selectedProvider} benchmark={benchmark} catalog={catalog} snapshots={snapshots} t={t} onClose={() => setSelectedProvider(null)} />
+            <MethodDetails language={language} resultId={snapshot?.id} provider={selectedProvider} benchmark={benchmark} catalog={catalog} snapshots={snapshots} t={t} onClose={() => setSelectedProvider(null)} />
     </>;
   }
 
@@ -475,7 +475,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
               {details && <>
               <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${repository ? details.name : details.datasetName}`}>{repository ? <Github /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
               {benchmark && snapshot && <DatasetStats key={snapshot.id} benchmark={benchmark} edition={snapshot.id} version={selection.version} t={t} />}
-              {["cekura", "full-duplex-audio"].includes(details.id) && <a href="/recordings.csv" download>{language === "zh" ? "935 条录音明细（CSV）" : "935 recordings (CSV)"}</a>}
+              {details.recordings && <a href={details.recordings.url} download>{details.recordings.count} {language === "zh" ? "条录音明细（CSV）" : "recordings (CSV)"}</a>}
               {details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}
               </>}
               {hasChart && <a href="#charts">{t("Charts")}<ArrowDown size={13} aria-hidden="true" /></a>}

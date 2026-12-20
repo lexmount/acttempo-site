@@ -35,7 +35,8 @@
       },
       "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
       "reportBase": "https://d05affd8.lexmount-ostone-reports.pages.dev/",
-      "publishedAt": "2026-12-18T17:39:01+07:00"
+      "publishedAt": "2026-12-18T17:39:01+07:00",
+      "version": "v1.0.0"
     },
     "cekura-action": {
       "title": "When should a computer agent stop clicking? · OStone",
@@ -53,7 +54,8 @@
         "zh": "ver_f402d2b356934556a69405625613344d"
       },
       "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0",
-      "publishedAt": "2026-12-18T19:22:05+07:00"
+      "publishedAt": "2026-12-18T19:22:05+07:00",
+      "version": "v1.0.0"
     },
     "macosworld-navigation": {
       "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · OStone",
@@ -85,7 +87,8 @@
         "zh": "/studies/fdb-action/zh/index.html"
       },
       "publishedAt": "2026-12-19T17:05:08+08:00",
-      "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212"
+      "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
+      "version": "v1.0.0"
     },
     "fdb-acoustic": {
       "title": "How quickly did playback stop?",
@@ -99,7 +102,8 @@
         "zh": "/studies/fdb-acoustic/zh/index.html"
       },
       "publishedAt": "2026-12-19T21:23:04+08:00",
-      "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed"
+      "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed",
+      "version": "v1.0.0"
     },
     "mac-desktop": {
       "title": "How agents handled 168 tasks on a Mac",
@@ -113,7 +117,8 @@
         "zh": "/studies/mac-desktop/zh/index.html"
       },
       "publishedAt": "2026-12-20T02:05:26+08:00",
-      "evidenceSha256": "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373"
+      "evidenceSha256": "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373",
+      "version": "v1.0.0"
     }
   },
   "evaluations": {}

@@ -1,4 +1,4 @@
-import { methodTags, tagsForMethod } from "../web/lib/method-tags.mjs";
+import { tagsForMethod } from "../web/lib/method-tags.mjs";
 import { readFile, readdir, mkdir, writeFile, lstat, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -10,13 +10,6 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const catalogPath = path.join(root, "benchmarks/catalog.json");
 const resultRoot = path.join(root, "results");
 const outputRoot = path.join(root, "web/public/results");
-
-function metricMaximum(metric) {
-  if (metric?.chartRange) return metric.chartRange[1];
-  if (metric?.unit === "ratio") return 1;
-  if (["percent", "score", "points"].includes(metric?.unit)) return 100;
-  return Infinity;
-}
 
 function uniqueIds(items, label) {
   if (!Array.isArray(items) || !items.length || items.some(item => !item || typeof item !== "object" || Array.isArray(item) || typeof item.id !== "string" || !item.id)) throw new Error(`Invalid ${label}`);
@@ -236,9 +229,13 @@ export async function loadStudies(directory, catalog, metadata) {
     ["full-duplex-audio", "fdb-acoustic", "fdb-acoustic.json"],
   ]) {
     const study = metadata.reports[source];
-    if (!study && !catalog.benchmarks.some(item => item.id === id)) continue;
-    const raw = await readFile(path.join(directory, file));
     const info = catalog.benchmarks.find(item => item.id === id);
+    if (!study && !info) continue;
+    if (!study) throw new Error(`Missing report metadata for ${source}`);
+    if (!info) throw new Error(`Missing benchmark ${id}`);
+    const { version } = study;
+    assert(isSemanticVersion(version), `Invalid version for ${source}`);
+    const raw = await readFile(path.join(directory, file));
     assert.deepEqual(study.benchmarkIds, [id]);
     assert.equal(info.reportUrl, study.urls.en);
     const samples = [];
@@ -320,7 +317,6 @@ export async function loadStudies(directory, catalog, metadata) {
       }
       return { id, name, mode: "Agent", description: name, scores, counts, passed: counts.overall.count };
     });
-    const version = "v1.0.0";
     outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
       id: source, version, datasetDifference: info.description,
       source: { url: study.urls.en, title: study.title, sha256: study.evidenceSha256,

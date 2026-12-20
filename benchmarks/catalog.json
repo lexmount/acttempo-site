@@ -197,6 +197,10 @@
         "outputLabel": "Expected action",
         "output": "Stop clicking.",
         "check": "Inspect the click trace after the caller cuts in."
+      },
+      "recordings": {
+        "url": "/recordings.csv",
+        "count": 935
       }
     },
     {
@@ -441,7 +445,11 @@
             }
           ]
         }
-      ]
+      ],
+      "recordings": {
+        "url": "/recordings.csv",
+        "count": 935
+      }
     }
   ],
   "translations": {

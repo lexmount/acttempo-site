@@ -58,6 +58,10 @@ type ReportMetadata = {
 };
 const reports: Record<string, ReportMetadata> = reportMetadata.reports;
 
+export function localizedReport(id: string | undefined, fallback: string, language: Language) {
+  return reportDestination(reports[id ?? ""] ?? {}, fallback, language).href;
+}
+
 export function reportDestination(metadata: Pick<ReportMetadata, "urls" | "originalLanguage">, fallback: string, language: Language) {
   const available = metadata.urls?.[language];
   if (available) return { href: available, language };

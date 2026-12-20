@@ -1,5 +1,8 @@
 "use client";
 
+import type { Language } from "../lib/i18n";
+import { localizedReport } from "../lib/overview";
+
 import { MethodTags } from "./method-label";
 import ResultDialog from "./result-dialog";
 import { instanceId, methodIdentity, methodResults } from "../lib/methods";
@@ -8,9 +11,12 @@ import EvaluationSource from "./evaluation-source";
 import { evaluationSource } from "../lib/evaluation-source";
 import { formatMetric, formatPricing, type Benchmark, type Provider, type Catalog, type Snapshot } from "../lib/results";
 
-export default function MethodDetails({ provider, benchmark, catalog, snapshots = [], showScores = true, resultId, t, onClose }: { provider: Provider | null; benchmark: Benchmark; catalog?: Catalog; snapshots?: Snapshot[]; showScores?: boolean; resultId?: string; t: (text: string) => string; onClose: () => void }) {
+export default function MethodDetails({ language, provider, benchmark, catalog, snapshots = [], showScores = true, resultId, t, onClose }: { language: Language; provider: Provider | null; benchmark: Benchmark; catalog?: Catalog; snapshots?: Snapshot[]; showScores?: boolean; resultId?: string; t: (text: string) => string; onClose: () => void }) {
   if (!provider) return null;
   const source = evaluationSource(resultId, provider.id);
+  let billing;
+  if (provider.billingDescription) billing = t(provider.billingDescription);
+  else if (provider.pricing) billing = <>{t(formatPricing(provider.pricing))} · {t(provider.pricing.description)}</>;
   const identity=catalog?methodIdentity(catalog,provider.id):null;
   const history=catalog?methodResults(catalog,snapshots,provider.id):[];
   const scoredMetrics = benchmark.metrics.filter(metric => {
@@ -22,8 +28,8 @@ export default function MethodDetails({ provider, benchmark, catalog, snapshots 
       {identity&&<dl className="method-identity"><div><dt>{t("Method ID")}</dt><dd><code>{identity.id}</code></dd></div><div><dt>{t("Product ID")}</dt><dd><code>{identity.productId}</code></dd></div>
         {resultId&&<div><dt>{t("Test instance ID")}</dt><dd><code>{instanceId(resultId,provider.id)}</code></dd></div>}</dl>}
       {source && <EvaluationSource source={source} t={t}/>}
-      {history.length>0&&<section className="method-history"><h3>{t("Published results")}</h3><ul>{history.map(({benchmark,provider,resultId: historyId,version,reportUrl})=><li key={`${benchmark.id}:${provider.id}`}><a href={`${benchmarkHref(benchmark.id)}&version=${version}`}>{benchmark.name} · {t('Results')} {version}</a><span>{provider.name}<MethodTags tags={provider.tags} t={t}/></span><a href={reportUrl} target="_blank" rel="noreferrer">{t("Evaluation report")}</a>{evaluationSource(historyId,provider.id) && historyId !== resultId && <EvaluationSource source={evaluationSource(historyId,provider.id)!} t={t}/>}</li>)}</ul></section>}
-      <dl className="method-meta">{provider.mode && provider.mode !== "Not specified" && <div><dt>{t("Configuration")}</dt><dd>{t(provider.mode)}</dd></div>}{(provider.pricing || provider.billingDescription) && <div><dt>{t("Billing basis")}</dt><dd>{provider.billingDescription ? t(provider.billingDescription) : provider.pricing ? <>{t(formatPricing(provider.pricing))} · {t(provider.pricing.description)}</> : t("Not supplied")}</dd></div>}</dl>
+      {history.length>0&&<section className="method-history"><h3>{t("Published results")}</h3><ul>{history.map(({benchmark,provider,resultId: historyId,version,reportUrl})=><li key={`${benchmark.id}:${provider.id}`}><a href={`${benchmarkHref(benchmark.id)}&version=${version}`}>{benchmark.name} · {t('Results')} {version}</a><span>{provider.name}<MethodTags tags={provider.tags} t={t}/></span><a href={localizedReport(historyId,reportUrl,language)} target="_blank" rel="noreferrer">{t("Evaluation report")}</a>{evaluationSource(historyId,provider.id) && historyId !== resultId && <EvaluationSource source={evaluationSource(historyId,provider.id)!} t={t}/>}</li>)}</ul></section>}
+      <dl className="method-meta">{provider.mode && provider.mode !== "Not specified" && <div><dt>{t("Configuration")}</dt><dd>{t(provider.mode)}</dd></div>}{(provider.pricing || provider.billingDescription) && <div><dt>{t("Billing basis")}</dt><dd>{billing}</dd></div>}</dl>
       {showScores&&<dl className="method-metrics">{scoredMetrics.map(metric => {
         const counts = provider.counts?.[metric.id];
         const interval = provider.confidenceIntervals?.[metric.id];
