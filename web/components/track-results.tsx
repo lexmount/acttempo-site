@@ -38,7 +38,7 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
   const colors = Object.fromEntries([...rows].sort((a,b)=>a.id.localeCompare(b.id)).map((row,i)=>[row.id,methodColor(i)]));
   const product=rows.find(row=>row.id===selected);
   return <>
-    <ResultsTable caption={`${comparison.track.name} ${t('Overview')}`} rows={ordered} columns={columns.map((col):TableColumn<ComparisonRow>=>({
+    <ResultsTable caption={`${t(comparison.track.name)} ${t('Overview')}`} rows={ordered} columns={columns.map((col):TableColumn<ComparisonRow>=>({
       id:`benchmark:${col.info.id}`,label:t(col.info.name).replace(/^LexBench /,''),direction:col.metric.direction,value:row=>row.results[col.info.id]?.provider.scores[col.metric.id],rankable:rankableMetric(col.benchmark??{}),
       highlight:rankableMetric(col.benchmark??{}),winnerLabel:t(bestValueLabel(col.benchmark??{},col.metric.direction,col.metric)),
       details:<InfoTooltip label={`${t(col.info.name)} · ${col.snapshot?canonicalVersion(col.snapshot.version):t('No published results')}`} description={t(col.metric.description??'')} sources={[{label:t('Evaluation report'),url:localizedReport(col.snapshot?.id,col.benchmark?.reportUrl??col.info.reportUrl,language)}]} sourcesLabel={t('Reports')} detailsLabel={t('details')}/>,

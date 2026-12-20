@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/ostone
-          ref: 02080fd1b87ca1508deb810b1991899462c50bbd
+          ref: d31692325b020067a5ebe53ed038855a0b5ce195
           path: .renderer
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065

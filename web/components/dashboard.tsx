@@ -31,6 +31,7 @@ type HomeData = {catalog: Catalog; reports: ReportReference[]};
 
 export default function Dashboard({home}: {home?: HomeData}) {
   const cache = useRef(new Map<string, {catalog: Catalog; files: ReportFile[]}>());
+  const normalizing = useRef(true);
   const [destination, setDestination] = useState<URLSearchParams | null>(null);
   const [loading, setLoading] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -64,6 +65,29 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const [showCategories, setShowCategories] = useState(true);
   const [showExample, setShowExample] = useState(false);
   const [moreMetrics, setMoreMetrics] = useState(false);
+
+  function restoreLocation() {
+    const params = new URLSearchParams(window.location.search);
+    normalizing.current = true;
+    setEntries(null);
+    setSnapshots([]);
+    setOverviewTrack("");
+    setSelection({benchmark:"",version:"",metric:""});
+    setShowExample(false);
+    setSelectedProvider(null);
+    setMoreMetrics(false);
+    setShowCategories(true);
+    setMenuOpen(false);
+    setError("");
+    setCatalog(null);
+    setLoading(params.has("benchmark") || params.has("track"));
+    setDestination(params);
+  }
+
+  useEffect(() => {
+    window.addEventListener("popstate", restoreLocation);
+    return () => window.removeEventListener("popstate", restoreLocation);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -143,17 +167,26 @@ export default function Dashboard({home}: {home?: HomeData}) {
 
   useEffect(() => {
     if (!entries) return;
+    function syncLocation(params: URLSearchParams) {
+      const target = "?" + params;
+      if (target !== window.location.search) {
+        const url = window.location.pathname + target;
+        if (normalizing.current) window.history.replaceState(null, "", url + window.location.hash);
+        else window.history.pushState(null, "", url);
+      }
+      normalizing.current = false;
+    }
     if (overviewTrack) {
       const params = new URLSearchParams({track:overviewTrack});
       if(overviewLayer!=='L1')params.set('layer',overviewLayer);
-      window.history.replaceState(null,'',`${window.location.pathname}?${params}`);
+      syncLocation(params);
       return;
     }
     if (!selection.benchmark) return;
     const params = new URLSearchParams({ benchmark: selection.benchmark });
     if (selection.version) params.set("version", selection.version);
     params.set("metric", selection.metric);
-    window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
+    syncLocation(params);
   }, [selection, entries, overviewTrack, overviewLayer]);
 
   const entry = entries ? selectEntry(entries, selection.version, selection.benchmark) : null;
@@ -374,7 +407,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const groupLabel = track && tracks.some(other=>other.id!==track.id && other.name===track.name)
     ? groups.find(group=>group.id===track.groupId)?.name : undefined;
   function pageTitle() {
-    if (overviewTrack) return `${track?.name} · ${t("Overview")}`;
+    if (overviewTrack) return `${t(track?.name ?? "")} · ${t("Overview")}`;
     if (details) return t(details.name);
     return "OStone";
   }
@@ -413,19 +446,8 @@ export default function Dashboard({home}: {home?: HomeData}) {
             if (error || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             if (!entries || track?.id !== item.id) {
-              setEntries(null);
-              setSnapshots([]);
-              setOverviewTrack("");
-              setSelection({benchmark:"",version:"",metric:""});
-              setShowExample(false);
-              setSelectedProvider(null);
-              setMoreMetrics(false);
-              setShowCategories(true);
-              setLoading(true);
-              const {href, search} = event.currentTarget;
-              window.history.replaceState(null, "", href);
-              setDestination(new URLSearchParams(search));
-              setMenuOpen(false);
+              window.history.pushState(null, "", event.currentTarget.href);
+              restoreLocation();
               window.scrollTo({top:0, left:0, behavior:"instant"});
               return;
             }

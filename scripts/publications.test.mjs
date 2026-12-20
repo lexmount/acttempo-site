@@ -19,8 +19,11 @@ test("Publishing requires both languages for all three reports and unchanged res
     assert.throws(()=>applyPublications(catalog,metadata,inputs));
     assert.deepEqual({catalog,metadata},before);
   }
+  const beforePublication=await loadStudies("results",catalog,metadata);
   applyPublications(catalog,metadata,entries);
   const studies=await loadStudies("results",catalog,metadata);
+  const results=({report})=>({id:report.id,version:report.version,benchmarks:report.benchmarks.map(({id,providers,taskCount})=>({id,providers,taskCount}))});
+  assert.deepEqual(studies.map(results),beforePublication.map(results));
   assert.equal(studies.length,5);
   assert(studies.every(s=>s.report.source.url.startsWith("https://yours.lexmount.cn/")));
 });

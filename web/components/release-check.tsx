@@ -50,7 +50,7 @@ export default function ReleaseCheck({language}: {language:string}) {
       document.removeEventListener("visibilitychange", check);
     };
   }, []);
-  return refresh && <button type="button" style={{position:"fixed",bottom:16,right:16,zIndex:50,background:"white",padding:12,border:"1px solid currentColor"}} onClick={()=>window.location.reload()}>
+  return refresh && <button type="button" className="release-refresh" onClick={()=>window.location.reload()}>
     {language==="zh" ? "刷新查看最新结果" : "Refresh to see updated results"}
   </button>;
 }

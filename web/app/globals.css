@@ -830,3 +830,5 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .method-tag[data-tag="api"] { color: #116447; background: #e5f5ee; }
 .method-tag[data-tag="local"] { color: #365890; background: #eaf0fc; }
 :not(.method-title) > .method-tag { margin-inline-start: 5px; }
+
+.release-refresh { position: fixed; bottom: 16px; right: 16px; z-index: 50; background: white; padding: 12px; border: 1px solid currentColor; }

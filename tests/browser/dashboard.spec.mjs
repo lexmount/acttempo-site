@@ -88,3 +88,19 @@ test('An update can be loaded with session storage disabled',async({page},info)=
   await expect(button).toBeVisible();
   await Promise.all([page.waitForEvent('load'),button.click()]);
 });
+
+test('Back and Forward restore the selected benchmark and track',async({page},info)=>{
+  await page.goto('/?benchmark=miniwob');
+  await expect(page.locator('body')).toContainText('86.9%');
+  if(info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+  const link=page.locator('.nav-track a[href*="track="]').last();
+  const target=new URL(await link.getAttribute('href'),page.url());
+  await link.click();
+  const active=page.locator('.nav-track a[aria-current="page"]');
+  await expect(active).toHaveAttribute('href',target.pathname+target.search);
+  await page.goBack();
+  await expect(page).toHaveURL(/benchmark=miniwob/);
+  await expect(page.locator('body')).toContainText('86.9%');
+  await page.goForward();
+  await expect(active).toHaveAttribute('href',target.pathname+target.search);
+});
