@@ -35,6 +35,17 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   for(const [id,score] of [['miniwob','86.9%'],['cekura','88.1%'],['full-duplex-bench','95.4%'],['macosworld','76.2%'],['full-duplex-audio','99.75%']]){
     await page.goto('/?benchmark='+id);
     await expect(page.locator('body')).toContainText(score,{timeout:5000});
+    if (id === 'cekura' || id === 'full-duplex-audio') {
+      const link = page.locator('.benchmark-links a[download][href="/recordings.csv"]');
+      await expect(link).toBeVisible();
+      const file = await page.request.get(await link.getAttribute('href'));
+      expect(file.ok()).toBe(true);
+      const [header,...rows] = (await file.text()).trim().split(/\r?\n/);
+      expect(header).toContain('skydive_app_audio,freefall_audio_packets');
+      expect(rows.filter(row => row.startsWith('Cekura public '))).toHaveLength(45);
+      expect(rows.filter(row => row.startsWith('Full-Duplex-Bench,'))).toHaveLength(890);
+      expect(new Set(rows.map(row => row.split(',')[1])).size).toBe(935);
+    }
     for(const product of ['Skydive','Freefall'])await expect(page.locator('body')).toContainText(product);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
