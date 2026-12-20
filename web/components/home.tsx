@@ -68,19 +68,19 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
   const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size;
   const maxBenchmarks = Math.max(1, ...tracks.map(track => track.benchmarks.length));
   const firstBenchmark = tracks.flatMap(track => track.benchmarks)[0];
-  const evaluationPrompt = t("Install and use the OStone evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
-  const submissionPrompt = t("Install the OStone submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/ostone-site.").replace("{skill}", SUBMISSION_SKILL);
+  const evaluationPrompt = t("Install and use the ActTempo evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
+  const submissionPrompt = t("Install the ActTempo submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/acttempo-site.").replace("{skill}", SUBMISSION_SKILL);
 
   return <div className="overview">
     <section className="overview-hero">
       <div>
-        <div className="overview-brand"><h1>OStone</h1></div>
-        <p>{t("Compare how agents use a computer and respond to your voice.")}</p>
+        <div className="overview-brand"><h1>ActTempo</h1></div>
+        <p>{t("How fast can an agent act on your screen and respond when you change your mind?")}</p>
         <div className="overview-actions">
           {firstBenchmark && <a href={benchmarkHref(firstBenchmark.id)} className="overview-primary">{t("Explore leaderboards")} <ArrowRight size={17} aria-hidden="true" /></a>}
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")} <ArrowUpRight size={14} aria-hidden="true" /></a>
         </div>
-        <p className="overview-feedback">{t("If OStone helps, give it a star.")} <a href={FEEDBACK_URL} target="_blank" rel="noreferrer">{t("Report bugs or request features on GitHub")}</a></p>
+        <p className="overview-feedback">{t("If ActTempo helps, give it a star.")} <a href={FEEDBACK_URL} target="_blank" rel="noreferrer">{t("Report bugs or request features on GitHub")}</a></p>
       </div>
       <dl className="overview-stats">
         <div><dt>{t("Tracks")}</dt><dd>{tracks.length}</dd></div>
@@ -92,14 +92,14 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       <article id="run-evaluation" className="getting-started-card">
         <Bot size={23} aria-hidden="true" />
         <h2>{t("Run an evaluation")}</h2>
-        <p>{t("Choose benchmarks, run tools and score results with OStone.")}</p>
-        <div className="getting-started-actions"><AgentPrompt id="evaluation-prompt" prompt={evaluationPrompt} t={t} /><a href={EVALUATION_URL} target="_blank" rel="noreferrer">ostone <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+        <p>{t("Choose benchmarks, run tools and score results with ActTempo.")}</p>
+        <div className="getting-started-actions"><AgentPrompt id="evaluation-prompt" prompt={evaluationPrompt} t={t} /><a href={EVALUATION_URL} target="_blank" rel="noreferrer">acttempo <ArrowUpRight size={14} aria-hidden="true" /></a></div>
       </article>
       <article id="submit-results" className="getting-started-card">
         <FileJson2 size={23} aria-hidden="true" />
         <h2>{t("Submit results")}</h2>
         <p>{t("Send measured results and public evidence to the leaderboard.")}</p>
-        <div className="getting-started-actions"><AgentPrompt id="submission-prompt" prompt={submissionPrompt} t={t} /><a href={SUBMISSION_URL} target="_blank" rel="noreferrer">ostone-site <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+        <div className="getting-started-actions"><AgentPrompt id="submission-prompt" prompt={submissionPrompt} t={t} /><a href={SUBMISSION_URL} target="_blank" rel="noreferrer">acttempo-site <ArrowUpRight size={14} aria-hidden="true" /></a></div>
       </article>
       <article className="getting-started-card">
         <img src="/huggingface.svg" width={25} height={25} alt="" aria-hidden="true" />

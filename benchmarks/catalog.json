@@ -210,7 +210,7 @@
       "description": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",
       "datasetName": "full-duplex-bench",
       "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
-      "reportUrl": "/studies/fdb-action/en/index.html",
+      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/rtB6oI8zZNhZ",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -266,7 +266,7 @@
       "description": "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.",
       "datasetName": "macosworld",
       "datasetUrl": "https://github.com/showlab/macosworld",
-      "reportUrl": "/studies/mac-desktop/en/index.html",
+      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/9x1s8o70SsTH",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -394,7 +394,7 @@
       "description": "Freefall had 248 verified stops. Skydive had no detectable playback. The table shows output detection, not interruption success.",
       "datasetName": "full-duplex-bench",
       "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
-      "reportUrl": "/studies/fdb-acoustic/en/index.html",
+      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/zlNwoZhnNjsQ",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -454,7 +454,7 @@
   ],
   "translations": {
     "zh": {
-      "Compare how agents use a computer and respond to your voice.": "比较智能体操作电脑和响应语音指令的表现。",
+      "How fast can an agent act on your screen and respond when you change your mind?": "智能体操作电脑有多快？中途改口时，它多久能跟上？",
       "Computer use": "电脑操作",
       "Voice interaction": "语音交互",
       "Browser tasks": "浏览器任务",
@@ -468,7 +468,7 @@
       "Agent": "智能体",
       "Skydive and Freefall on 130 browser tasks": "Skydive 与 Freefall 的 130 道浏览器任务对比",
       "Compare 520 Chrome trials across text and speech, with scores for every matched task.": "对比文字和语音指令下的 520 次 Chrome 实测，逐题查看两款产品的得分。",
-      "When should a computer agent stop clicking? · OStone": "电脑智能体何时应该停止点击？",
+      "When should a computer agent stop clicking? · ActTempo": "电脑智能体何时应该停止点击？",
       "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.": "用三种声音测试 39 次打断和 45 次简短回应，比较两款产品能否适时停下或继续。",
       "Complete the same 130 browser tasks with typed and spoken instructions.": "分别用文字和语音指令完成相同的 130 道浏览器任务。",
       "Stop clicking when interrupted and keep clicking through brief acknowledgements.": "听到打断时停止点击，听到简短附和时继续点击。",

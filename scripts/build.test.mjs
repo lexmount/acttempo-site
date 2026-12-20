@@ -125,7 +125,7 @@ test("template tokens in data and code survive rendering literally", () => {
 });
 
 function buildFixture(t, copyResults = false) {
-  const cwd = mkdtempSync(resolve(tmpdir(), "ostone-"));
+  const cwd = mkdtempSync(resolve(tmpdir(), "acttempo-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const name of [
     "reports",
@@ -317,15 +317,11 @@ test("reject missing pairs and changes to unaffected trials", () => {
   short.rows.pop();
   assert.throws(() => homepage(s, short, ""));
 });
-test("allow a new HTTPS report directory but reject unsafe or ambiguous links", () => {
-  const s = study(),
-    release = edition();
-  const renderAt = (report) =>
-    homepage(s, { ...release, report }, "__REPORT__en/");
-  assert.equal(
-    renderAt("https://reports.example.org/study/"),
-    "https://reports.example.org/study/en/",
-  );
+test("accept a Yours report and reject unrelated or ambiguous links", () => {
+  const s = study(), release = edition();
+  const renderAt = (report) => homepage(s, { ...release, report }, "__REPORT__");
+  const url = "https://yours.lexmount.cn/artifact-site/s/Test_Id";
+  assert.equal(renderAt(url),url);
   for (const url of [
     "http://example.org/",
     "javascript:alert(1)/",
@@ -359,14 +355,13 @@ test("both Yours links and the downloadable study identify the displayed results
   const { cwd, build } = buildFixture(t);
   build();
   const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
-  const { urls, evidenceSha256, reportBase } = JSON.parse(
+  const { urls, evidenceSha256 } = JSON.parse(
     readFileSync("reports/metadata.json", "utf8"),
   ).reports["miniwob-standalone"];
   assert.notEqual(urls.en, urls.zh);
   for (const href of Object.values(urls))
     assert(html.includes('href="' + href + '"'));
-  for (const page of ["tasks", "methods", "findings", "reproduce"])
-    assert(html.includes('href="' + reportBase + "en/" + page + '.html"'));
+  assert(!html.includes(urls.en+"en/"));
   const [, file] = html.match(/class="download-link" href="([^"]+)"/);
   assert.equal(file, "standalone.json");
   assert.equal(

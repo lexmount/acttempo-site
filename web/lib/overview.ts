@@ -2,15 +2,15 @@ import reportMetadata from "../../reports/metadata.json";
 import type { Language } from "./i18n.ts";
 import type { BenchmarkInfo, Catalog, Snapshot } from "./results.ts";
 
-export const DATASETS_URL = "https://github.com/lexmount/ostone-site/blob/main/benchmarks/catalog.json";
+export const DATASETS_URL = "https://github.com/lexmount/acttempo-site/blob/main/benchmarks/catalog.json";
 
-export const WEBSTONE_REPOSITORY_URL = "https://github.com/lexmount/ostone";
-export const FEEDBACK_URL = "https://github.com/lexmount/ostone-site/issues";
+export const WEBSTONE_REPOSITORY_URL = "https://github.com/lexmount/acttempo";
+export const FEEDBACK_URL = "https://github.com/lexmount/acttempo-site/issues";
 export const EVALUATION_URL = WEBSTONE_REPOSITORY_URL + "#run-a-paired-browser-evaluation";
-export const EVALUATION_SKILL = "https://github.com/lexmount/ostone/blob/main/.agents/skills/ostone/SKILL.md";
+export const EVALUATION_SKILL = "https://github.com/lexmount/acttempo/blob/main/.agents/skills/acttempo/SKILL.md";
 
-export const SUBMISSION_URL = "https://github.com/lexmount/ostone-site#for-agents";
-export const SUBMISSION_SKILL = "https://github.com/lexmount/ostone-site/blob/main/.agents/skills/submit-ostone-result/SKILL.md";
+export const SUBMISSION_URL = "https://github.com/lexmount/acttempo-site#for-agents";
+export const SUBMISSION_SKILL = "https://github.com/lexmount/acttempo-site/blob/main/.agents/skills/submit-acttempo-result/SKILL.md";
 
 export function trackHref(id: string) {
   return `/?${new URLSearchParams({track: id})}`;

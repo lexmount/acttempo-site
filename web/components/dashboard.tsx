@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Layers3, Menu } from "lucide-react";
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
+import Timing from "./timing";
 import DatasetStats from "./dataset-stats";
 import ExampleDialog from "./example-dialog";
 import InfoTooltip from "./info-tooltip";
@@ -404,13 +405,13 @@ export default function Dashboard({home}: {home?: HomeData}) {
   function pageTitle() {
     if (overviewTrack) return `${t(track?.name ?? "")} · ${t("Overview")}`;
     if (details) return t(details.name);
-    return "OStone";
+    return "ActTempo";
   }
 
   let analyticsPage: {url: string; title: string} | null = null;
   if (entries || showHome) {
     const params = new URLSearchParams();
-    let title = "OStone";
+    let title = "ActTempo";
     if (overviewTrack) {
       params.set('track',overviewTrack);
       if (overviewLayer!=='L1') params.set('layer',overviewLayer);
@@ -428,7 +429,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
     <a inert={menuOpen} className="skip-link" href="#main">{t("Skip to results")}</a>
     {menuOpen && <button className="sidebar-scrim" aria-label={t("Close navigation")} onClick={() => setMenuOpen(false)} />}
     <aside className={`sidebar ${menuOpen ? "is-open" : ""}`}>
-      <a href="/" className="brand" aria-label={t("OStone home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/stone-64.png" alt="" width={34} height={34} /></span><span>OStone</span></span></a>
+      <a href="/" className="brand" aria-label={t("ActTempo home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/tempo.svg" alt="" width={34} height={34} /></span><span>ActTempo</span></span></a>
       <nav className="grouped-navigation" aria-label={t("Benchmark navigation")}>{groups.map(group => <section key={group.id} className="nav-group" aria-labelledby={`navigation-${group.id}`}><h2 id={`navigation-${group.id}`}>{t(group.name)}</h2>{group.tracks.map(item => {
         const Icon = TRACK_ICONS[item.id] ?? Layers3;
         if (item.url) return <a key={item.id} className="nav-item" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${t(item.name)} (${t("opens in a new tab")})`}>
@@ -457,11 +458,11 @@ export default function Dashboard({home}: {home?: HomeData}) {
       <div className="sidebar-footer">
         <div className="language-control" role="group" aria-label="Language / 语言"><button lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>EN</button><button lang="zh" aria-pressed={language === "zh"} onClick={() => chooseLanguage("zh")}>中文</button></div>
         <details className="sidebar-resources"><summary><BookOpenText size={14} aria-hidden="true" /><span>{t("Resources")}</span><ChevronUp size={12} aria-hidden="true" /></summary><div className="sidebar-guides">
-        <a href={EVALUATION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Run an evaluation")} · lexmount/ostone`}>
-          <Github /><span>{t("Run an evaluation")}<small>ostone</small></span><ArrowUpRight size={13} aria-hidden="true" />
+        <a href={EVALUATION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Run an evaluation")} · lexmount/acttempo`}>
+          <Github /><span>{t("Run an evaluation")}<small>acttempo</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
-        <a href={SUBMISSION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Submit results")} · lexmount/ostone-site`}>
-          <Github /><span>{t("Submit results")}<small>ostone-site</small></span><ArrowUpRight size={13} aria-hidden="true" />
+        <a href={SUBMISSION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Submit results")} · lexmount/acttempo-site`}>
+          <Github /><span>{t("Submit results")}<small>acttempo-site</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
         <a href={FEEDBACK_URL} target="_blank" rel="noreferrer"><Github /><span>{t("Feedback")}<small>GitHub Issues</small></span><ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href={DATASETS_URL} target="_blank" rel="noreferrer" aria-label={t("Datasets")}>
@@ -513,6 +514,8 @@ export default function Dashboard({home}: {home?: HomeData}) {
         {!entries && !error && <div className="loading-panel" role="status">{t("Loading…")}</div>}
         {error && <div className="empty-state" role="alert"><p>{t(error)}</p><button className="text-button" onClick={() => window.location.reload()}>{t("Retry")}</button></div>}
         {renderResults()}
+        {benchmark && !overviewTrack && snapshot?.performance &&
+          <Timing data={snapshot.performance} language={language}/>}
         {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} catalog={catalog} snapshots={snapshots} articles={articles} t={t} language={language} />}
         {showExample && details && <ExampleDialog key={`example:${details.id}`} title={details.name} description={details.description} benchmarks={[details]} onClose={() => setShowExample(false)} t={t} />}
       </main>

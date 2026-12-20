@@ -59,7 +59,13 @@ export type Entry = {
   benchmarks: string[];
   date?: string | null; dateKind?: string;
 };
+export type Performance = Record<"skydive" | "freefall", {
+  times: Record<string, {n:number; medianMs:number|null; p95Ms:number|null}>;
+  clips?:number; overlap?:number; within1s?:number|null; costUsd:number|null; inputAudioReferenceUsd?:number;
+  usage:{audio_s?:number; frames?:number; tools?:number};
+}>;
 export type Snapshot = {
+  performance?: Performance;
   id: string; version: string; datasetDifference: string;
   release?: { date: string; kind: "protocol" | "results" | "metadata"; previous: string | null; summary: string };
   translations?: { zh: Record<string, string>; en?: Record<string, string> };
