@@ -30,7 +30,7 @@ type Selection = { benchmark: string; version: string; metric: string };
 type HomeData = {catalog: Catalog; reports: ReportReference[]};
 
 export default function Dashboard({home}: {home?: HomeData}) {
-  const cache = useRef(new Map<string, {catalog: Catalog; files: ReportFile[]}>());
+  const cache = useRef<{catalog: Catalog; files: ReportFile[]} | null>(null);
   const normalizing = useRef(true);
   const [destination, setDestination] = useState<URLSearchParams | null>(null);
   const [loading, setLoading] = useState(false);
@@ -102,31 +102,20 @@ export default function Dashboard({home}: {home?: HomeData}) {
     setError("");
     async function load() {
       try {
-        const id = home?.catalog.tracks.find(item=>item.overview && item.id===params.get("track"))?.id
-          ?? home?.catalog.benchmarks.find(item=>item.id===params.get("benchmark"))?.trackId;
         async function read(path: string, retry = false) {
           const response = await fetch(path + "?release=" + RELEASE + (retry ? "&retry=" + Date.now() : ""), {signal:controller.signal});
           if (!response.ok) throw new Error("Unable to load result data.");
           return response.json();
         }
-        let data = id && cache.current.get(id);
-        if (!data && id && home) {
-          const path = "/results/tracks/" + id + ".json";
-          const bundle = await read(path);
-          // During a Pages rollout consecutive requests can reach different releases.
-          const current = bundle.release === RELEASE ? bundle : await read(path, true);
-          const {release, definitions, reports, ...registry} = current;
-          if (release !== RELEASE) throw new Error("Release changed");
-          const benchmarks = home.catalog.benchmarks.map(item=>({...item, definitions: definitions[item.id] ?? []}));
-          data = {catalog: {...home.catalog, ...registry, benchmarks}, files: reports};
-          cache.current.set(id, data);
-        }
+        let data = cache.current;
         if (!data) {
           const path = "/results/dashboard.json";
           const first = await read(path);
           const current = first.release === RELEASE ? first : await read(path, true);
           if (current.release !== RELEASE) throw new Error("Release changed");
+          if (!active) return;
           data = {catalog:current.catalog, files:current.files};
+          cache.current = data;
         }
         const {catalog: benchmarkCatalog, files} = data;
         const resultEntries = reportEntries(files);
@@ -205,6 +194,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const taskSet = snapshot && taskSetVersions[snapshot.id];
   const details = catalog?.benchmarks.find(item => item.id === selection.benchmark);
   const repository = details && new URL(details.datasetUrl).hostname === "github.com";
+  const resourceName = repository ? t(details?.name ?? "") : details?.datasetName;
   const resourceLabel = repository ? t("Benchmark source") : t("Dataset");
   const groups = navigation ? navigationGroups(navigation) : [];
   const tracks = groups.flatMap(group => group.tracks);
@@ -502,7 +492,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
             {details && <p className="benchmark-description">{t(details.description)}</p>}
             {(details || hasChart || articles.length>0) && <div className="benchmark-links">
               {details && <>
-              <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${repository ? details.name : details.datasetName}`}>{repository ? <Github /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
+              <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${resourceName}`}>{repository ? <Github /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
               {benchmark && snapshot && <DatasetStats key={snapshot.id} benchmark={benchmark} edition={snapshot.id} version={selection.version} t={t} />}
               {details.recordings && <a href={details.recordings.url} download>{details.recordings.count} {language === "zh" ? "条录音明细（CSV）" : "recordings (CSV)"}</a>}
               {details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}

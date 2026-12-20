@@ -75,6 +75,13 @@ test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await expect(page.locator('dialog[open]')).toContainText(String(counts[0][0][0][1]));
   await page.keyboard.press('Escape');
   await expect(page.locator('#charts')).toBeVisible();
+  await page.locator('.method-open').first().click();
+  const history=page.locator('dialog[open] .method-history li');
+  await expect(history).toHaveCount(counts.length);
+  for(const id of Object.keys(scores)){
+    await expect(history.locator('a[href*="benchmark='+id+'&"]')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
   const bars=page.locator(".chart-switch button").last();
   await bars.click();
   await expect(bars).toHaveAttribute("aria-pressed","true");
