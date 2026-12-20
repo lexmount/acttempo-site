@@ -94,8 +94,11 @@ export default function Dashboard({home}: {home?: HomeData}) {
           cache.current.set(id, data);
         }
         if (!data) {
-          const [catalog, files] = await Promise.all([read("/benchmarks/catalog.json"), read("/results/reports.json")]);
-          data = {catalog, files};
+          const path = "/results/dashboard.json";
+          const first = await read(path);
+          const current = first.release === RELEASE ? first : await read(path, true);
+          if (current.release !== RELEASE) throw new Error("Release changed");
+          data = {catalog:current.catalog, files:current.files};
         }
         const {catalog: benchmarkCatalog, files} = data;
         const resultEntries = reportEntries(files);
@@ -392,7 +395,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
   }
 
   return <div className="app-shell">
-    <ReleaseCheck />
+    <ReleaseCheck language={language} />
     <Analytics catalog={navigation ?? null} snapshots={entries ? snapshots : home?.reports ?? []} page={analyticsPage} />
     <a inert={menuOpen} className="skip-link" href="#main">{t("Skip to results")}</a>
     {menuOpen && <button className="sidebar-scrim" aria-label={t("Close navigation")} onClick={() => setMenuOpen(false)} />}

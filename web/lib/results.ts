@@ -90,7 +90,10 @@ export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult): Ben
         sample?.scope === "all-search-calls" ? "Shared across both query sets." : "", sample?.note].filter(Boolean).join(" ");
       return context ? { ...metric, description: `${metric.description ?? ""} ${context}`.trim() } : metric;
     }),
-    categories: (definition.categories ?? []).map(category => ({ ...category, total: result.categoryTotals![category.id] })),
+    categories: (definition.categories ?? []).flatMap(category => {
+      const total = result.categoryTotals?.[category.id];
+      return typeof total === "number" ? [{ ...category, total }] : [];
+    }),
     providers: result.providers.map(provider => {
       const method = catalog.methods.find(item => item.providerIds.includes(provider.id));
       return {...provider, tags: tagsForMethod(provider.mode, method?.tags)};

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { studies } from "./studies.mjs";
 import { parse } from "parse5";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -19,26 +20,6 @@ export function inlineScriptHashes(html) {
   return hashes;
 }
 
-export function assertScriptPolicy(policy, expectedPolicy, html) {
-  function directives(value) {
-    const result = new Map();
-    for (const part of value.split(";").filter(part => part.trim())) {
-      const [directive, ...sources] = part.trim().split(/\s+/);
-      const name = directive.toLowerCase();
-      assert.ok(!result.has(name), "Duplicate CSP directive: " + name);
-      result.set(name, sources);
-    }
-    return result;
-  }
-  const actual = directives(policy), expected = directives(expectedPolicy);
-  const sources = actual.get("script-src") ?? [];
-  assert.ok(sources.length > 0, "Missing script-src policy");
-  assert.ok(sources.every(source => source === "'self'" || source === "https://cloud.umami.is/script.js" || /^'sha256-[A-Za-z0-9+/]{43}='$/.test(source)), "Unexpected script source");
-  assert.ok(!actual.has("script-src-elem") && !actual.has("script-src-attr"), "Unexpected script policy override");
-  assert.deepEqual(new Set(sources), new Set(expected.get("script-src")), "Published script sources must match the build policy");
-  for (const hash of inlineScriptHashes(html)) assert.ok(sources.includes(hash), "Published policy must authorize every inline script");
-}
-
 async function main() {
   const root = new URL("../web/out/", import.meta.url);
   // Keep existing evidence links and the diagnostic archive available.
@@ -50,7 +31,9 @@ async function main() {
     if (!report.urls?.en?.startsWith("/studies/")) continue;
     assert.match(id, /^[a-z-]+$/);
     for (const lang of ["en", "zh"]) assert.equal(report.urls[lang], `/studies/${id}/${lang}/index.html`);
-    const source = fileURLToPath(new URL(`../results/${id}.json`, import.meta.url));
+    const study = studies.find(item=>item.source===id);
+    assert(study);
+    const source = fileURLToPath(new URL(`../results/${study.file}`, import.meta.url));
     assert.equal(createHash("sha256").update(await readFile(source)).digest("hex"), report.evidenceSha256);
     const python = process.env.OSTONE_PYTHON ?? fileURLToPath(new URL("../../ostone/.venv/controller/bin/python", import.meta.url));
     execFileSync(python, ["-I", "-m", "ostone.paired", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});

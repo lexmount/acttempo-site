@@ -11,8 +11,8 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   const articles = (await response.json()).length;
   expect(articles).toBeGreaterThan(0);
   const errors = [];
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+  page.context().on('weberror',e=>errors.push(e.error().message));
+  page.context().on('response',r=>{if(r.status()>=400)errors.push(r.url())});
 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang',language);
@@ -28,6 +28,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
       const url=await link.getAttribute('href');
       if (url.startsWith('/studies/')) {
         const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+        await expect(detail.locator('html')).toHaveAttribute('lang',language);
         await expect(detail.locator('body')).toContainText('Skydive');
         await expect(detail.locator('body')).toContainText('Freefall');
         await detail.close();
@@ -77,4 +78,13 @@ test('Inspect a task, statistics, charts and exported results',async({page})=>{
   const sort=page.locator('th[data-column="metric:typed"] button').first();
   await sort.click();
   await expect(page.locator('th[data-column="metric:typed"]').first()).toHaveAttribute('aria-sort',/ascending|descending/);
+});
+
+test('An update can be loaded with session storage disabled',async({page},info)=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('blocked')}}));
+  await page.route('**/release.json?*',route=>route.fulfill({json:{release:'f'.repeat(64)}}));
+  await page.goto('/');
+  const button=page.getByRole('button',{name:info.project.metadata.language==='zh'?'刷新查看最新结果':'Refresh to see updated results'});
+  await expect(button).toBeVisible();
+  await Promise.all([page.waitForEvent('load'),button.click()]);
 });

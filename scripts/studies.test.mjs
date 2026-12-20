@@ -22,3 +22,8 @@ test('Only paired studies enter the leaderboard and every denominator is retaine
   metadata.reports['cekura-action'].evidenceSha256='0'.repeat(64);
   await assert.rejects(loadStudies('results',catalog,metadata));
 });
+
+test('Malformed catalogs and unknown studies fail before importing evidence',async()=>{
+  for(const value of [null,[],42]) assert.throws(()=>validateCatalog(value),/Invalid benchmark catalog/);
+  await assert.rejects(loadStudies('results',{benchmarks:[{id:'unknown'}]},{}),/No study importer for unknown/);
+});

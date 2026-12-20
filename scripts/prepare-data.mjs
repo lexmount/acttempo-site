@@ -1,3 +1,4 @@
+import { studies } from "./studies.mjs";
 import { tagsForMethod } from "../web/lib/method-tags.mjs";
 import { readFile, readdir, mkdir, writeFile, lstat, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -81,6 +82,7 @@ function validateProductIdentities(catalog) {
 }
 
 export function validateCatalog(catalog) {
+  if (!record(catalog)) throw new Error("Invalid benchmark catalog");
   validateTranslations(catalog.translations);
   if (catalog.schemaVersion !== 1) throw new Error("Invalid benchmark catalog");
   if (!catalog.providerUrls || typeof catalog.providerUrls !== "object" || Array.isArray(catalog.providerUrls) || !Object.keys(catalog.providerUrls).length || !Object.values(catalog.providerUrls).every(httpsUrl)) throw new Error("Missing or invalid provider project URL");
@@ -221,13 +223,11 @@ import assert from "node:assert/strict";
 
 export async function loadStudies(directory, catalog, metadata) {
   const outputs = [];
-  for (const [id, source, file] of [
-    ["miniwob", "miniwob-standalone", "standalone.json"],
-    ["cekura", "cekura-action", "actions.json"],
-    ["full-duplex-bench", "fdb-action", "fdb-action.json"],
-    ["macosworld", "mac-desktop", "mac-desktop.json"],
-    ["full-duplex-audio", "fdb-acoustic", "fdb-acoustic.json"],
-  ]) {
+  for (const {id} of catalog.benchmarks) {
+    assert(studies.some(item=>item.id===id), `No study importer for ${id}`);
+  }
+  for (const config of studies) {
+    const {id,source,file} = config;
     const study = metadata.reports[source];
     const info = catalog.benchmarks.find(item => item.id === id);
     if (!study && !info) continue;
@@ -252,7 +252,7 @@ export async function loadStudies(directory, catalog, metadata) {
       assert.equal(info.definitions[0].rankable, false);
       const expected = new Set();
       for (const arm of ["user_interruption", "synthetic_user_interruption"])
-        for (let i=1; i<=200; i++) expected.add(arm+"/"+i);
+        for (let i=1; i<=config.perArm; i++) expected.add(arm+"/"+i);
       for (const row of rows) {
         assert(expected.delete(row.arm+"/"+row.id));
         assert.equal(row.stop_ms !== null, row.status === "matched");
@@ -264,7 +264,7 @@ export async function loadStudies(directory, catalog, metadata) {
       assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
       const { tasks, inventories, runs, edition } = JSON.parse(raw);
       assert.equal(edition,"macosworld-1");
-      assert.equal(Object.keys(tasks).length,231);
+      assert.equal(Object.keys(tasks).length,config.tasks);
       const keys=new Set();
       for (const line of Object.values(inventories).flatMap(s => s.trim().split("\n"))) {
         const [file, digest] = line.split("\t");
@@ -283,7 +283,6 @@ export async function loadStudies(directory, catalog, metadata) {
         }
         samples.push(sample);
       }
-      assert.equal(keys.size,168);
       for (const product of ["skydive","freefall"])
         assert.deepEqual(new Set(Object.keys(runs[product])),keys);
     } else {
@@ -295,16 +294,12 @@ export async function loadStudies(directory, catalog, metadata) {
         const keys = Object.keys(outcomes).sort();
         for (const product of ["freefall", "skydive"])
           assert.deepEqual(Object.keys(runs[product]).sort(), keys);
-        for (const [prefix, count, kind] of [
-          ["user_interruption",200,"barge_in"],
-          ["synthetic_user_interruption",200,"barge_in"],
-          ["user_backchannel",98,"backchannel"],
-        ]) for (let i=1; i<=count; i++) assert.equal(outcomes[prefix+"-"+i].kind,kind);
-        assert.equal(keys.length,498);
+        for (const [prefix, count, kind] of config.groups) for (let i=1; i<=count; i++) assert.equal(outcomes[prefix+"-"+i].kind,kind);
       }
       for (const r of Object.values(JSON.parse(raw).outcomes))
         samples.push({ ...r, group: r.kind === "barge_in" ? "stop" : "continue" });
     }
+    assert.equal(samples.length,config.count);
     const [definition] = info.definitions;
     const providers = catalog.methods.map(({ id, name }) => {
       const scores = {}, counts = {};
@@ -346,6 +341,7 @@ export async function prepareData({ write = true } = {}) {
     await mkdir(path.join(root, "web/public/benchmarks"), { recursive: true });
     await writeFile(path.join(root, "web/public/benchmarks/catalog.json"), JSON.stringify(catalog) + "\n");
     await writeFile(path.join(outputRoot, "reports.json"), JSON.stringify(files) + "\n");
+    await writeFile(path.join(outputRoot, "dashboard.json"), JSON.stringify({release,catalog,files}));
     await mkdir(path.join(outputRoot, "tracks"), { recursive: true });
     for (const track of catalog.tracks.filter(track => !track.url)) {
       if (!/^[a-z0-9-]+$/.test(track.id)) throw new Error("Invalid track ID");

@@ -15,8 +15,9 @@ test("Publishing requires both languages for all three reports and unchanged res
   for(const bad of [...[true, {}, " "].map(en=>({versions:{en,zh:"v2"}})),{urls:{en:entries["fdb-action"].urls.en}},{evidenceSha256:"bad"},{urls:entries["mac-desktop"].urls}]){
     const inputs=structuredClone(entries);
     Object.assign(inputs["fdb-action"],bad);
+    const before = structuredClone({catalog,metadata});
     assert.throws(()=>applyPublications(catalog,metadata,inputs));
-    assert.match(metadata.reports["mac-desktop"].urls.en,/^\/studies\//);
+    assert.deepEqual({catalog,metadata},before);
   }
   applyPublications(catalog,metadata,entries);
   const studies=await loadStudies("results",catalog,metadata);

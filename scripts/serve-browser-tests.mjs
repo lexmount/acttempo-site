@@ -3,6 +3,14 @@ import {readFile,stat,realpath} from 'node:fs/promises';
 import {resolve,join,extname,sep} from 'node:path';
 
 const root=await realpath('web/out');
+const rules=(await readFile(join(root,"_headers"),"utf8")).trim().split(/\n(?=\/)/).map(block=>{
+  const [pattern,...lines]=block.split("\n");
+  const headers=Object.fromEntries(lines.filter(line=>line.trim()).map(line=>{
+    const colon=line.indexOf(":");
+    return [line.slice(0,colon).trim(),line.slice(colon+1).trim()];
+  }));
+  return {pattern,headers};
+});
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 const server=createServer(async(request,response)=>{
   try {
@@ -19,7 +27,11 @@ const server=createServer(async(request,response)=>{
     file=await realpath(target);
     if(!file.startsWith(root+sep)){response.writeHead(404).end();return;}
     const body=await readFile(file);
-    response.writeHead(200,{'Content-Type':types[extname(file)]??(extname(file)?'application/octet-stream':'text/html'),'Cache-Control':'no-store'});
+    for(const {pattern,headers} of rules){
+      const matches=pattern.endsWith("*")?pathname.startsWith(pattern.slice(0,-1)):pathname===pattern;
+      if(matches) for(const [name,value] of Object.entries(headers))response.setHeader(name,value);
+    }
+    response.writeHead(200,{'Content-Type':types[extname(file)]??(extname(file)?'application/octet-stream':'text/html')});
     response.end(body);
   } catch {
     response.writeHead(404).end();
