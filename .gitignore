@@ -6,3 +6,52 @@ __pycache__/
 node_modules/
 out/
 .wrangler/
+# dependencies
+node_modules/
+web/node_modules/
+
+# next.js build output
+web/.next/
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo
+
+# generated result copies (built from results/ by prepare:data)
+web/public/results/
+web/public/benchmarks/
+
+# env
+.env*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# caches
+coverage/
+.turbo/
+.vercel/
+.cache/
+
+# os and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local Rainbond binding and deployment staging
+.rainbond/
+
+# Generated deployment identity
+web/public/release.json
+web/lib/release.generated.ts
+
+# Local Cloudflare runtime and authentication state
+.wrangler/
+
+# Browser regression artifacts
+/test-results/

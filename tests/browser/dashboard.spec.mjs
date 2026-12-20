@@ -1,0 +1,183 @@
+import {counts, scores, recordings, cases} from "../publication-v1.mjs";
+import metadata from "../../reports/metadata.json" with {type:"json"};
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({page},info)=>{
+  await page.addInitScript(lang=>localStorage.setItem('ostone-language',lang),info.project.metadata.language);
+});
+
+test('Open every paired study in the selected language', async ({page}, info)=>{
+  const {language} = info.project.metadata;
+  const response = await page.request.get('/results/reports.json');
+  expect(response.ok()).toBeTruthy();
+  const articles = (await response.json()).length;
+  expect(articles).toBeGreaterThan(0);
+  const errors = [];
+  page.context().on('weberror',e=>errors.push(e.error().message));
+  page.context().on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang',language);
+  const seen = new Set();
+  await expect(page.locator('.article-card').first()).toBeVisible();
+  if (info.project.name.startsWith('phone')) await expect(page.locator('.article-grid')).toHaveAttribute('data-page-size','2');
+  while (seen.size < articles) {
+    const before = seen.size;
+    for (const card of await page.locator('.article-card').all()) {
+      const link=card.locator('h3 a');
+      await expect(link).toHaveAttribute('hreflang',language);
+      const source=await card.getAttribute('data-report');
+      seen.add(source);
+      const url=await link.getAttribute('href');
+      expect(url).toBe(metadata.reports[source].urls[language]);
+      if (url.startsWith('/studies/')) {
+        const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+        await expect(detail.locator('html')).toHaveAttribute('lang',language);
+        await expect(detail.locator('body')).toContainText('Skydive');
+        await expect(detail.locator('body')).toContainText('Freefall');
+        await detail.close();
+      }
+    }
+    expect(seen.size).toBeGreaterThan(before);
+    if (seen.size < articles) await page.locator('.report-pagination button').last().click();
+  }
+  expect(seen.size).toBe(articles);
+  await expect(page.locator('.overview h1')).toHaveText('OStone');
+  for(const {id,metrics,decimals,expected} of cases){
+    await page.goto('/?benchmark='+id);
+    const exportLink=page.locator('.download-link');
+    const {benchmarks}=await (await page.request.get(await exportLink.getAttribute('href'))).json();
+    expect(benchmarks).toHaveLength(1);
+    const [benchmark]=benchmarks;
+    expect(benchmark.id).toBe(id);
+    expect(benchmark.providers).toHaveLength(expected.length);
+    const diagnostic=id==='full-duplex-audio';
+    for(const [index,product] of ['skydive','freefall'].entries()){
+      const provider=benchmark.providers.find(item=>item.id===product);
+      const row=page.locator(`tr[data-provider="${product}"]`);
+      expect(provider.passed).toBe(diagnostic?null:expected[index][0][0]);
+      for(const [column,metric] of metrics.entries()){
+        const [count,total]=expected[index][column];
+        const cell=row.locator(`td[data-column="metric:${metric}"]`);
+        expect(provider.counts[metric]).toEqual({count,total});
+        expect(provider.scores[metric]).toBeCloseTo(100*count/total,8);
+        await expect(cell).toContainText((100*count/total).toFixed(decimals)+'%');
+        await expect(cell).toHaveAttribute('title',new RegExp(`^${count} / ${total}(?: ·|$)`));
+      }
+    }
+    if(diagnostic)await expect(page.locator('#results .best-value, #results [data-column="passed"]')).toHaveCount(0);
+    const selected=page.locator('.benchmark-navigation [aria-current="page"]');
+    await expect(selected).toHaveText(await page.locator('.benchmark-heading h1').innerText());
+    if (id === 'cekura' || id === 'full-duplex-audio') {
+      const link = page.locator('.benchmark-links a[download][href="/recordings.csv"]');
+      await expect(link).toBeVisible();
+      const file = await page.request.get(await link.getAttribute('href'));
+      expect(file.ok()).toBe(true);
+      const [header,...rows] = (await file.text()).trim().split(/\r?\n/);
+      expect(header).toContain('skydive_app_audio,freefall_audio_packets');
+      expect(rows.filter(row => row.startsWith('Cekura public '))).toHaveLength(recordings.cekura);
+      expect(rows.filter(row => row.startsWith('Full-Duplex-Bench,'))).toHaveLength(recordings.fullDuplex);
+      expect(new Set(rows.map(row => row.split(',')[1])).size).toBe(recordings.cekura+recordings.fullDuplex);
+    }
+    for(const product of ['Skydive','Freefall'])await expect(page.locator('body')).toContainText(product);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Inspect a task, statistics, charts and exported results',async({page})=>{
+  await page.goto('/');
+  await page.locator('.track-card .example-open').first().click();
+  await expect(page.locator('dialog[open]')).toContainText('ascending-numbers');
+  await page.keyboard.press('Escape');
+  await page.locator('.overview-primary').click();
+  await page.locator('.stats-open').first().click();
+  await expect(page.locator('dialog[open] dd[data-count]')).toHaveText(String(counts[0][0][0][1]));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#charts')).toBeVisible();
+  await page.locator('.method-open').first().click();
+  const history=page.locator('dialog[open] .method-history li');
+  await expect(history).toHaveCount(counts.length);
+  for(const id of Object.keys(scores)){
+    await expect(history.locator('a[href*="benchmark='+id+'&"]')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  const bars=page.locator(".chart-switch button").last();
+  await bars.click();
+  await expect(bars).toHaveAttribute("aria-pressed","true");
+  await page.locator('.benchmark-links a[href="#reports"]').click();
+  await expect(page).toHaveURL(/#reports$/);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/#reports$/);
+  await expect(bars).toHaveAttribute("aria-pressed","true");
+  const sort=page.locator('th[data-column="metric:typed"] button').first();
+  await sort.click();
+  await expect(page.locator('th[data-column="metric:typed"]').first()).toHaveAttribute('aria-sort',/ascending|descending/);
+});
+
+test('An update can be loaded with session storage disabled',async({page},info)=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('blocked')}}));
+  const releasePath='**/release.json?*';
+  const current=await (await page.request.get('/release.json')).json();
+  const next=current.release.startsWith('f')?'a'.repeat(64):'f'.repeat(64);
+  await page.route(releasePath,route=>route.fulfill({json:{release:next}}));
+  await page.goto('/');
+  const button=page.getByRole('button',{name:info.project.metadata.language==='zh'?'刷新查看最新结果':'Refresh to see updated results'});
+  await expect(button).toBeVisible();
+  await page.unroute(releasePath);
+  const [checked]=await Promise.all([
+    page.waitForResponse(releasePath),page.waitForEvent('load'),button.click()
+  ]);
+  expect((await checked.json()).release).toBe(current.release);
+  await expect(page.locator('.article-card').first()).toBeVisible();
+  await expect(button).toBeHidden();
+  await page.locator('.overview-primary').click();
+  await expect(page.locator('body')).toContainText(scores.miniwob);
+});
+
+test('Back and Forward restore the selected benchmark and track',async({page},info)=>{
+  await page.goto('/?benchmark=miniwob');
+  await expect(page.locator('body')).toContainText(scores.miniwob);
+  if(info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+  const link=page.locator('.nav-track a[href*="track="]').last();
+  const target=new URL(await link.getAttribute('href'),page.url());
+  await link.click();
+  const active=page.locator('.nav-track a[aria-current="page"]');
+  await expect(active).toHaveAttribute('href',target.pathname+target.search);
+  await page.goBack();
+  await expect(page).toHaveURL(/benchmark=miniwob/);
+  await expect(page.locator('body')).toContainText(scores.miniwob);
+  await page.goForward();
+  await expect(active).toHaveAttribute('href',target.pathname+target.search);
+});
+
+// Run against the receipt-bound release checkout, before and after Pages deployment.
+if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
+  test('Published reports open in their selected language',async({page},info)=>{
+    test.setTimeout(150_000);
+    const {language}=info.project.metadata;
+    const studies=await (await page.request.get('/results/reports.json')).json();
+    for(const {report} of studies){
+      const url=metadata.reports[report.id].urls[language];
+      if(url.startsWith('/studies/'))continue;
+      expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\//);
+      const response=await page.goto(url,{waitUntil:'domcontentloaded'});
+      expect(response.ok()).toBeTruthy();
+      const reportFrame=page.frameLocator('iframe.fs-frame');
+      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language,{timeout:15000});
+      for(const product of ['Skydive','Freefall'])await expect(reportFrame.locator('body')).toContainText(product);
+    }
+  });
+}
+
+test('Empty track and benchmark parameters return to the home view',async({page},info)=>{
+  for(const query of ['?track=','?benchmark=']){
+    await page.goto('/'+query);
+    await expect(page.locator('.article-card').first()).toBeVisible();
+    if(info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+    await page.locator('.nav-track a[href*="track="]').last().click();
+    await expect(page.locator('.nav-track a[aria-current="page"]')).toHaveCount(1);
+    await page.goBack();
+    await expect(page.locator('.article-card').first()).toBeVisible();
+  }
+});

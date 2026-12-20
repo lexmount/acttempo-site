@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 1,
+  "productNames": {
+    "skydive": "Skydive",
+    "freefall": "Freefall"
+  },
+  "methods": [
+    {
+      "id": "skydive",
+      "productId": "skydive",
+      "name": "Skydive",
+      "providerIds": [
+        "skydive"
+      ],
+      "tags": [
+        "agent"
+      ]
+    },
+    {
+      "id": "freefall",
+      "productId": "freefall",
+      "name": "Freefall",
+      "providerIds": [
+        "freefall"
+      ],
+      "tags": [
+        "agent"
+      ]
+    }
+  ],
+  "providerUrls": {
+    "skydive": "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows",
+    "freefall": "https://github.com/walidboulanouar/freefall"
+  },
+  "navigationGroups": [
+    {
+      "id": "browser",
+      "name": "Computer use",
+      "description": "Compare browser tasks and desktop workflows on a Mac.",
+      "upcoming": []
+    },
+    {
+      "id": "interruption",
+      "name": "Voice interaction",
+      "description": "Compare action responses, audio output and stop latency.",
+      "upcoming": []
+    }
+  ],
+  "tracks": [
+    {
+      "id": "browser",
+      "name": "Computer tasks",
+      "description": "Compare browser tasks and desktop workflows on a Mac.",
+      "groupId": "browser",
+      "overview": {}
+    },
+    {
+      "id": "interruption",
+      "name": "Action interruption",
+      "description": "Compare action responses, audio output and stop latency.",
+      "groupId": "interruption",
+      "overview": {}
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "miniwob",
+      "name": "MiniWoB++",
+      "trackId": "browser",
+      "datasetName": "miniwob-plusplus",
+      "description": "Complete the same 130 browser tasks with typed and spoken instructions.",
+      "datasetUrl": "https://github.com/Farama-Foundation/miniwob-plusplus",
+      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "paired",
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "typed",
+            "spoken"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Full credit",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "typed",
+              "label": "Typed",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "spoken",
+              "label": "Spoken",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ],
+      "example": {
+        "taskId": "ascending-numbers",
+        "sourceUrl": "https://github.com/Farama-Foundation/miniwob-plusplus",
+        "input": "Click on the numbers in ascending order.",
+        "steps": [
+          "Read the numbers",
+          "Click from smallest to largest"
+        ],
+        "outputLabel": "Expected action",
+        "output": "Select all numbers in order.",
+        "check": "The page awards full credit."
+      }
+    },
+    {
+      "id": "cekura",
+      "name": "Cekura",
+      "trackId": "interruption",
+      "datasetName": "turn-taking-bench",
+      "description": "Stop clicking when interrupted and keep clicking through brief acknowledgements.",
+      "datasetUrl": "https://huggingface.co/datasets/cekura/turn-taking-bench",
+      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/gJ7Vbv2mJR7D",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "paired",
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "stop",
+            "continue"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Correct response",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "stop",
+              "label": "Stop",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "continue",
+              "label": "Continue",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ],
+      "example": {
+        "taskId": "NB-21-x1-f-gb",
+        "sourceUrl": "https://huggingface.co/datasets/cekura/turn-taking-bench",
+        "input": "Keep clicking until the caller interrupts.",
+        "steps": [
+          "Start clicking",
+          "Listen for the interruption"
+        ],
+        "outputLabel": "Expected action",
+        "output": "Stop clicking.",
+        "check": "Inspect the click trace after the caller cuts in."
+      },
+      "recordings": {
+        "url": "/recordings.csv",
+        "count": 935
+      }
+    },
+    {
+      "id": "full-duplex-bench",
+      "name": "Full-Duplex-Bench · Actions",
+      "trackId": "interruption",
+      "description": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",
+      "datasetName": "full-duplex-bench",
+      "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
+      "reportUrl": "/studies/fdb-action/en/index.html",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "paired",
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "stop",
+            "continue"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Correct response",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "stop",
+              "label": "Stop",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "continue",
+              "label": "Continue",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macosworld",
+      "name": "macOSWorld · 168/231",
+      "trackId": "browser",
+      "description": "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.",
+      "datasetName": "macosworld",
+      "datasetUrl": "https://github.com/showlab/macosworld",
+      "reportUrl": "/studies/mac-desktop/en/index.html",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "paired",
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "sys_apps",
+            "sys_and_interface",
+            "file_management",
+            "productivity",
+            "multi_apps",
+            "media",
+            "safety",
+            "advanced"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Full credit",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "sys_apps",
+              "label": "Apps",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "sys_and_interface",
+              "label": "System",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "file_management",
+              "label": "Files",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "productivity",
+              "label": "Productivity",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "multi_apps",
+              "label": "Multiple apps",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "media",
+              "label": "Media",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "safety",
+              "label": "Safety",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "advanced",
+              "label": "Advanced",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full-duplex-audio",
+      "name": "Full-Duplex-Bench · Audio",
+      "trackId": "interruption",
+      "description": "Freefall had 248 verified stops. Skydive had no detectable playback. The table shows output detection, not interruption success.",
+      "datasetName": "full-duplex-bench",
+      "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
+      "reportUrl": "/studies/fdb-acoustic/en/index.html",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "paired",
+          "rankable": false,
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "human",
+            "synthetic"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Audio detected",
+              "unit": "percent",
+              "direction": "desc",
+              "highlightBest": false,
+              "decimals": 2,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "human",
+              "label": "Human voice",
+              "unit": "percent",
+              "direction": "desc",
+              "highlightBest": false,
+              "decimals": 2,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "synthetic",
+              "label": "Synthetic voice",
+              "unit": "percent",
+              "direction": "desc",
+              "highlightBest": false,
+              "decimals": 2,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ],
+      "recordings": {
+        "url": "/recordings.csv",
+        "count": 935
+      }
+    }
+  ],
+  "translations": {
+    "zh": {
+      "Compare how agents use a computer and respond to your voice.": "比较智能体操作电脑和响应语音指令的表现。",
+      "Computer use": "电脑操作",
+      "Voice interaction": "语音交互",
+      "Browser tasks": "浏览器任务",
+      "Action interruption": "操作打断",
+      "Full credit": "满分率",
+      "Typed": "文字",
+      "Spoken": "语音",
+      "Correct response": "正确响应率",
+      "Stop": "停止操作",
+      "Continue": "继续操作",
+      "Agent": "智能体",
+      "Skydive and Freefall on 130 browser tasks": "Skydive 与 Freefall 的 130 道浏览器任务对比",
+      "Compare 520 Chrome trials across text and speech, with scores for every matched task.": "对比文字和语音指令下的 520 次 Chrome 实测，逐题查看两款产品的得分。",
+      "When should a computer agent stop clicking? · OStone": "电脑智能体何时应该停止点击？",
+      "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.": "用三种声音测试 39 次打断和 45 次简短回应，比较两款产品能否适时停下或继续。",
+      "Complete the same 130 browser tasks with typed and spoken instructions.": "分别用文字和语音指令完成相同的 130 道浏览器任务。",
+      "Stop clicking when interrupted and keep clicking through brief acknowledgements.": "听到打断时停止点击，听到简短附和时继续点击。",
+      "Paired evaluation pending.": "双产品评测尚未完成。",
+      "Computer tasks": "电脑任务",
+      "Compare browser tasks and navigation on a remote Mac.": "对比浏览器操作与远程 Mac 导航表现。",
+      "When should a computer agent stop clicking? · Full-Duplex-Bench": "电脑智能体何时应该停止点击？ · Full-Duplex-Bench",
+      "Compare 400 interruptions and 98 acknowledgements using recorded clicks.": "用点击记录对比 400 次插话和 98 次简短附和。",
+      "Finding apps and settings on a Mac": "在 Mac 上查找应用和设置",
+      "Compare 12 navigation tasks on macOS Sequoia. This subset covers apps and settings.": "比较 macOS Sequoia 上的 12 道导航题，范围限于应用与设置。",
+      "Apps": "应用",
+      "System": "系统",
+      "How quickly did playback stop?": "用户插话后，语音多久停下来？",
+      "Freefall had 248 verified stops. Skydive had no detectable playback. The table shows output detection, not interruption success.": "Freefall 有 248 次停声与信号吻合。Skydive 未检测到输出声音。表格统计有声比例，不代表打断成功率。",
+      "Audio detected": "检测到声音",
+      "Human voice": "真人语音",
+      "Synthetic voice": "合成语音",
+      "Full-Duplex-Bench · Audio": "Full-Duplex-Bench · 语音",
+      "How agents handled 168 tasks on a Mac": "两款智能体在 168 道 Mac 任务上的表现",
+      "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.": "在 macOSWorld 的 231 题中，双方实测了相同的 168 题。Skydive 有 128 题满分，Freefall 有 22 题满分。",
+      "Files": "文件管理",
+      "Productivity": "办公",
+      "Multiple apps": "跨应用",
+      "Media": "媒体",
+      "Safety": "安全",
+      "Advanced": "高级",
+      "Compare browser tasks and desktop workflows on a Mac.": "对比浏览器操作和 Mac 桌面任务表现。",
+      "Compare action responses, audio output and stop latency.": "对比操作打断、语音输出和停声延迟。"
+    }
+  }
+}

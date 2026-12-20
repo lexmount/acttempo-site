@@ -1,0 +1,156 @@
+import type { Language } from "./i18n.ts";
+import { canonicalVersion } from "./result-version.mjs";
+
+// Task populations from LexBench-Web-Fetch/VERSIONING.md. A result release
+// can change methods or scoring while retaining the same set of URLs.
+export const taskSetVersions: Readonly<Partial<Record<string, string>>> = {
+  "lexbench-webfetch-v1": "v1.0.0",
+  "lexbench-webfetch-v1.1.0": "v1.0.0",
+  "lexbench-webfetch-v2.0.0": "v1.0.0",
+  "lexbench-webfetch-v2.1.0": "v1.0.0",
+  "lexbench-webfetch-v5.0.0": "v5.0.0",
+  "lexbench-webfetch-api-v1.0.0": "v3.0.0",
+  "lexbench-webfetch-api-v1.1.0": "v3.0.0",
+};
+
+type Copy = [english: string, chinese: string];
+
+const webFetch: Copy = [
+  "430 tasks across seven website and content categories, including 17 embedded-media and three direct-media tasks.",
+  "430 道任务分为七类，其中嵌入媒体 17 道，直链媒体 3 道。",
+];
+const webMain: Copy = ["545 frozen HTML pages, scored on full text, code, formulas, table content and table structure.", "545 份冻结 HTML，评测全文、代码、公式、表格内容和表格结构。"];
+const scenarios: Copy = ["149 scenario queries. Search results, supplemental text and generated answers are scored separately.", "149 道场景题，搜索结果、补充原文和生成答案分别评分。"];
+const factual773: Copy = ["Quality scores use 773 questions with valid references; timing covers all 831 questions.", "质量评分采用参考资料有效的 773 道题，耗时统计覆盖全部 831 道题。"];
+const factual831: Copy = ["Quality and timing cover the same 831 factual questions.", "质量评分和耗时统计均覆盖同一批 831 道事实题。"];
+const replay: Copy = ["812 WebArena-Verified tasks executed as fixed action sequences.", "按固定操作序列执行 812 个 WebArena-Verified 任务。"];
+const swde: Copy = ["800 archived pages. Full-page exact match uses 740 pages; null handling uses 25 empty reference fields across 24 pages.", "800 份归档网页；整页全对率按 740 页计算，空值处理使用 24 页中的 25 个空参考字段。"];
+const zyte: Copy = ["140 product pages, with six empty reference fields across six pages for null handling.", "140 个商品页，空值处理使用 6 页中的 6 个空参考字段。"];
+
+// Attempt counts and missing denominators apply only to the reported edition.
+const editionScopes: Record<string, Copy> = {
+  "lexbench-headless-372-v3.1.0": ["372 tasks, three attempts each, 2 CPU cores and 4 GiB per browser. Only three passes count. The retests cover launch settings, driver compatibility and timeouts.", "共 372 题，每款浏览器限用 2 核 CPU 和 4 GiB 内存。每题三次全过才算通过。复测覆盖启动设置、驱动兼容性和超时问题。"],
+  "lexbench-headless-372-v3.0.0": ["372 tasks, three attempts per task. Each browser ran with 2 CPU cores and 4 GiB of memory.", "共 372 题，每题运行三次。每款浏览器限用 2 核 CPU 和 4 GiB 内存。"],
+  "bu-bench-v1-v1.0.0": ["Published BU Bench v1 results use different attempt policies. Cook's 94% uses each task's best graded run, with up to nine runs; its first-run rate is 84%. Costs retain each source's billing basis.", "BU Bench v1 的公开结果采用不同尝试策略。Cook 的 94% 按每题最佳结果计算，最多运行九次；首次运行通过率为 84%。成本保留各来源的统计口径。"],
+  "online-mind2web-v1.0.0": ["The linked report describes 300 Online-Mind2Web tasks. Participants use different judges; the 98.96% result has no disclosed numerator or scored denominator. Costs retain each source's billing basis.", "关联报告描述了 300 道 Online-Mind2Web 任务。各方案采用的裁判不同；98.96% 这一结果未披露通过数和评分分母。成本保留各来源的统计口径。"],
+  "webvoyager-v1.0.0": ["The linked report describes 512 tasks across 13 websites. Other participant reports use different task populations; the 98.95% result has no disclosed numerator or scored denominator. Costs retain each source's billing basis.", "关联报告描述了 13 个网站的 512 道任务，其他方案的来源报告使用不同题目范围；98.95% 这一结果未披露通过数和评分分母。成本保留各来源的统计口径。"],
+};
+
+const scopes: Record<string, Copy> = {
+  "lexbench-webfetch-api-v1.1.0": ["530 tasks across eight categories. Empty responses count as failed requests. Each method retains its recorded scoring rules and final-call latency.", "共 8 类 530 个任务。空返回计为请求失败。各方法沿用原评分规则，耗时取最后一次调用。"],
+  "lexbench-webfetch-api-v1.0.0": ["530 tasks across eight categories. Recorded scoring revisions differ by method; latency uses the final call and excludes earlier retries.", "8 类任务共 530 题，各方法保留原评分版本；耗时取最终一次调用，不含此前重试。"],
+  "lexbench-webfetch-v1": webFetch,
+  "lexbench-webfetch-v1.1.0": webFetch,
+  "lexbench-webfetch-v2.0.0": webFetch,
+  "lexbench-webfetch-v2.1.0": webFetch,
+  "lexbench-webfetch-v5.0.0": ["532 Main content tasks across eight categories. Each browser runs locally. Latency uses the final saved call, including failures.", "共 8 类 532 道 Main content 任务，五款浏览器均为本地部署。耗时取已保存的末次调用，包含失败任务。"],
+  "webmainbench-v1": webMain,
+  "webmainbench-v1.1.0": webMain,
+  "webmainbench-v2.0.0": webMain,
+  "webmainbench-v2.1.0": webMain,
+  "lexbench-websearch-v1": ["149 scenario queries. Mean latency covers 980 calls across both question sets.", "149 道场景题，平均耗时按两套题库合计 980 次调用计算。"],
+  "lexbench-websearch-v2": scenarios,
+  "lexbench-websearch-excerpts-v1": scenarios,
+  "lexbench-websearch-answers-v1": scenarios,
+  "simpleqa-verified-v1": ["773 factual questions. Mean latency covers 980 calls across both question sets.", "773 道事实题，平均耗时按两套题库合计 980 次调用计算。"],
+  "simpleqa-verified-v2": factual773,
+  "simpleqa-verified-excerpts-v1": factual773,
+  "simpleqa-verified-answers-v1": factual773,
+  "simpleqa-verified-v3.0.0": factual831,
+  "simpleqa-verified-excerpts-v2.0.0": factual831,
+  "simpleqa-verified-answers-v2.0.0": factual831,
+  "lexbench-headless-372-v1": ["372-task functional suite comparing Moli build and layout configurations.", "功能评测使用 372 道题，比较不同 Moli 构建和布局配置。"],
+  "lexbench-headless-372-v2.0.0": ["372 functional tasks. Resource statistics cover 1,045 calls across 209 common-pass tasks.", "功能评测包含 372 道任务，资源统计覆盖 209 道共同通过任务的 1,045 次调用。"],
+  "webarena-verified-v1": replay,
+  "webarena-verified-v1.1.0": replay,
+  "webarena-verified-v1.2.0": replay,
+  "lexbench-web-extract-v1.0.0": ["811 queries on 434 live pages. A page passes when all its queries pass.", "434 个在线网页，共 811 道题。每页所有题均通过才算该页全对。"],
+  "lexbench-swde-v1": swde,
+  "lexbench-swde-v1.0.1": swde,
+  "lexbench-zyte-product-extraction-v1": zyte,
+  "lexbench-zyte-product-extraction-v1.0.1": zyte,
+  "osworld-v1.0.0": ["75 OSWorld browser and web-to-document tasks.", "75 道 OSWorld 浏览器及网页与文档联动任务。"],
+};
+
+export type ScopeSnapshot = {
+  id: string;
+  version?: string;
+  datasetDifference?: string;
+  translations?: Partial<Record<Language, Record<string, string>>>;
+  benchmarks?: Array<{ id: string }>;
+  release?: { kind?: string; previous?: string | null };
+};
+
+const versionSuffix = /^([a-z0-9-]+)-(v[1-9]\d*(?:\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))?)$/;
+
+function canonicalScopeKey(id: string): string | null {
+  const match = versionSuffix.exec(id);
+  if (!match) return null;
+  try {
+    return `${match[1]}-${canonicalVersion(match[2])}`;
+  } catch {
+    return null;
+  }
+}
+
+const canonicalScopes = new Map<string, Copy>();
+for (const [id, copy] of Object.entries(scopes)) {
+  const key = canonicalScopeKey(id);
+  if (key && !canonicalScopes.has(key)) canonicalScopes.set(key, copy);
+}
+
+export function evaluationScopeCopy(
+  target: string | ScopeSnapshot,
+  language: Language,
+  snapshots?: readonly ScopeSnapshot[],
+) {
+  const index = language === "zh" ? 1 : 0;
+  const id = typeof target === "string" ? target : target.id;
+  const direct = editionScopes[id] ?? scopes[id] ?? (canonicalScopeKey(id) ? canonicalScopes.get(canonicalScopeKey(id)!) : undefined);
+  if (direct) return direct[index];
+  if (typeof target === "string") return null;
+
+  const byId = snapshots ? new Map(snapshots.map(item => [item.id, item])) : null;
+  const byCanonical = new Map<string, ScopeSnapshot>();
+  for (const item of snapshots ?? []) {
+    const benchmarkId = item.benchmarks?.[0]?.id;
+    let key: string | null = null;
+    if (benchmarkId && item.version) {
+      try { key = `${benchmarkId}-${canonicalVersion(item.version)}`; } catch { key = null; }
+    }
+    key ??= canonicalScopeKey(item.id);
+    if (key && !byCanonical.has(key)) byCanonical.set(key, item);
+  }
+
+  const visited = new Set<string>([target.id]);
+  const startCanonical = canonicalScopeKey(target.id);
+  if (startCanonical) visited.add(startCanonical);
+  let current: ScopeSnapshot | undefined = target;
+  while (current?.release?.kind !== "protocol" && current?.release?.previous) {
+    const benchmarkId: string | undefined = current.benchmarks?.[0]?.id;
+    if (!benchmarkId) break;
+    const rawPreviousId: string = `${benchmarkId}-${current.release.previous}`;
+    let canonicalPreviousId: string | null = null;
+    try {
+      canonicalPreviousId = `${benchmarkId}-${canonicalVersion(current.release.previous)}`;
+    } catch {
+      canonicalPreviousId = null;
+    }
+    const visitKey = canonicalPreviousId ?? rawPreviousId;
+    if (visited.has(visitKey)) break;
+    visited.add(visitKey);
+    const inherited = scopes[rawPreviousId] ?? (canonicalPreviousId ? canonicalScopes.get(canonicalPreviousId) : undefined);
+    if (inherited) return inherited[index];
+    current = byId?.get(rawPreviousId) ?? (canonicalPreviousId ? byCanonical.get(canonicalPreviousId) : undefined);
+  }
+
+  const rawFallback = target.datasetDifference;
+  const fallback = rawFallback?.trim();
+  if (!rawFallback || !fallback) return null;
+  if (language === "zh") {
+    return target.translations?.zh?.[rawFallback]?.trim()
+      || target.translations?.zh?.[fallback]?.trim()
+      || null;
+  }
+  return fallback;
+}
