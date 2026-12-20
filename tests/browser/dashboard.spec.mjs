@@ -86,11 +86,22 @@ test('Inspect a task, statistics, charts and exported results',async({page})=>{
 
 test('An update can be loaded with session storage disabled',async({page},info)=>{
   await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('blocked')}}));
-  await page.route('**/release.json?*',route=>route.fulfill({json:{release:'f'.repeat(64)}}));
+  const releasePath='**/release.json?*';
+  const current=await (await page.request.get('/release.json')).json();
+  const next=current.release.startsWith('f')?'a'.repeat(64):'f'.repeat(64);
+  await page.route(releasePath,route=>route.fulfill({json:{release:next}}));
   await page.goto('/');
   const button=page.getByRole('button',{name:info.project.metadata.language==='zh'?'刷新查看最新结果':'Refresh to see updated results'});
   await expect(button).toBeVisible();
-  await Promise.all([page.waitForEvent('load'),button.click()]);
+  await page.unroute(releasePath);
+  const [checked]=await Promise.all([
+    page.waitForResponse(releasePath),page.waitForEvent('load'),button.click()
+  ]);
+  expect((await checked.json()).release).toBe(current.release);
+  await expect(page.locator('.article-card').first()).toBeVisible();
+  await expect(button).toBeHidden();
+  await page.locator('.overview-primary').click();
+  await expect(page.locator('body')).toContainText(scores.miniwob);
 });
 
 test('Back and Forward restore the selected benchmark and track',async({page},info)=>{
@@ -127,3 +138,15 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
     }
   });
 }
+
+test('Empty track and benchmark parameters return to the home view',async({page},info)=>{
+  for(const query of ['?track=','?benchmark=']){
+    await page.goto('/'+query);
+    await expect(page.locator('.article-card').first()).toBeVisible();
+    if(info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+    await page.locator('.nav-track a[href*="track="]').last().click();
+    await expect(page.locator('.nav-track a[aria-current="page"]')).toHaveCount(1);
+    await page.goBack();
+    await expect(page.locator('.article-card').first()).toBeVisible();
+  }
+});

@@ -80,7 +80,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
     setMenuOpen(false);
     setError("");
     setCatalog(null);
-    setLoading(params.has("benchmark") || params.has("track"));
+    setLoading(Boolean(params.get("benchmark") || params.get("track")));
     setDestination(params);
   }
 
