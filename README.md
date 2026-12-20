@@ -10,7 +10,7 @@ OStone compares desktop agents on browser tasks and spoken interruptions. The [l
 
 ## Local preview
 
-Use Node.js 22.13 or newer and Chrome.
+Use Node.js 22.13 or newer and Chrome. For reports served under `/studies/`, set `OSTONE_PYTHON` to the Python interpreter with the OStone controller installed. The default is `../ostone/.venv/controller/bin/python`. The build verifies each evidence file and renders both languages locally.
 
 ```sh
 npm ci

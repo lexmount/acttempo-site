@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+const articles = JSON.parse(readFileSync("web/out/results/reports.json")).length;
 import { test, expect } from '@playwright/test';
 
-test('Open both paired studies in the selected language', async ({page}, info)=>{
+test('Open every paired study in the selected language', async ({page}, info)=>{
   const {language} = info.project.metadata;
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
@@ -8,10 +10,29 @@ test('Open both paired studies in the selected language', async ({page}, info)=>
   await page.addInitScript(lang=>localStorage.setItem('ostone-language',lang),language);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang',language);
-  await expect(page.locator('.article-card')).toHaveCount(2);
-  await expect(page.locator('.article-card h3 a').first()).toHaveAttribute('hreflang',language);
+  const seen = new Set();
+  await expect(page.locator('.article-card').first()).toBeVisible();
+  if (info.project.name.startsWith('phone')) await expect(page.locator('.article-grid')).toHaveAttribute('data-page-size','2');
+  while (seen.size < articles) {
+    const before = seen.size;
+    for (const card of await page.locator('.article-card').all()) {
+      const link=card.locator('h3 a');
+      await expect(link).toHaveAttribute('hreflang',language);
+      seen.add(await card.getAttribute('data-report'));
+      const url=await link.getAttribute('href');
+      if (url.startsWith('/studies/')) {
+        const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+        await expect(detail.locator('body')).toContainText('Skydive');
+        await expect(detail.locator('body')).toContainText('Freefall');
+        await detail.close();
+      }
+    }
+    expect(seen.size).toBeGreaterThan(before);
+    if (seen.size < articles) await page.locator('.report-pagination button').last().click();
+  }
+  expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('OStone');
-  for(const [id,score] of [['miniwob','86.9%'],['cekura','88.1%']]){
+  for(const [id,score] of [['miniwob','86.9%'],['cekura','88.1%'],['full-duplex-bench','95.4%'],['macosworld','76.2%'],['full-duplex-audio','99.75%']]){
     await page.goto('/?benchmark='+id);
     await expect(page.locator('body')).toContainText(score,{timeout:5000});
     for(const product of ['Skydive','Freefall'])await expect(page.locator('body')).toContainText(product);

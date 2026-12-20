@@ -27,6 +27,7 @@ export default function Analytics({ page, catalog, snapshots }: {
     const links = new Map<string, { id: string; title: string }>();
     if (catalog) for (const language of ["en", "zh"] as const) {
       for (const report of evaluationReports(catalog, snapshots, undefined, language)) {
+        if (report.href.startsWith("/")) continue;
         const url = new URL(report.href);
         links.set(url.origin + url.pathname, { id: report.source, title: report.title });
       }

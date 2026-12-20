@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { parse } from "parse5";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -43,6 +44,16 @@ async function main() {
   // Keep existing evidence links and the diagnostic archive available.
   for (const file of ["archive.html", "pilots.json", "screens", "sine.jpg", "actions.json", "standalone.json", "navigation.json"]) {
     await cp(new URL("../out/" + file, import.meta.url), new URL(file, root), { recursive: true });
+  }
+  const metadata = JSON.parse(await readFile(new URL("../reports/metadata.json", import.meta.url), "utf8"));
+  for (const [id, report] of Object.entries(metadata.reports)) {
+    if (!report.urls?.en?.startsWith("/studies/")) continue;
+    assert.match(id, /^[a-z-]+$/);
+    for (const lang of ["en", "zh"]) assert.equal(report.urls[lang], `/studies/${id}/${lang}/index.html`);
+    const source = fileURLToPath(new URL(`../results/${id}.json`, import.meta.url));
+    assert.equal(createHash("sha256").update(await readFile(source)).digest("hex"), report.evidenceSha256);
+    const python = process.env.OSTONE_PYTHON ?? fileURLToPath(new URL("../../ostone/.venv/controller/bin/python", import.meta.url));
+    execFileSync(python, ["-I", "-m", "ostone.paired", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
   }
   const files = await readdir(root, { recursive: true });
   const hashes = new Set();

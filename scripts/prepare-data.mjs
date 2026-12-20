@@ -142,7 +142,8 @@ export function validateCatalog(catalog) {
   for (const benchmark of catalog.benchmarks) {
     if (!catalog.tracks.some(track => track.id === benchmark.trackId)) throw new Error("Unknown benchmark track");
     if (![benchmark.name, benchmark.datasetName, benchmark.description, benchmark.providerLabel].every(value => typeof value === "string" && value)) throw new Error("Missing benchmark information");
-    if (![benchmark.datasetUrl, benchmark.reportUrl].every(httpsUrl)) throw new Error("Missing or invalid benchmark resource URL");
+    const preview = /^\/studies\/[a-z-]+\/en\/index\.html$/.test(benchmark.reportUrl);
+    if (!httpsUrl(benchmark.datasetUrl) || (!preview && !httpsUrl(benchmark.reportUrl))) throw new Error("Missing or invalid benchmark resource URL");
     if (benchmark.datasetUrl === benchmark.reportUrl) throw new Error("Dataset and report must have separate URLs");
     if (new URL(benchmark.datasetUrl).pathname.split("/").filter(Boolean).at(-1) !== benchmark.datasetName) throw new Error("Dataset name must match its URL");
     if (benchmark.releaseTransitions !== undefined) {
@@ -230,8 +231,12 @@ export async function loadStudies(directory, catalog, metadata) {
   for (const [id, source, file] of [
     ["miniwob", "miniwob-standalone", "standalone.json"],
     ["cekura", "cekura-action", "actions.json"],
+    ["full-duplex-bench", "fdb-action", "fdb-action.json"],
+    ["macosworld", "mac-desktop", "mac-desktop.json"],
+    ["full-duplex-audio", "fdb-acoustic", "fdb-acoustic.json"],
   ]) {
     const study = metadata.reports[source];
+    if (!study && !catalog.benchmarks.some(item => item.id === id)) continue;
     const raw = await readFile(path.join(directory, file));
     const info = catalog.benchmarks.find(item => item.id === id);
     assert.deepEqual(study.benchmarkIds, [id]);
@@ -243,8 +248,63 @@ export async function loadStudies(directory, catalog, metadata) {
         group: r.arm === "typed" ? "typed" : "spoken",
         skydive: r.sky === 1, freefall: r.done && r.free === 1,
       });
+    } else if (id === "full-duplex-audio") {
+      assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
+      const { edition, rows } = JSON.parse(raw);
+      assert.equal(edition, "fdb-acoustic-1");
+      assert.equal(info.definitions[0].rankable, false);
+      const expected = new Set();
+      for (const arm of ["user_interruption", "synthetic_user_interruption"])
+        for (let i=1; i<=200; i++) expected.add(arm+"/"+i);
+      for (const row of rows) {
+        assert(expected.delete(row.arm+"/"+row.id));
+        assert.equal(row.stop_ms !== null, row.status === "matched");
+        samples.push({group: row.arm === "user_interruption" ? "human" : "synthetic",
+          skydive: row.sky_active, freefall: row.free_active});
+      }
+      assert.equal(expected.size, 0);
+    } else if (id === "macosworld") {
+      assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
+      const { tasks, inventories, runs, edition } = JSON.parse(raw);
+      assert.equal(edition,"macosworld-1");
+      assert.equal(Object.keys(tasks).length,231);
+      const keys=new Set();
+      for (const line of Object.values(inventories).flatMap(s => s.trim().split("\n"))) {
+        const [file, digest] = line.split("\t");
+        const key = path.basename(file, ".json");
+        assert(!keys.has(key));
+        keys.add(key);
+        assert.equal(createHash("sha256").update(tasks[file]).digest("hex"), digest);
+        const sample = {group: file.split("/")[1]};
+        for (const product of ["skydive", "freefall"]) {
+          const trial = runs[product][key];
+          assert.equal(trial.id, key);
+          assert.equal(trial.profile.product, product);
+          assert.equal(trial.task, digest);
+          assert([0,100].includes(trial.score));
+          sample[product] = trial.score === 100;
+        }
+        samples.push(sample);
+      }
+      assert.equal(keys.size,168);
+      for (const product of ["skydive","freefall"])
+        assert.deepEqual(new Set(Object.keys(runs[product])),keys);
     } else {
-      actionSection(raw, metadata);
+      if (id === "cekura") actionSection(raw, metadata);
+      else {
+        assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
+        const { edition, outcomes, runs } = JSON.parse(raw);
+        assert.equal(edition, "fdb-action-1");
+        const keys = Object.keys(outcomes).sort();
+        for (const product of ["freefall", "skydive"])
+          assert.deepEqual(Object.keys(runs[product]).sort(), keys);
+        for (const [prefix, count, kind] of [
+          ["user_interruption",200,"barge_in"],
+          ["synthetic_user_interruption",200,"barge_in"],
+          ["user_backchannel",98,"backchannel"],
+        ]) for (let i=1; i<=count; i++) assert.equal(outcomes[prefix+"-"+i].kind,kind);
+        assert.equal(keys.length,498);
+      }
       for (const r of Object.values(JSON.parse(raw).outcomes))
         samples.push({ ...r, group: r.kind === "barge_in" ? "stop" : "continue" });
     }

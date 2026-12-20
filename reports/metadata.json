@@ -72,6 +72,48 @@
       },
       "evidenceSha256": "6f0a25bca08c733c905e8875f48a355afe5bc05e147de5364d0341435c8c5cf1",
       "publishedAt": "2026-12-18T20:39:04+07:00"
+    },
+    "fdb-action": {
+      "title": "When should a computer agent stop clicking? · Full-Duplex-Bench",
+      "summary": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",
+      "benchmarkIds": [
+        "full-duplex-bench"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "/studies/fdb-action/en/index.html",
+        "zh": "/studies/fdb-action/zh/index.html"
+      },
+      "publishedAt": "2026-12-19T17:05:08+08:00",
+      "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212"
+    },
+    "fdb-acoustic": {
+      "title": "How quickly did playback stop?",
+      "summary": "Freefall had 248 verified stops. Skydive had no detectable playback. The table shows output detection, not interruption success.",
+      "benchmarkIds": [
+        "full-duplex-audio"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "/studies/fdb-acoustic/en/index.html",
+        "zh": "/studies/fdb-acoustic/zh/index.html"
+      },
+      "publishedAt": "2026-12-19T21:23:04+08:00",
+      "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed"
+    },
+    "mac-desktop": {
+      "title": "How agents handled 168 tasks on a Mac",
+      "summary": "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.",
+      "benchmarkIds": [
+        "macosworld"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "/studies/mac-desktop/en/index.html",
+        "zh": "/studies/mac-desktop/zh/index.html"
+      },
+      "publishedAt": "2026-12-20T02:05:26+08:00",
+      "evidenceSha256": "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373"
     }
   },
   "evaluations": {}
