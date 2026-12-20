@@ -37,3 +37,4 @@ jobs:
       - run: npm run test:browser
         env:
           PLAYWRIGHT_CHANNEL: chrome
+          VERIFY_YOURS: "1"

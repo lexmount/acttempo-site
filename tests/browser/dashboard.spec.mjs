@@ -46,6 +46,8 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   for(const [id,score] of Object.entries(scores)){
     await page.goto('/?benchmark='+id);
     await expect(page.locator('body')).toContainText(score,{timeout:5000});
+    const selected=page.locator('.benchmark-navigation [aria-current="page"]');
+    await expect(selected).toHaveText(await page.locator('.benchmark-heading h1').innerText());
     if (id === 'cekura' || id === 'full-duplex-audio') {
       const link = page.locator('.benchmark-links a[download][href="/recordings.csv"]');
       await expect(link).toBeVisible();
@@ -75,6 +77,11 @@ test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await expect(page.locator('#charts')).toBeVisible();
   const bars=page.locator(".chart-switch button").last();
   await bars.click();
+  await expect(bars).toHaveAttribute("aria-pressed","true");
+  await page.locator('.benchmark-links a[href="#reports"]').click();
+  await expect(page).toHaveURL(/#reports$/);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/#reports$/);
   await expect(bars).toHaveAttribute("aria-pressed","true");
   const href=await page.locator('.download-link').getAttribute('href');
   const exportData=await (await page.request.get(href)).json();

@@ -66,7 +66,10 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const [showExample, setShowExample] = useState(false);
   const [moreMetrics, setMoreMetrics] = useState(false);
 
+  const activeQuery = useRef<string | null>(null);
   function restoreLocation() {
+    if (activeQuery.current === window.location.search) return;
+    activeQuery.current = window.location.search;
     const params = new URLSearchParams(window.location.search);
     normalizing.current = true;
     setEntries(null);
@@ -91,6 +94,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
 
   useEffect(() => {
     let active = true;
+    activeQuery.current = window.location.search;
     const params = new URLSearchParams(destination ?? window.location.search);
     if (home && !params.get("track") && !params.get("benchmark")) return;
     const controller = new AbortController();
@@ -174,6 +178,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
         if (normalizing.current) window.history.replaceState(null, "", url + window.location.hash);
         else window.history.pushState(null, "", url);
       }
+      activeQuery.current = window.location.search;
       normalizing.current = false;
     }
     if (overviewTrack) {
@@ -485,7 +490,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
               return <button key={bench.id} aria-current={active ? "page" : undefined} onClick={() => {
                 const target = bench.searchGroup ? track.benchmarks.find(candidate => candidate.searchGroup === bench.searchGroup && candidate.outputLayer === (details?.outputLayer ?? overviewLayer)) : bench;
                 chooseBenchmark(target?.id ?? bench.id);
-              }}>{bench.name}</button>;
+              }}>{t(bench.name)}</button>;
             })}
           </div>}</div>
       {(selection.benchmark || overviewTrack) && <header className="topbar">

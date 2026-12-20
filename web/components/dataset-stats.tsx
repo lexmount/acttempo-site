@@ -18,7 +18,7 @@ export default function DatasetStats({benchmark, edition, version, t}: Props) {
     </button>
     {open && <ResultDialog className="example-dialog dataset-stats" title={t("Dataset statistics")}
       closeLabel={t("Close statistics")} onClose={()=>setOpen(false)}>
-      <p>{benchmark.name} · {version}</p>
+      <p>{t(benchmark.name)} · {version}</p>
         <dl>
           <div><dt>{t(hasPages ? "Queries" : label)}</dt><dd data-count={benchmark.taskCount ?? "unknown"}>{benchmark.taskCount?.toLocaleString() ?? t("Not disclosed in the source")}</dd></div>
           {hasPages && <div><dt>{t("Pages")}</dt><dd>{pages}</dd></div>}
