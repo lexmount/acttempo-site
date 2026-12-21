@@ -5,6 +5,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import type { Language } from "../lib/i18n";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
 import { benchmarkHref, trackOverview } from "../lib/overview";
+import { ScoreRadar, sharedAxes } from "./score-radar";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -31,7 +32,7 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
           onClick={() => setMode("video")}
         >
           <Play size={13} fill="currentColor" />
-          {t(bench.sample.kind === "trace" ? "Replay" : "Video")}
+          {t("Video")}
         </button>
       </span>
       {mode && (
@@ -57,6 +58,8 @@ export function OverviewBars({
 }: Local & { catalog: Catalog; trackId?: string }) {
   const zh = language === "zh";
   const groups = trackOverview(catalog).filter((group) => !trackId || group.id === trackId);
+  const axes = trackId ? [] : sharedAxes(groups.flatMap(group => group.benchmarks));
+  const radar = axes.length >= 3;
   return (
     <section className="score-overview" aria-labelledby="overview-title">
       <div className="score-heading">
@@ -66,11 +69,14 @@ export function OverviewBars({
           <span>Freefall</span>
         </div>
       </div>
-      <p>
+      {radar ? <p>{t("The radar compares pass rates where both agents have scores. See verified stops separately below.")}</p> : <p>
         {zh
           ? "每对柱子比较同一组任务的通过率。语音停声单独展示，未检测到语音输出时没有停声分数。"
           : "Bars compare pass rates on matched tasks. The audio study measures verified stops. Without speech output, there is no stop rate."}
-      </p>
+      </p>}
+      <div className={radar ? "radar-layout" : undefined}>
+      {radar && <ScoreRadar axes={axes} t={t} />}
+      <div>
       {groups.map((group) => (
         <div className="score-group" key={group.id}>
           <h3>{t(group.name)}</h3>
@@ -114,6 +120,8 @@ export function OverviewBars({
           })}
         </div>
       ))}
+      </div>
+      </div>
     </section>
   );
 }

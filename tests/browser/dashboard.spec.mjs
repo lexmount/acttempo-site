@@ -271,3 +271,28 @@ test('The player uses the clip URL supplied by the catalog',async({page})=>{
   await page.locator('.score-row [data-sample="video"]').first().click();
   await expect(page.locator('dialog[open] video')).toHaveAttribute('src',/\?edition=2$/);
 });
+
+test('Home radar follows setup, compares shared scores and keeps one video label',async({page},info)=>{
+  const zh = info.project.metadata.language === 'zh';
+  await page.goto('/');
+  const overview = page.locator('.getting-started:has(#run-evaluation) + .score-overview');
+  const radar = overview.locator('.score-radar');
+  await expect(radar).toBeVisible();
+  await expect(radar.locator('a')).toHaveCount(4);
+  await expect(radar.locator('a[href*="full-duplex-audio"]')).toHaveCount(0);
+  for (const product of ['skydive','freefall']) {
+    const points = radar.locator('[data-series="'+product+'"] circle');
+    await expect(points).toHaveCount(4);
+    const rates = await overview.locator('[data-product="'+product+'"] b').allTextContents();
+    for (const [i,rate] of rates.slice(0,4).entries()) {
+      await expect(points.nth(i).locator('title')).toContainText(rate);
+    }
+  }
+  const label = zh ? '看视频' : 'Video';
+  await expect(overview.locator('[data-sample="video"]')).toHaveText(Array(5).fill(label));
+  await radar.locator('a[href*="macosworld"]').click();
+  await expect(page).toHaveURL(/benchmark=macosworld/);
+  await expect(page.locator('.benchmark-links [data-sample="video"]')).toHaveText(label);
+  await page.locator('.benchmark-links [data-sample="video"]').click();
+  await expect(page.locator('.clip-note')).toContainText(zh ? '实测数据回放' : 'Measured trace');
+});
