@@ -254,3 +254,15 @@ test('Track overview uses the catalog label and falls back to a generic rate',as
   const labels=page.locator('.score-row p');
   await expect(labels).toHaveText(['Custom metric',info.project.metadata.language==='zh'?'通过率':'Pass rate']);
 });
+
+test('The player uses the clip URL supplied by the catalog',async({page})=>{
+  await page.route('**/results/dashboard.json*',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    for(const {sample} of json.catalog.benchmarks) sample.url += '?edition=2';
+    await route.fulfill({response,json});
+  });
+  await page.goto('/?track=browser');
+  await page.locator('.score-row [data-sample="video"]').first().click();
+  await expect(page.locator('dialog[open] video')).toHaveAttribute('src',/\?edition=2$/);
+});

@@ -340,15 +340,17 @@ export async function prepareData({ write = true } = {}) {
   }
   if (write) await rm(outputRoot, {recursive:true, force:true});
   // Use the same evidence-bound clips and copy as the standalone reports.
+  const clipRoot = path.join(outputRoot, "examples");
+  const publicClipPath = path.relative(path.join(root, "web/public"), clipRoot).split(path.sep).join("/");
   const samples = JSON.parse(execFileSync(python, ["-I","-m","acttempo.showcase",
-    path.join(outputRoot,"examples"),...files.map(({report})=>report.source.sha256),
+    clipRoot,...files.map(({report})=>report.source.sha256),
     ...(write ? [] : ["--check"])],{encoding:"utf8"}));
   for (const {report} of files) {
     const sample=samples[report.source.sha256];
 
     const [bench]=report.benchmarks;
     const info=catalog.benchmarks.find(item=>item.id===bench.id);
-    if (sample) info.sample=sample;
+    if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
     info.overview=bench.providers.map(({id,name,counts})=>{
       if (bench.id!=="full-duplex-audio") return {id,name,...counts.overall};
       const data=report.performance[id];

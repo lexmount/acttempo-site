@@ -25,7 +25,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       <h3>{sample[language][0]}</h3>
       <p>{sample[language][1]}</p>
       <p className="clip-note">{t(sample.kind==="trace" ? "Measured trace · reconstructed view" : "Freefall recording · unscored")} · {zh?"无声":"Silent"} · {Math.ceil(sample.bytes/1000)} KB</p>
-      {watch ? <video key={sample.file} src={"/results/examples/"+sample.file} controls autoPlay muted playsInline aria-label={sample[language][0]} /> :
+      {watch ? <video key={sample.url} src={sample.url} controls autoPlay muted playsInline aria-label={sample[language][0]} /> :
         <button type="button" onClick={()=>setWatch(true)}>▶ {zh?"观看示例":"Watch example"}</button>}
       <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>
       <a href={benchmark.datasetUrl} target="_blank" rel="noreferrer">{t("Dataset")} ↗</a>
