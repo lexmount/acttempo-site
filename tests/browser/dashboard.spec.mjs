@@ -88,7 +88,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
 test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await page.goto('/');
   await page.locator('.track-card .example-open').first().click();
-  await expect(page.locator('dialog[open]')).toContainText('click-button');
+  await expect(page.locator('dialog[open]')).toContainText('ascending-numbers');
   await page.keyboard.press('Escape');
   await page.locator('.overview-primary').click();
   await page.locator('.stats-open').first().click();
@@ -208,6 +208,19 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await page.goto('/');
   const chart=page.locator('.score-overview');
   await expect(chart.locator('.score-group')).toHaveCount(2);
+  await expect(page.locator('.nav-track .track-name > span')).toHaveCount(0);
+  for (const row of await chart.locator('.score-row').all()) {
+    const cells = row.locator('.score-line');
+    const values = (await cells.allTextContents()).map(parseFloat);
+    const colors = await cells.evaluateAll(items => items.map(cell => getComputedStyle(cell).backgroundColor));
+    if (values.some(Number.isNaN) || values[0] === values[1]) {
+      expect(colors[0]).toBe(colors[1]);
+    } else {
+      const best = values.indexOf(Math.max(...values));
+      expect(colors[best]).not.toBe(colors[1-best]);
+      await expect(cells.nth(best).locator('b')).toHaveCSS('text-decoration-line', 'underline');
+    }
+  }
   await expect(chart.locator('table')).toHaveCount(1);
   await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall']);
   await expect(chart.locator('tbody [scope=row]')).toHaveCount(5);
@@ -230,7 +243,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
     await expect(card.locator('[data-sample]')).toHaveCount(1);
     const player=dialog.locator('video');
     await expect.poll(()=>player.evaluate(v=>v.currentTime),{timeout:12000}).toBeGreaterThan(0);
-    expect(await player.evaluate(v=>v.videoWidth)).toBe(900);
+    expect(await player.evaluate(v=>v.videoWidth)).toBeGreaterThanOrEqual(1440);
     expect(await player.evaluate(v=>v.muted || v.volume===0)).toBe(false);
     await expect.poll(()=>player.evaluate(v=>v.webkitAudioDecodedByteCount)).toBeGreaterThan(0);
     const clip = await player.evaluate(v=>v.currentSrc);
@@ -332,7 +345,7 @@ test('Home radar follows setup, compares shared scores and keeps one video label
   await expect(page).toHaveURL(/benchmark=macosworld/);
   await expect(page.locator('.benchmark-links [data-sample="example"]')).toHaveText(label);
   await page.locator('.benchmark-links [data-sample="example"]').click();
-  await expect(page.locator('.clip-note')).toContainText(zh ? '共用音轨' : 'soundtrack');
+  await expect(page.locator('.clip-note')).toContainText(zh ? '独立补录' : 'Recorded separately');
 });
 
 test('A failed clip can be retried in place',async({page})=>{

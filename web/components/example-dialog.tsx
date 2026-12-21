@@ -6,7 +6,7 @@ import ResultDialog from "./result-dialog";
 import type { BenchmarkInfo } from "../lib/results";
 
 // Pages can return HTTP 200 for byte ranges. Each published clip is at most
-// 500 KB, so a local object URL gives the player a complete seekable source.
+// 2 MB, so a local object URL gives the player a complete seekable source.
 function ComparisonVideo({ url, title, zh }: { url: string; title: string; zh: boolean }) {
   const [src, setSrc] = useState("");
   const [failed, setFailed] = useState(false);
@@ -61,7 +61,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       <span className="clip-id">{sample.task}</span>
       <h3>{sample[language][0]}</h3>
       <p>{sample[language][1]}</p>
-      <p className="clip-note">{zh ? "按时间记录重建画面。切换视图不改变共用音轨。" : "Reconstructed timeline. Changing the view keeps the same soundtrack."} · {Math.ceil(sample.bytes/1000)} KB</p>
+      <p className="clip-note">{zh ? "独立补录，不计入榜单。左声道为 Skydive，右声道为 Freefall。" : "Recorded separately from scored runs. Skydive is on the left channel and Freefall on the right."} · {Math.ceil(sample.bytes/1000)} KB</p>
       <fieldset className="clip-views" key={sample.url}>
         <legend className="sr-only">{zh ? "画面" : "View"}</legend>
         {[zh ? "并排" : "Both", "Skydive", "Freefall"].map((view,index) =>

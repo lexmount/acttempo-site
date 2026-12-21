@@ -5,7 +5,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import type { Language } from "../lib/i18n";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
 import { benchmarkHref, trackOverview } from "../lib/overview";
-import { ScoreRadar, sharedAxes } from "./score-radar";
+import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
 import ExampleDialog from "./example-dialog";
 
@@ -101,15 +101,20 @@ export function OverviewBars({
                     </p>
                   </th>
                   {Array.from(products.keys(), id => {
-                    const score = bench.overview?.find(item => item.id === id);
-                    const pct = score && score.count !== null && score.total ? score.count * 100 / score.total : null;
+                    const value = rate(bench, id);
+                    const pct = value === null ? null : value * 100;
+                    const leads = value !== null && products.size > 1 && [...products.keys()].every(other => {
+                      if (other === id) return true;
+                      const peer = rate(bench, other);
+                      return peer !== null && value > peer;
+                    });
                     return (
-                      <td key={id} data-product={id} className="score-line">
+                      <td key={id} data-product={id} className="score-line" data-leading={leads || undefined}>
                         {pct === null ? (
                           <span className="score-na">{zh ? "不适用" : "N/A"}</span>
                         ) : (
                           <>
-                            <b>{pct.toFixed(1)}%</b>
+                            <b aria-label={leads ? (zh ? "领先" : "Highest") + " " + pct.toFixed(1) + "%" : undefined}>{pct.toFixed(1)}%</b>
                             {!radar && <span className="score-track">
                               <span style={{ width: pct + "%" }} />
                             </span>}
