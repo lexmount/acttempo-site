@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpenText, Bot, CircleDashed, Clipboard, FileJson2, Globe2, Layers3, MousePointerClick, Star } from "lucide-react";
 import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, navigationGroups, trackOverview } from "../lib/overview";
 import ExampleDialog from "./example-dialog";
+import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
@@ -88,6 +89,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{t("Reports")}</dt><dd>{evaluationReports(catalog, snapshots).length}</dd></div>
       </dl>
     </section>
+    <OverviewBars catalog={catalog} t={t} language={language}/>
     <section className="getting-started" aria-label={t("Get started")}>
       <article id="run-evaluation" className="getting-started-card">
         <Bot size={23} aria-hidden="true" />
@@ -114,7 +116,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         const Icon = TRACK_ICONS[track.id] ?? Layers3;
         const landing = track.benchmarks[0];
         if (!landing) return null;
-        const exampleBenchmarks = track.benchmarks.filter(item => item.example);
+        const exampleBenchmarks = track.benchmarks.filter(item => item.sample || item.example);
         return <div key={track.id} className="track-card" data-track={track.id}>
           <span className="track-group-label">{t(track.groupName)}</span>
           <h3><a href={track.overview ? trackHref(track.id) : benchmarkHref(landing.id)}><Icon size={18} aria-hidden="true" />{t(track.name)}<ArrowRight size={15} aria-hidden="true" /></a></h3>
@@ -131,7 +133,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       {navigationGroups(catalog).filter(group => group.upcoming.length > 0).map(group => <div key={group.id} className="track-card upcoming-track"><span className="track-group-label">{t(group.name)}</span><h3><CircleDashed size={18} aria-hidden="true" />{group.upcoming.map(item => t(item.name)).join(" · ")}</h3><span className="upcoming-badge">{t("Coming soon")}</span><p>{t("Benchmarks are in development. Stay tuned.")}</p></div>)}
       </div>
     </section>
-    {exampleTrack && <ExampleDialog key={exampleTrack.id} title={exampleTrack.name} description={exampleTrack.description} benchmarks={exampleTrack.benchmarks.filter(item => item.example)} onClose={() => setExampleTrack(null)} t={t} />}
+    {exampleTrack && <ExampleDialog key={exampleTrack.id} language={language} title={exampleTrack.name} description={exampleTrack.description} benchmarks={exampleTrack.benchmarks.filter(item => item.sample || item.example)} onClose={() => setExampleTrack(null)} t={t} />}
     <EvaluationReports catalog={catalog} snapshots={snapshots} t={t} language={language} />
   </div>;
 }

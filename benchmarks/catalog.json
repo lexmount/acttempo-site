@@ -56,7 +56,7 @@
     },
     {
       "id": "interruption",
-      "name": "Action interruption",
+      "name": "Speech and action interruption",
       "description": "Compare action responses, audio output and stop latency.",
       "groupId": "interruption",
       "overview": {}
@@ -458,7 +458,8 @@
       "Computer use": "电脑操作",
       "Voice interaction": "语音交互",
       "Browser tasks": "浏览器任务",
-      "Action interruption": "操作打断",
+      "Speech and action interruption": "语音与操作打断",
+      "Full-Duplex-Bench · Actions": "Full-Duplex-Bench · 操作",
       "Full credit": "满分率",
       "Typed": "文字",
       "Spoken": "语音",

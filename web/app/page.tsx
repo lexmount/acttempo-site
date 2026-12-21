@@ -4,7 +4,7 @@ import type { Catalog, ReportFile } from "../lib/results";
 import metadata from "../../reports/metadata.json";
 import Dashboard from "../components/dashboard";
 
-// Export a navigable home page without shipping scores or past editions in HTML.
+// Export a navigable home page with aggregate counts only, without past editions or trial rows in HTML.
 export default function Page() {
   const source: Catalog = JSON.parse(readFileSync("public/benchmarks/catalog.json", "utf8"));
   const files: ReportFile[] = JSON.parse(readFileSync("public/results/reports.json", "utf8"));

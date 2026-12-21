@@ -200,3 +200,43 @@ test('Audio-only reference prices appear only with measured input',async({page})
     else await expect(panel).not.toContainText('$');
   }
 });
+
+test('Overview compares matched outcomes and loads each example only on demand',async({page},info)=>{
+  test.setTimeout(60000);
+  const media=[];
+  page.on('request',r=>{if(r.url().includes('.mp4')) media.push(r.url())});
+  await page.goto('/');
+  const chart=page.locator('.score-overview');
+  await expect(chart.locator('.score-group')).toHaveCount(2);
+  await expect(chart.locator('article')).toHaveCount(5);
+  await expect(chart.locator('table')).toHaveCount(0);
+  await expect(chart.locator('[data-benchmark="miniwob"]')).toContainText('226/260');
+  await expect(chart.locator('[data-benchmark="macosworld"]')).toContainText('128/168');
+  const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
+  await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
+  await expect(audio.locator('[data-product="freefall"]')).toContainText("62.0%");
+  expect(media).toEqual([]);
+  for(const {id} of cases){
+    const card=chart.locator('[data-benchmark="'+id+'"]');
+    await card.locator('[data-sample="example"]').click();
+    const dialog=page.locator('dialog[open]');
+    await expect(dialog.locator('.clip-id')).toBeVisible();
+    await expect(dialog.locator('video')).toHaveCount(0);
+    await dialog.locator('.clip-content button').click();
+    const player=dialog.locator('video');
+    await expect.poll(()=>player.evaluate(v=>v.currentTime),{timeout:12000}).toBeGreaterThan(0);
+    expect(await player.evaluate(v=>v.videoWidth)).toBe(900);
+    expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('video')).toHaveCount(0);
+  }
+  expect(new Set(media).size).toBe(5);
+  await page.goto('/?track=interruption');
+  await expect(chart.locator('article')).toHaveCount(3);
+  await chart.locator('article a').first().click();
+  await page.locator('.benchmark-links [data-sample="video"]').click();
+  await expect(page.locator('dialog[open] video')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.benchmark-links [data-sample="example"]').click();
+  await expect(page.locator('.clip-content h3')).toContainText(info.project.name.endsWith('zh')?'？':'?');
+});
