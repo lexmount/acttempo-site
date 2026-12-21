@@ -2,11 +2,11 @@ import reportMetadata from "../../reports/metadata.json";
 import type { Language } from "./i18n.ts";
 import type { BenchmarkInfo, Catalog, Snapshot } from "./results.ts";
 
-export const DATASETS_URL = "https://github.com/lexmount/acttempo-site/blob/main/benchmarks/catalog.json";
+export const DATASETS_URL = "https://github.com/lexmount/acttempo#prepare-a-new-live-run";
 
 export const WEBSTONE_REPOSITORY_URL = "https://github.com/lexmount/acttempo";
 export const FEEDBACK_URL = "https://github.com/lexmount/acttempo-site/issues";
-export const EVALUATION_URL = WEBSTONE_REPOSITORY_URL + "#run-a-paired-browser-evaluation";
+export const EVALUATION_URL = WEBSTONE_REPOSITORY_URL + "#reproduce-the-published-comparison";
 export const EVALUATION_SKILL = "https://github.com/lexmount/acttempo/blob/main/.agents/skills/acttempo/SKILL.md";
 
 export const SUBMISSION_URL = "https://github.com/lexmount/acttempo-site#for-agents";

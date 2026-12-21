@@ -36,7 +36,7 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
   const comparableRows=ordered.filter(row=>coverage(row,chartColumns)>0);
   const byId = new Map(profile.providers.map(provider=>[provider.id,provider]));
   const providers = comparableRows.flatMap(row=>byId.get(row.id) ?? []);
-  const colors = Object.fromEntries([...rows].sort((a,b)=>a.id.localeCompare(b.id)).map((row,i)=>[row.id,methodColor(i)]));
+  const colors = Object.fromEntries([...rows].sort((a,b)=>a.id.localeCompare(b.id)).map((row,i)=>[row.id,methodColor(i,row.id)]));
   const product=rows.find(row=>row.id===selected);
   return <>
     <ResultsTable caption={`${t(comparison.track.name)} ${t('Overview')}`} rows={ordered} columns={columns.map((col):TableColumn<ComparisonRow>=>({

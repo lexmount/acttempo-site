@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpenText, Bot, CircleDashed, Clipboard, FileJson2, Globe2, Layers3, MousePointerClick, Star } from "lucide-react";
-import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, navigationGroups, trackOverview } from "../lib/overview";
-import ExampleDialog from "./example-dialog";
+import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Globe2, MousePointerClick, Star } from "lucide-react";
+import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
@@ -65,23 +64,23 @@ export function EvaluationReports({ catalog, snapshots, t, current, language = "
 
 export default function Home({ catalog, snapshots, t, language = "en" }: Props) {
   const tracks = trackOverview(catalog);
-  const [exampleTrack, setExampleTrack] = useState<(typeof tracks)[number] | null>(null);
   const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size;
-  const maxBenchmarks = Math.max(1, ...tracks.map(track => track.benchmarks.length));
-  const firstBenchmark = tracks.flatMap(track => track.benchmarks)[0];
   const evaluationPrompt = t("Install and use the ActTempo evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
   const submissionPrompt = t("Install the ActTempo submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/acttempo-site.").replace("{skill}", SUBMISSION_SKILL);
 
   return <div className="overview">
     <section className="overview-hero">
       <div>
-        <div className="overview-brand"><h1>ActTempo</h1><span className="brand-sound">ACT TEM-poh · /ækt ˈtem.poʊ/</span></div>
-        <p>{language === "zh" ? "Act 指行动，Tempo 指节奏。我们测量代理操作屏幕有多快，听到新指令后多久能调整动作。" : "Act means taking action. Tempo is the pace. How fast does an agent work on screen, and how quickly can it change course when you speak?"}</p>
+        <h1>ActTempo</h1>
+        <p>{t("Compare how agents complete computer tasks and respond when you interrupt them.")}</p>
         <div className="overview-actions">
-          {firstBenchmark && <a href={benchmarkHref(firstBenchmark.id)} className="overview-primary">{t("Explore leaderboards")} <ArrowRight size={17} aria-hidden="true" /></a>}
-          <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")} <ArrowUpRight size={14} aria-hidden="true" /></a>
+          <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
+          <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")}</a>
         </div>
-        <p className="overview-feedback">{t("If ActTempo helps, give it a star.")} <a href={FEEDBACK_URL} target="_blank" rel="noreferrer">{t("Report bugs or request features on GitHub")}</a></p>
+        <details className="brand-note">
+          <summary>{t("About the name")}</summary>
+          <p><span lang="en" className="brand-sound">ACT TEM-poh · /ækt ˈtem.poʊ/</span> {t("Act refers to what an agent does. Tempo is how fast it responds.")}</p>
+        </details>
       </div>
       <dl className="overview-stats">
         <div><dt>{t("Tracks")}</dt><dd>{tracks.length}</dd></div>
@@ -103,38 +102,15 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div className="getting-started-actions"><AgentPrompt id="submission-prompt" prompt={submissionPrompt} t={t} /><a href={SUBMISSION_URL} target="_blank" rel="noreferrer">acttempo-site <ArrowUpRight size={14} aria-hidden="true" /></a></div>
       </article>
       <article className="getting-started-card">
-        <img src="/huggingface.svg" width={25} height={25} alt="" aria-hidden="true" />
+        <Database size={23} aria-hidden="true" />
         <h2>{t("Get datasets")}</h2>
-        <p>{t("Browse the dataset cards, tasks and reference data.")}</p>
-        <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Datasets")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
+        <p>{t("Download the original tasks and verify the audio files.")}</p>
+        <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Get instructions")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </article>
     </section>
     <OverviewBars catalog={catalog} t={t} language={language}/>
-    <section className="track-overview" aria-labelledby="track-overview-heading">
-      <h2 id="track-overview-heading">{t("Explore by track")}</h2>
-      <div className="track-overview-grid">{tracks.map(track => {
-        const Icon = TRACK_ICONS[track.id] ?? Layers3;
-        const landing = track.benchmarks[0];
-        if (!landing) return null;
-        const exampleBenchmarks = track.benchmarks.filter(item => item.sample || item.example);
-        return <div key={track.id} className="track-card" data-track={track.id}>
-          <span className="track-group-label">{t(track.groupName)}</span>
-          <h3><a href={track.overview ? trackHref(track.id) : benchmarkHref(landing.id)}><Icon size={18} aria-hidden="true" />{t(track.name)}<ArrowRight size={15} aria-hidden="true" /></a></h3>
-          <p className="track-description">{t(track.description)}</p>
-          {exampleBenchmarks.length > 0 && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setExampleTrack(track)}>{language === "zh" ? "看示例" : "Watch example"}</button>}
-          <div className="track-volume" aria-label={`${track.benchmarks.length} ${t("Benchmarks")}`}>
-            {Array.from({ length: maxBenchmarks }, (_, index) => <span key={index} className={index < track.benchmarks.length ? "filled" : ""} aria-hidden="true" />)}
-          </div>
-          <p className="track-volume-label">{track.benchmarks.length} {t("benchmarks")}</p>
-          <ul className="track-benchmark-list" tabIndex={0} aria-label={`${track.name} ${t("Benchmarks")}`}>{track.benchmarks.map(benchmark => <li key={benchmark.id}><a href={benchmarkHref(benchmark.id)}>{t(benchmark.name)} <ArrowRight size={12} aria-hidden="true" /></a></li>)}</ul>
-          {track.benchmarks.length>2&&<details className="track-list-expand"><summary>{t("Show all benchmarks")}</summary><ul>{track.benchmarks.map(benchmark=><li key={benchmark.id}><a href={benchmarkHref(benchmark.id)}>{t(benchmark.name)} <ArrowRight size={12} aria-hidden="true" /></a></li>)}</ul></details>}
-        </div>;
-      })}
-      {navigationGroups(catalog).filter(group => group.upcoming.length > 0).map(group => <div key={group.id} className="track-card upcoming-track"><span className="track-group-label">{t(group.name)}</span><h3><CircleDashed size={18} aria-hidden="true" />{group.upcoming.map(item => t(item.name)).join(" · ")}</h3><span className="upcoming-badge">{t("Coming soon")}</span><p>{t("Benchmarks are in development. Stay tuned.")}</p></div>)}
-      </div>
-    </section>
-    {exampleTrack && <ExampleDialog key={exampleTrack.id} language={language} title={exampleTrack.name} description={exampleTrack.description} benchmarks={exampleTrack.benchmarks.filter(item => item.sample || item.example)} onClose={() => setExampleTrack(null)} t={t} />}
     <EvaluationReports catalog={catalog} snapshots={snapshots} t={t} language={language} />
+    <p className="overview-feedback"><a href={FEEDBACK_URL} target="_blank" rel="noreferrer">{t("Report bugs or request features on GitHub")} <ArrowUpRight size={13} aria-hidden="true" /></a></p>
   </div>;
 }
 

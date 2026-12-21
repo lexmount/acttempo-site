@@ -87,10 +87,10 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
 
 test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await page.goto('/');
-  await page.locator('.track-card .example-open').first().click();
+  await page.locator('.score-row [data-sample]').first().click();
   await expect(page.locator('dialog[open]')).toContainText('ascending-numbers');
   await page.keyboard.press('Escape');
-  await page.locator('.overview-primary').click();
+  await page.locator('.score-row a[href*="benchmark=miniwob"]').click();
   await page.locator('.stats-open').first().click();
   await expect(page.locator('dialog[open] dd[data-count]')).toHaveText(String(counts[0][0][0][1]));
   await page.keyboard.press('Escape');
@@ -131,7 +131,7 @@ test('An update can be loaded with session storage disabled',async({page},info)=
   expect((await checked.json()).release).toBe(current.release);
   await expect(page.locator('.article-card').first()).toBeVisible();
   await expect(button).toBeHidden();
-  await page.locator('.overview-primary').click();
+  await page.locator('.score-row a[href*="benchmark=miniwob"]').click();
   await expect(page.locator('body')).toContainText(scores.miniwob);
 });
 
@@ -208,7 +208,8 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await page.goto('/');
   const chart=page.locator('.score-overview');
   await expect(chart.locator('.score-group')).toHaveCount(2);
-  await expect(page.locator('.nav-track .track-name > span')).toHaveCount(0);
+  await expect(page.locator('.track-overview')).toHaveCount(0);
+  await expect(chart.locator('th[scope=rowgroup] a')).toHaveCount(2);
   for (const row of await chart.locator('.score-row').all()) {
     const cells = row.locator('.score-line');
     const values = (await cells.allTextContents()).map(parseFloat);
@@ -338,6 +339,9 @@ test('Home radar follows setup, compares shared scores and keeps one video label
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
+  await expect(page.locator('.brand-sound')).toBeHidden();
+  await page.locator('.brand-note summary').click();
+  await expect(page.locator('.brand-sound')).toBeVisible();
   await expect(page.locator('.brand-sound')).toContainText('ACT TEM-poh');
   const label = zh ? '看示例' : 'Watch example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(5).fill(label));
@@ -356,4 +360,26 @@ test('A failed clip can be retried in place',async({page})=>{
   await dialog.locator('[role="alert"] button').click();
   await expect(dialog.locator('video')).toBeVisible({timeout:15000});
   await expect(dialog.locator('[role="alert"]')).toHaveCount(0);
+});
+
+test('Home links directly to the comparison and both described tracks', async ({page}, info) => {
+  await page.goto('/');
+  if (info.project.name.startsWith('phone')) {
+    await page.locator('.mobile-menu').click();
+    await page.locator('.menu-close').click();
+    await expect(page.locator('.mobile-menu')).toBeFocused();
+  }
+  await page.locator('.overview-primary').click();
+  await expect(page.locator('#overview-title')).toBeInViewport();
+  for (const id of ['browser', 'interruption']) {
+    await page.locator(`.score-group a[href*="track=${id}"]`).click();
+    await expect(page.locator('.track-results')).toBeVisible();
+    if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+    await expect(page.locator('.topbar .benchmark-description')).toBeVisible();
+    const hint = page.locator('.nav-track [aria-current="page"] .track-name > span');
+    await expect(hint).toBeVisible();
+    await expect(hint).toHaveText(/\S/);
+    await page.goBack();
+    await expect(page.locator('#overview-title')).toBeVisible();
+  }
 });
