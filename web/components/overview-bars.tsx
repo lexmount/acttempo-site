@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import type { Language } from "../lib/i18n";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
@@ -12,6 +12,8 @@ type Local = { language: Language; t: (text: string) => string };
 
 export function SampleButtons({ bench, language, t }: Local & { bench: BenchmarkInfo }) {
   const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const zh = language === "zh";
   if (!bench.sample) return null;
   return (
@@ -20,6 +22,7 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
         <button
           title={t(bench.name)}
           data-sample="example"
+          disabled={!ready}
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >

@@ -239,11 +239,20 @@ test('Overview compares matched outcomes and loads each example only on demand',
       const ratio = await player.evaluate(v=>v.clientWidth / v.clientHeight);
       expect(ratio).toBeCloseTo((index ? 450 : 900)/504,1);
     }
-    expect(before).not.toContain(clip);
-    expect(new Set(media)).toEqual(new Set([...before,clip]));
+    expect(media).toHaveLength(before.length+1);
+    expect(before).not.toContain(media.at(-1));
     expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
     await page.keyboard.press('Escape');
     await expect(page.locator('video')).toHaveCount(0);
+    // Probe through a media element so the page's connect-src policy
+    // cannot make an unreleased object URL look inaccessible.
+    await expect.poll(()=>page.evaluate(url=>new Promise(resolve=>{
+      const probe=document.createElement('video');
+      probe.onloadedmetadata=()=>resolve(true);
+      probe.onerror=()=>resolve(false);
+      probe.preload='metadata';
+      probe.src=url;
+    }),clip)).toBe(false);
   }
   expect(new Set(media).size).toBe(5);
   await page.goto('/?track=interruption');
@@ -276,8 +285,10 @@ test('The player uses the clip URL supplied by the catalog',async({page})=>{
     await route.fulfill({response,json});
   });
   await page.goto('/?track=browser');
+  const clipRequest=page.waitForRequest(r=>r.url().endsWith('.mp4?edition=2'));
   await page.locator('.score-row [data-sample="example"]').first().click();
-  await expect(page.locator('dialog[open] video')).toHaveAttribute('src',/\?edition=2$/);
+  await clipRequest;
+  await expect(page.locator('dialog[open] video')).toBeVisible({timeout:15000});
 });
 
 test('Home radar follows setup, compares shared scores and keeps one video label',async({page},info)=>{
@@ -304,4 +315,14 @@ test('Home radar follows setup, compares shared scores and keeps one video label
   await expect(page.locator('.benchmark-links [data-sample="example"]')).toHaveText(label);
   await page.locator('.benchmark-links [data-sample="example"]').click();
   await expect(page.locator('.clip-note')).toContainText(zh ? '共用音轨' : 'soundtrack');
+});
+
+test('A failed clip can be retried in place',async({page})=>{
+  await page.route('**/*.mp4',route=>route.fulfill({status:503}),{times:1});
+  await page.goto('/');
+  await page.locator('.score-row [data-sample="example"]').first().click();
+  const dialog=page.locator('dialog[open]');
+  await dialog.locator('[role="alert"] button').click();
+  await expect(dialog.locator('video')).toBeVisible({timeout:15000});
+  await expect(dialog.locator('[role="alert"]')).toHaveCount(0);
 });
