@@ -211,6 +211,9 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await expect(chart.locator('table')).toHaveCount(1);
   await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall']);
   await expect(chart.locator('tbody [scope=row]')).toHaveCount(5);
+  for (const button of await chart.locator("[data-sample]").all()) {
+    expect(await button.evaluate(el => el.getBoundingClientRect().left >= el.closest("td").getBoundingClientRect().left)).toBe(true);
+  }
   await expect(chart.locator('table')).not.toContainText(/\d+\s*\/\s*\d+/);
   await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%']);
   await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['76.2%','13.1%']);
