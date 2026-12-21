@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import type { Language } from "../lib/i18n";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
-import { benchmarkHref, trackOverview } from "../lib/overview";
+import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
 import ExampleDialog from "./example-dialog";
@@ -22,6 +22,7 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
       <span className="sample-buttons">
         <button
           title={t(bench.name)}
+          aria-label={`${zh ? "看示例" : "Watch example"} · ${t(bench.name)}`}
           data-sample="example"
           disabled={!ready}
           aria-haspopup="dialog"
@@ -63,10 +64,10 @@ export function OverviewBars({
   return (
     <section className="score-overview" aria-labelledby="overview-title">
       <div className="score-heading">
-        <h2 id="overview-title">{zh ? "评测总览" : "Benchmark overview"}</h2>
+        <h2 id="overview-title" tabIndex={-1}>{zh ? "评测总览" : "Benchmark overview"}</h2>
         <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
       </div>
-      {radar ? <p>{t("The radar compares pass rates where both agents have scores. See verified stops separately below.")}</p> : <p>
+      {radar ? <p>{t("The radar compares pass rates on shared tasks. The table shows verified speech stops separately.")}</p> : <p>
         {zh
           ? "每对柱子比较同一组任务的通过率。语音停声单独展示，未检测到语音输出时没有停声分数。"
           : "Bars compare pass rates on matched tasks. The audio study measures verified stops. Without speech output, there is no stop rate."}
@@ -87,12 +88,12 @@ export function OverviewBars({
           </thead>
           {groups.map(group => (
             <tbody className="score-group" key={group.id}>
-              <tr><th scope="rowgroup" colSpan={products.size + 2}>{t(group.name)}</th></tr>
+              <tr><th scope="rowgroup" colSpan={products.size + 2}><a href={group.overview ? trackHref(group.id) : benchmarkHref(group.benchmarks[0].id)}>{t(group.name)} <ArrowRight size={14} aria-hidden="true" /></a></th></tr>
               {group.benchmarks.map(bench => (
                 <tr className="score-row" key={bench.id} data-benchmark={bench.id}>
                   <th scope="row">
                     <a href={benchmarkHref(bench.id)}>
-                      {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowUpRight size={14} />
+                      {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowRight size={14} aria-hidden="true" />
                     </a>
                     <p>
                       {t(bench.overviewLabel || "Pass rate")}
@@ -109,12 +110,13 @@ export function OverviewBars({
                       return peer !== null && value > peer;
                     });
                     return (
-                      <td key={id} data-product={id} className="score-line" data-leading={leads || undefined}>
+                      <td key={id} data-product={id} className="score-line" data-leading={leads || undefined}
+                          aria-label={leads && pct !== null ? (zh ? "领先 " : "Highest ") + pct.toFixed(1) + "%" : undefined}>
                         {pct === null ? (
                           <span className="score-na">{zh ? "不适用" : "N/A"}</span>
                         ) : (
                           <>
-                            <b aria-label={leads ? (zh ? "领先" : "Highest") + " " + pct.toFixed(1) + "%" : undefined}>{pct.toFixed(1)}%</b>
+                            <b>{pct.toFixed(1)}%</b>
                             {!radar && <span className="score-track">
                               <span style={{ width: pct + "%" }} />
                             </span>}

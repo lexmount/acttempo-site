@@ -29,7 +29,7 @@ export default function Insights({benchmark,t,overview,chartAxes,colors}: Props)
   const ordered = overview ? benchmark.providers : sortProviders(benchmark.providers, primary.id, primary.direction);
   const rows = ordered.map(provider=>({provider,values:axes.map(axis=>axis.value(provider))}));
   const name = (provider: Provider) => provider.name.split(" · ").map(t).join(" · ");
-  const palette = colors ?? Object.fromEntries(rows.map(({provider},i)=>[provider.id,methodColor(i)]));
+  const palette = colors ?? Object.fromEntries(rows.map(({provider},i)=>[provider.id,methodColor(i,provider.id)]));
 
   const canRadar = axes.length>=3;
   const radar = preferred==="radar" && canRadar;

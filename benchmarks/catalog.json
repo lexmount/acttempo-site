@@ -36,13 +36,13 @@
     {
       "id": "browser",
       "name": "Computer use",
-      "description": "Compare browser tasks and desktop workflows on a Mac.",
+      "description": "Browser and Mac desktop",
       "upcoming": []
     },
     {
       "id": "interruption",
       "name": "Voice interaction",
-      "description": "Compare action responses, audio output and stop latency.",
+      "description": "When to stop or continue",
       "upcoming": []
     }
   ],
@@ -50,14 +50,14 @@
     {
       "id": "browser",
       "name": "Computer tasks",
-      "description": "Compare browser tasks and desktop workflows on a Mac.",
+      "description": "Browser and Mac desktop",
       "groupId": "browser",
       "overview": {}
     },
     {
       "id": "interruption",
-      "name": "Speech and action interruption",
-      "description": "Compare action responses, audio output and stop latency.",
+      "name": "Interruptions",
+      "description": "When to stop or continue",
       "groupId": "interruption",
       "overview": {}
     }
@@ -134,7 +134,7 @@
     },
     {
       "id": "cekura",
-      "overviewLabel": "Interruptions and backchannels",
+      "overviewLabel": "Responses to caller cues",
       "name": "Cekura",
       "trackId": "interruption",
       "datasetName": "turn-taking-bench",
@@ -265,7 +265,7 @@
     },
     {
       "id": "macosworld",
-      "overviewLabel": "Pass rate on the tested subset",
+      "overviewLabel": "Pass rate on 168 Mac tasks",
       "name": "macOSWorld · 168/231",
       "trackId": "browser",
       "description": "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.",
@@ -462,17 +462,18 @@
     "zh": {
       "How fast can an agent act on your screen and respond when you change your mind?": "智能体操作电脑有多快？中途改口时，它多久能跟上？",
       "Pass rate · typed and spoken": "通过率 · 文字与语音",
-      "Pass rate on the tested subset": "实测子集通过率",
+      "Pass rate on 168 Mac tasks": "168 项 Mac 任务通过率",
+      "Responses to caller cues": "对来电者插话的判断",
       "Interruptions and backchannels": "打断与附和判断通过率",
       "Verified stops": "有效停声率",
       "Pass rate": "通过率",
       "FDB · Actions": "FDB · 操作",
       "Pass rates on shared tasks": "共同任务通过率",
-      "The radar compares pass rates where both agents have scores. See verified stops separately below.": "雷达图对比双方都有成绩的任务通过率。语音停声率单独列出。",
+      "The radar compares pass rates on shared tasks. The table shows verified speech stops separately.": "雷达图比较双方都有成绩的任务通过率，表格另列停声率。",
       "Computer use": "电脑操作",
       "Voice interaction": "语音交互",
       "Browser tasks": "浏览器任务",
-      "Speech and action interruption": "语音与操作打断",
+      "Interruptions": "语音与操作打断",
       "Full-Duplex-Bench · Actions": "Full-Duplex-Bench · 操作",
       "Full credit": "满分率",
       "Typed": "文字",
@@ -510,8 +511,8 @@
       "Media": "媒体",
       "Safety": "安全",
       "Advanced": "高级",
-      "Compare browser tasks and desktop workflows on a Mac.": "对比浏览器操作和 Mac 桌面任务表现。",
-      "Compare action responses, audio output and stop latency.": "对比操作打断、语音输出和停声延迟。"
+      "Browser and Mac desktop": "浏览器与 Mac 桌面操作",
+      "When to stop or continue": "打断后该停下还是继续"
     }
   }
 }

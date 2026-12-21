@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Layers3, Menu } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Database, Layers3, Menu, X } from "lucide-react";
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
 import Timing from "./timing";
 import DatasetStats from "./dataset-stats";
@@ -428,9 +428,10 @@ export default function Dashboard({home}: {home?: HomeData}) {
     <ReleaseCheck language={language} />
     <Analytics catalog={navigation ?? null} snapshots={entries ? snapshots : home?.reports ?? []} page={analyticsPage} />
     <a inert={menuOpen} className="skip-link" href="#main">{t("Skip to results")}</a>
-    {menuOpen && <button className="sidebar-scrim" aria-label={t("Close navigation")} onClick={() => setMenuOpen(false)} />}
+    {menuOpen && <button className="sidebar-scrim" tabIndex={-1} aria-hidden="true" onClick={() => setMenuOpen(false)} />}
     <aside className={`sidebar ${menuOpen ? "is-open" : ""}`}>
       <a href="/" className="brand" aria-label={t("ActTempo home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/tempo.svg" alt="" width={34} height={34} /></span><span>ActTempo</span></span></a>
+      {menuOpen && <button className="menu-close" aria-label={t("Close navigation")} onClick={() => setMenuOpen(false)}><X size={18} /></button>}
       <nav className="grouped-navigation" aria-label={t("Benchmark navigation")}>{groups.map(group => <section key={group.id} className="nav-group" aria-labelledby={`navigation-${group.id}`}><h2 id={`navigation-${group.id}`}>{t(group.name)}</h2>{group.tracks.map(item => {
         const Icon = TRACK_ICONS[item.id] ?? Layers3;
         if (item.url) return <a key={item.id} className="nav-item" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${t(item.name)} (${t("opens in a new tab")})`}>
@@ -450,10 +451,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
             }
             if (item.overview) chooseTrack(item.id);
             else { window.scrollTo({top:0,left:0,behavior:'instant'}); setMenuOpen(false); } }}
-          title={t(item.description)}
-        ><Icon size={17} /><span className="track-name">{item.id === "interruption"
-          ? (language === "zh" ? "语音与操作打断" : "Interruptions")
-          : t(item.name)}</span></a>
+        ><Icon size={17} aria-hidden="true" /><span className="track-name">{t(item.name)}<span>{t(item.description)}</span></span></a>
 
         </div>;
       })}{group.upcoming.map(item => <div key={item.id} className="nav-upcoming">
@@ -470,7 +468,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
         </a>
         <a href={FEEDBACK_URL} target="_blank" rel="noreferrer"><Github /><span>{t("Feedback")}<small>GitHub Issues</small></span><ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href={DATASETS_URL} target="_blank" rel="noreferrer" aria-label={t("Datasets")}>
-          <img src="/huggingface.svg" width="16" height="16" alt="" aria-hidden="true" /><span>{t("Datasets")}<small>Hugging Face</small></span><ArrowUpRight size={13} aria-hidden="true" />
+          <Database size={16} aria-hidden="true" /><span>{t("Datasets")}<small>GitHub</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
         <span className="site-updated">{t("Website updated")} <time dateTime={BUILT_AT}>{BUILT_AT.slice(0, 16).replace("T", " ")} UTC</time></span>
       </div></details>
@@ -478,7 +476,8 @@ export default function Dashboard({home}: {home?: HomeData}) {
     </aside>
 
     <div className="main-shell" inert={menuOpen}>
-      <div className="benchmark-tabs-bar"><button className="mobile-menu icon-button" aria-expanded={menuOpen} aria-label={t("Open navigation")} onClick={() => setMenuOpen(true)}><Menu size={20} /></button>          {track && <div className="benchmark-navigation" role="group" aria-label={t("Benchmarks")}>
+      <div className="benchmark-tabs-bar"><button className="mobile-menu icon-button" aria-expanded={menuOpen} aria-label={t("Open navigation")} onClick={() => setMenuOpen(true)}><Menu size={20} />{!track && t("Menu")}</button>
+          {track && <div className="benchmark-navigation" role="group" aria-label={t("Benchmarks")}>
             {track.overview && <button aria-current={overviewTrack ? 'page' : undefined} onClick={()=>chooseTrack(track.id)}>{t('Overview')}</button>}
             {benchmarkTabs(track.benchmarks).map(bench => {
               const active = bench.searchGroup ? details?.searchGroup === bench.searchGroup : selection.benchmark === bench.id;
@@ -493,6 +492,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
           <div className="benchmark-heading">
             {groupLabel && <span className="track-group-label">{t(groupLabel)}</span>}
             <h1>{pageTitle()}</h1>
+            {overviewTrack && track && <p className="benchmark-description">{t(track.description)}</p>}
 
             {details && <p className="benchmark-description">{t(details.description)}</p>}
             {(details || hasChart || articles.length>0) && <div className="benchmark-links">
