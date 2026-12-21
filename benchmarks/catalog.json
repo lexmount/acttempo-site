@@ -65,6 +65,7 @@
   "benchmarks": [
     {
       "id": "miniwob",
+      "overviewLabel": "Pass rate · typed and spoken",
       "name": "MiniWoB++",
       "trackId": "browser",
       "datasetName": "miniwob-plusplus",
@@ -133,6 +134,7 @@
     },
     {
       "id": "cekura",
+      "overviewLabel": "Interruptions and backchannels",
       "name": "Cekura",
       "trackId": "interruption",
       "datasetName": "turn-taking-bench",
@@ -205,6 +207,7 @@
     },
     {
       "id": "full-duplex-bench",
+      "overviewLabel": "Interruptions and backchannels",
       "name": "Full-Duplex-Bench · Actions",
       "trackId": "interruption",
       "description": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",
@@ -261,6 +264,7 @@
     },
     {
       "id": "macosworld",
+      "overviewLabel": "Pass rate on the tested subset",
       "name": "macOSWorld · 168/231",
       "trackId": "browser",
       "description": "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.",
@@ -389,6 +393,7 @@
     },
     {
       "id": "full-duplex-audio",
+      "overviewLabel": "Verified stops",
       "name": "Full-Duplex-Bench · Audio",
       "trackId": "interruption",
       "description": "Freefall had 248 verified stops. Skydive had no detectable playback. The table shows output detection, not interruption success.",
@@ -455,6 +460,15 @@
   "translations": {
     "zh": {
       "How fast can an agent act on your screen and respond when you change your mind?": "智能体操作电脑有多快？中途改口时，它多久能跟上？",
+      "Pass rate · typed and spoken": "通过率 · 文字与语音",
+      "Pass rate on the tested subset": "实测子集通过率",
+      "Interruptions and backchannels": "打断与附和判断通过率",
+      "Verified stops": "有效停声率",
+      "Pass rate": "通过率",
+      "Video": "看实录",
+      "Replay": "看回放",
+      "Measured trace · reconstructed view": "实测数据回放 · 非原始录屏",
+      "Freefall recording · unscored": "Freefall 独立实录 · 不计分",
       "Computer use": "电脑操作",
       "Voice interaction": "语音交互",
       "Browser tasks": "浏览器任务",

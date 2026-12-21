@@ -24,8 +24,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       <span className="clip-id">{sample.task}</span>
       <h3>{sample[language][0]}</h3>
       <p>{sample[language][1]}</p>
-      <p className="clip-note">{sample.kind==="trace" ? (zh?"实测数据回放 · 非原始录屏":"Measured trace · reconstructed view") :
-        (zh?"Freefall 独立实录 · 不计分":"Freefall recording · unscored")} · {zh?"无声":"Silent"} · {Math.ceil(sample.bytes/1000)} KB</p>
+      <p className="clip-note">{t(sample.kind==="trace" ? "Measured trace · reconstructed view" : "Freefall recording · unscored")} · {zh?"无声":"Silent"} · {Math.ceil(sample.bytes/1000)} KB</p>
       {watch ? <video key={sample.file} src={"/results/examples/"+sample.file} controls autoPlay muted playsInline aria-label={sample[language][0]} /> :
         <button type="button" onClick={()=>setWatch(true)}>▶ {zh?"观看示例":"Watch example"}</button>}
       <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>

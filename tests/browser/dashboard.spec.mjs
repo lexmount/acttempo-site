@@ -240,3 +240,17 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await page.locator('.benchmark-links [data-sample="example"]').click();
   await expect(page.locator('.clip-content h3')).toContainText(info.project.name.endsWith('zh')?'？':'?');
 });
+
+test('Track overview uses the catalog label and falls back to a generic rate',async({page},info)=>{
+  await page.route('**/results/dashboard.json*',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    const entries=json.catalog.benchmarks.filter(b=>b.trackId==='browser');
+    entries[0].overviewLabel='Custom metric';
+    delete entries[1].overviewLabel;
+    await route.fulfill({response,json});
+  });
+  await page.goto('/?track=browser');
+  const labels=page.locator('.score-row p');
+  await expect(labels).toHaveText(['Custom metric',info.project.metadata.language==='zh'?'通过率':'Pass rate']);
+});

@@ -31,7 +31,7 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
           onClick={() => setMode("video")}
         >
           <Play size={13} fill="currentColor" />
-          {bench.sample.kind === "trace" ? (zh ? "看回放" : "Replay") : zh ? "看实录" : "Video"}
+          {t(bench.sample.kind === "trace" ? "Replay" : "Video")}
         </button>
       </span>
       {mode && (
@@ -75,22 +75,7 @@ export function OverviewBars({
         <div className="score-group" key={group.id}>
           <h3>{t(group.name)}</h3>
           {group.benchmarks.map((bench) => {
-            const audio = bench.id === "full-duplex-audio";
-            const metric = audio
-              ? zh
-                ? "有效停声率"
-                : "Verified stops"
-              : bench.id === "macosworld"
-                ? zh
-                  ? "实测子集通过率"
-                  : "Pass rate on the tested subset"
-                : bench.id === "miniwob"
-                  ? zh
-                    ? "通过率 · 文字和语音各 130 题"
-                    : "Pass rate · 130 tasks × 2 inputs"
-                  : zh
-                    ? "打断与附和判断通过率"
-                    : "Interruptions and backchannels";
+            const metric = t(bench.overviewLabel || "Pass rate");
             return (
               <article className="score-row" key={bench.id} data-benchmark={bench.id}>
                 <div>
