@@ -218,18 +218,18 @@ test('Overview compares matched outcomes and loads each example only on demand',
   expect(media).toEqual([]);
   for(const {id} of cases){
     const card=chart.locator('[data-benchmark="'+id+'"]');
-    const before = new Set(media);
+    const before = media.slice();
     await card.locator('[data-sample="example"]').click();
     const dialog=page.locator('dialog[open]');
     await expect(dialog.locator('.clip-id')).toBeVisible();
     await expect(dialog.locator('video')).toHaveCount(0);
-    expect(new Set(media)).toEqual(before);
+    expect(media).toEqual(before);
     await dialog.locator('.clip-content button').click();
     const player=dialog.locator('video');
     await expect.poll(()=>player.evaluate(v=>v.currentTime),{timeout:12000}).toBeGreaterThan(0);
     expect(await player.evaluate(v=>v.videoWidth)).toBe(900);
     const clip = await player.evaluate(v=>v.currentSrc);
-    expect(before.has(clip)).toBe(false);
+    expect(before).not.toContain(clip);
     expect(new Set(media)).toEqual(new Set([...before,clip]));
     expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
     await page.keyboard.press('Escape');
