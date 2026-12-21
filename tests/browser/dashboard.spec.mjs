@@ -88,7 +88,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
 test('Inspect a task, statistics, charts and exported results',async({page})=>{
   await page.goto('/');
   await page.locator('.track-card .example-open').first().click();
-  await expect(page.locator('dialog[open]')).toContainText('ascending-numbers');
+  await expect(page.locator('dialog[open]')).toContainText('click-button');
   await page.keyboard.press('Escape');
   await page.locator('.overview-primary').click();
   await page.locator('.stats-open').first().click();
@@ -222,13 +222,23 @@ test('Overview compares matched outcomes and loads each example only on demand',
     await card.locator('[data-sample="example"]').click();
     const dialog=page.locator('dialog[open]');
     await expect(dialog.locator('.clip-id')).toBeVisible();
-    await expect(dialog.locator('video')).toHaveCount(0);
-    expect(media).toEqual(before);
-    await dialog.locator('.clip-content button').click();
+    await expect(card.locator('[data-sample]')).toHaveCount(1);
     const player=dialog.locator('video');
     await expect.poll(()=>player.evaluate(v=>v.currentTime),{timeout:12000}).toBeGreaterThan(0);
     expect(await player.evaluate(v=>v.videoWidth)).toBe(900);
+    expect(await player.evaluate(v=>v.muted || v.volume===0)).toBe(false);
+    await expect.poll(()=>player.evaluate(v=>v.webkitAudioDecodedByteCount)).toBeGreaterThan(0);
     const clip = await player.evaluate(v=>v.currentSrc);
+    await player.evaluate(v=>{v.pause();v.currentTime=2;});
+    await expect.poll(()=>player.evaluate(v=>!v.seeking && v.currentTime)).toBe(2);
+    const start = await player.evaluate(v=>v.currentTime);
+    for(const index of [1,2,0]){
+      await dialog.locator('input[type=radio]').nth(index).check();
+      expect(await player.evaluate(v=>v.currentSrc)).toBe(clip);
+      expect(await player.evaluate(v=>v.currentTime)).toBe(start);
+      const ratio = await player.evaluate(v=>v.clientWidth / v.clientHeight);
+      expect(ratio).toBeCloseTo((index ? 450 : 900)/504,1);
+    }
     expect(before).not.toContain(clip);
     expect(new Set(media)).toEqual(new Set([...before,clip]));
     expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
@@ -239,10 +249,8 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await page.goto('/?track=interruption');
   await expect(chart.locator('article')).toHaveCount(3);
   await chart.locator('article a').first().click();
-  await page.locator('.benchmark-links [data-sample="video"]').click();
-  await expect(page.locator('dialog[open] video')).toBeVisible();
-  await page.keyboard.press('Escape');
   await page.locator('.benchmark-links [data-sample="example"]').click();
+  await expect(page.locator('dialog[open] video')).toBeVisible();
   await expect(page.locator('.clip-content h3')).toContainText(info.project.name.endsWith('zh')?'？':'?');
 });
 
@@ -268,7 +276,7 @@ test('The player uses the clip URL supplied by the catalog',async({page})=>{
     await route.fulfill({response,json});
   });
   await page.goto('/?track=browser');
-  await page.locator('.score-row [data-sample="video"]').first().click();
+  await page.locator('.score-row [data-sample="example"]').first().click();
   await expect(page.locator('dialog[open] video')).toHaveAttribute('src',/\?edition=2$/);
 });
 
@@ -288,11 +296,12 @@ test('Home radar follows setup, compares shared scores and keeps one video label
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
-  const label = zh ? '看视频' : 'Video';
-  await expect(overview.locator('[data-sample="video"]')).toHaveText(Array(5).fill(label));
+  await expect(page.locator('.brand-sound')).toContainText('ACT TEM-poh');
+  const label = zh ? '看示例' : 'Watch example';
+  await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(5).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
   await expect(page).toHaveURL(/benchmark=macosworld/);
-  await expect(page.locator('.benchmark-links [data-sample="video"]')).toHaveText(label);
-  await page.locator('.benchmark-links [data-sample="video"]').click();
-  await expect(page.locator('.clip-note')).toContainText(zh ? '实测数据回放' : 'Measured trace');
+  await expect(page.locator('.benchmark-links [data-sample="example"]')).toHaveText(label);
+  await page.locator('.benchmark-links [data-sample="example"]').click();
+  await expect(page.locator('.clip-note')).toContainText(zh ? '共用音轨' : 'soundtrack');
 });
