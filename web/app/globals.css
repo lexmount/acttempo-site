@@ -862,6 +862,10 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .score-row a:hover { text-decoration:underline; }
 .score-row p { color:#56655c; font-size:12px; line-height:1.5; margin:3px 0 0; }
 .score-line { font-variant-numeric:tabular-nums; }
+.score-line b { font-weight:500; }
+.score-table .score-line[data-leading] { background:#e8f6ef; color:#006448; }
+.score-line[data-leading] b { font-weight:750; text-decoration:underline; text-underline-offset:4px; }
+.score-line[data-leading] .score-track { background:#d6e8df; }
 .score-track { display:block; background:#edf1ee; height:8px; border-radius:3px; margin-top:6px; }
 .score-track span { display:block; height:100%; border-radius:3px; background:var(--series); }
 .score-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; background:var(--series); }

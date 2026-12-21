@@ -5,7 +5,7 @@ const radius = 122;
 const rings = [25, 50, 75, 100];
 const products = ["skydive", "freefall"];
 
-function rate(bench: BenchmarkInfo, product: string) {
+export function rate(bench: BenchmarkInfo, product: string) {
   const row = bench.overview?.find(item => item.id === product);
   if (!row || row.count === null || row.total <= 0) return null;
   return row.count / row.total;

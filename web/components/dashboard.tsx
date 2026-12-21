@@ -450,7 +450,10 @@ export default function Dashboard({home}: {home?: HomeData}) {
             }
             if (item.overview) chooseTrack(item.id);
             else { window.scrollTo({top:0,left:0,behavior:'instant'}); setMenuOpen(false); } }}
-        ><Icon size={17} /><span className="track-name">{t(item.name)}<span>{t(item.description)}</span></span></a>
+          title={t(item.description)}
+        ><Icon size={17} /><span className="track-name">{item.id === "interruption"
+          ? (language === "zh" ? "语音与操作打断" : "Interruptions")
+          : t(item.name)}</span></a>
 
         </div>;
       })}{group.upcoming.map(item => <div key={item.id} className="nav-upcoming">
