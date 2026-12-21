@@ -11,7 +11,7 @@ import ExampleDialog from "./example-dialog";
 type Local = { language: Language; t: (text: string) => string };
 
 export function SampleButtons({ bench, language, t }: Local & { bench: BenchmarkInfo }) {
-  const [mode, setMode] = useState<"example" | "video" | null>(null);
+  const [open, setOpen] = useState(false);
   const zh = language === "zh";
   if (!bench.sample) return null;
   return (
@@ -21,29 +21,20 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
           title={t(bench.name)}
           data-sample="example"
           aria-haspopup="dialog"
-          onClick={() => setMode("example")}
-        >
-          {zh ? "看例题" : "Example"}
-        </button>
-        <button
-          title={t(bench.name)}
-          data-sample="video"
-          aria-haspopup="dialog"
-          onClick={() => setMode("video")}
+          onClick={() => setOpen(true)}
         >
           <Play size={13} fill="currentColor" />
-          {t("Video")}
+          {zh ? "看示例" : "Watch example"}
         </button>
       </span>
-      {mode && (
+      {open && (
         <ExampleDialog
           title={bench.name}
           description={bench.description}
           benchmarks={[bench]}
-          onClose={() => setMode(null)}
+          onClose={() => setOpen(false)}
           t={t}
           language={language}
-          play={mode === "video"}
         />
       )}
     </>

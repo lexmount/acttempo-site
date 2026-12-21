@@ -5,8 +5,8 @@ import {ArrowUpRight} from "lucide-react";
 import ResultDialog from "./result-dialog";
 import type { BenchmarkInfo } from "../lib/results";
 
-export default function ExampleDialog({ title, description, benchmarks, onClose, t, language="en", play=false }: {
-  language?: "en"|"zh"; play?:boolean;
+export default function ExampleDialog({ title, description, benchmarks, onClose, t, language="en" }: {
+  language?: "en"|"zh";
   title: string; description: string; benchmarks: BenchmarkInfo[]; onClose: () => void; t: (text: string) => string;
 }) {
   const [selected, setSelected] = useState(benchmarks[0]?.id);
@@ -14,19 +14,23 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
   const example = benchmark?.example;
   const sample = benchmark?.sample;
   const zh=language==="zh";
-  const [watch,setWatch]=useState(play);
   return <ResultDialog className="example-dialog" title={t(title)} closeLabel={t("Close example")} onClose={onClose}>
     {!sample && <p className="example-intro">{t(description)}</p>}
     {benchmarks.length > 1 && <div className="example-switcher" role="group" aria-label={t("Choose an example")}>
-      {benchmarks.map(item => <button type="button" key={item.id} aria-pressed={item.id === benchmark.id} onClick={() => {setWatch(false);setSelected(item.id)}}>{t(item.name)}</button>)}
+      {benchmarks.map(item => <button type="button" key={item.id} aria-pressed={item.id === benchmark.id} onClick={() => setSelected(item.id)}>{t(item.name)}</button>)}
     </div>}
     {sample ? <div className="clip-content">
       <span className="clip-id">{sample.task}</span>
       <h3>{sample[language][0]}</h3>
       <p>{sample[language][1]}</p>
-      <p className="clip-note">{t(sample.kind==="trace" ? "Measured trace · reconstructed view" : "Freefall recording · unscored")} · {zh?"无声":"Silent"} · {Math.ceil(sample.bytes/1000)} KB</p>
-      {watch ? <video key={sample.url} src={sample.url} controls autoPlay muted playsInline aria-label={sample[language][0]} /> :
-        <button type="button" onClick={()=>setWatch(true)}>▶ {zh?"观看示例":"Watch example"}</button>}
+      <p className="clip-note">{zh ? "按时间记录重建画面。切换视图不改变共用音轨。" : "Reconstructed timeline. Changing the view keeps the same soundtrack."} · {Math.ceil(sample.bytes/1000)} KB</p>
+      <fieldset className="clip-views" key={sample.url}>
+        <legend className="sr-only">{zh ? "画面" : "View"}</legend>
+        {[zh ? "并排" : "Both", "Skydive", "Freefall"].map((view,index) =>
+          <label key={index}><input type="radio" name="clip-view" value={index} defaultChecked={index===0} />{view}</label>
+        )}
+      </fieldset>
+      <video key={sample.url} src={sample.url} controls autoPlay playsInline aria-label={sample[language][0]} />
       <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>
       <a href={benchmark.datasetUrl} target="_blank" rel="noreferrer">{t("Dataset")} ↗</a>
     </div> : example && <>

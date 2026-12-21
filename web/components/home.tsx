@@ -75,8 +75,8 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
   return <div className="overview">
     <section className="overview-hero">
       <div>
-        <div className="overview-brand"><h1>ActTempo</h1></div>
-        <p>{t("How fast can an agent act on your screen and respond when you change your mind?")}</p>
+        <div className="overview-brand"><h1>ActTempo</h1><span className="brand-sound">ACT TEM-poh · /ækt ˈtem.poʊ/</span></div>
+        <p>{language === "zh" ? "Act 指行动，Tempo 指节奏。我们测量代理操作屏幕有多快，听到新指令后多久能调整动作。" : "Act means taking action. Tempo is the pace. How fast does an agent work on screen, and how quickly can it change course when you speak?"}</p>
         <div className="overview-actions">
           {firstBenchmark && <a href={benchmarkHref(firstBenchmark.id)} className="overview-primary">{t("Explore leaderboards")} <ArrowRight size={17} aria-hidden="true" /></a>}
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")} <ArrowUpRight size={14} aria-hidden="true" /></a>
@@ -121,7 +121,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
           <span className="track-group-label">{t(track.groupName)}</span>
           <h3><a href={track.overview ? trackHref(track.id) : benchmarkHref(landing.id)}><Icon size={18} aria-hidden="true" />{t(track.name)}<ArrowRight size={15} aria-hidden="true" /></a></h3>
           <p className="track-description">{t(track.description)}</p>
-          {exampleBenchmarks.length > 0 && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setExampleTrack(track)}>{t("See an example")}</button>}
+          {exampleBenchmarks.length > 0 && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setExampleTrack(track)}>{language === "zh" ? "看示例" : "Watch example"}</button>}
           <div className="track-volume" aria-label={`${track.benchmarks.length} ${t("Benchmarks")}`}>
             {Array.from({ length: maxBenchmarks }, (_, index) => <span key={index} className={index < track.benchmarks.length ? "filled" : ""} aria-hidden="true" />)}
           </div>
