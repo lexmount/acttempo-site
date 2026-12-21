@@ -89,7 +89,6 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{t("Reports")}</dt><dd>{evaluationReports(catalog, snapshots).length}</dd></div>
       </dl>
     </section>
-    <OverviewBars catalog={catalog} t={t} language={language}/>
     <section className="getting-started" aria-label={t("Get started")}>
       <article id="run-evaluation" className="getting-started-card">
         <Bot size={23} aria-hidden="true" />
@@ -110,6 +109,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Datasets")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </article>
     </section>
+    <OverviewBars catalog={catalog} t={t} language={language}/>
     <section className="track-overview" aria-labelledby="track-overview-heading">
       <h2 id="track-overview-heading">{t("Explore by track")}</h2>
       <div className="track-overview-grid">{tracks.map(track => {

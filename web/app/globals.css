@@ -885,3 +885,18 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
  .score-row .sample-buttons button { flex:1; justify-content:center; min-height:38px; }
  .score-heading h2 { font-size:22px; }
 }
+
+.score-radar { display:block; width:100%; max-width:525px; margin:20px auto; align-self:center; }
+.score-radar [data-series=skydive] { color:var(--sky); }
+.score-radar [data-series=freefall] { color:var(--free); }
+.score-radar [data-series=freefall] polygon { stroke-dasharray:6 3; }
+.score-radar a { fill:var(--ink); font-weight:600; font-size:12px; }
+.score-radar a:hover text,.score-radar a:focus text { text-decoration:underline; }
+.radar-scale { fill:#526159; font-size:11px; paint-order:stroke; stroke:white; stroke-width:3px; }
+@media(min-width:1200px) {
+  .radar-layout { display:grid; grid-template-columns:39% minmax(0,1fr); gap:2%; }
+  .radar-layout .score-row { grid-template-columns:1fr auto auto; gap:16px; padding:13px 4px; }
+  .radar-layout .score-line { grid-template-columns:7px 50px 60px; }
+  .radar-layout .score-track { display:none; }
+  .radar-layout .sample-buttons { flex-wrap:nowrap; }
+}
