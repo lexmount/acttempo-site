@@ -26,6 +26,10 @@ export type BenchmarkExample = { recording?: { provider: string; reportUrl: stri
 export type BenchmarkInfo = {
   recordings?: { url: string; count: number };
   example?: BenchmarkExample;
+  sample?: { task:string; url:string; kind:"capture"|"trace"; bytes:number;
+    en:[string,string,string]; zh:[string,string,string] };
+  overviewLabel?: string;
+  overview?: {id:string; name:string; count:number|null; total:number}[];
   id: string; trackId: string; name: string; datasetName: string; description: string;
   datasetUrl: string; reportUrl: string; providerLabel: string;
   searchGroup?: "scenarios" | "facts"; outputLayer?: "L1" | "L2" | "L3";

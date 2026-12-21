@@ -200,3 +200,74 @@ test('Audio-only reference prices appear only with measured input',async({page})
     else await expect(panel).not.toContainText('$');
   }
 });
+
+test('Overview compares matched outcomes and loads each example only on demand',async({page},info)=>{
+  test.setTimeout(60000);
+  const media=[];
+  page.on('request',r=>{if(r.url().includes('.mp4')) media.push(r.url())});
+  await page.goto('/');
+  const chart=page.locator('.score-overview');
+  await expect(chart.locator('.score-group')).toHaveCount(2);
+  await expect(chart.locator('article')).toHaveCount(5);
+  await expect(chart.locator('table')).toHaveCount(0);
+  await expect(chart.locator('[data-benchmark="miniwob"]')).toContainText('226/260');
+  await expect(chart.locator('[data-benchmark="macosworld"]')).toContainText('128/168');
+  const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
+  await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
+  await expect(audio.locator('[data-product="freefall"]')).toContainText("62.0%");
+  expect(media).toEqual([]);
+  for(const {id} of cases){
+    const card=chart.locator('[data-benchmark="'+id+'"]');
+    const before = media.slice();
+    await card.locator('[data-sample="example"]').click();
+    const dialog=page.locator('dialog[open]');
+    await expect(dialog.locator('.clip-id')).toBeVisible();
+    await expect(dialog.locator('video')).toHaveCount(0);
+    expect(media).toEqual(before);
+    await dialog.locator('.clip-content button').click();
+    const player=dialog.locator('video');
+    await expect.poll(()=>player.evaluate(v=>v.currentTime),{timeout:12000}).toBeGreaterThan(0);
+    expect(await player.evaluate(v=>v.videoWidth)).toBe(900);
+    const clip = await player.evaluate(v=>v.currentSrc);
+    expect(before).not.toContain(clip);
+    expect(new Set(media)).toEqual(new Set([...before,clip]));
+    expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('video')).toHaveCount(0);
+  }
+  expect(new Set(media).size).toBe(5);
+  await page.goto('/?track=interruption');
+  await expect(chart.locator('article')).toHaveCount(3);
+  await chart.locator('article a').first().click();
+  await page.locator('.benchmark-links [data-sample="video"]').click();
+  await expect(page.locator('dialog[open] video')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.benchmark-links [data-sample="example"]').click();
+  await expect(page.locator('.clip-content h3')).toContainText(info.project.name.endsWith('zh')?'？':'?');
+});
+
+test('Track overview uses the catalog label and falls back to a generic rate',async({page},info)=>{
+  await page.route('**/results/dashboard.json*',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    const entries=json.catalog.benchmarks.filter(b=>b.trackId==='browser');
+    entries[0].overviewLabel='Custom metric';
+    delete entries[1].overviewLabel;
+    await route.fulfill({response,json});
+  });
+  await page.goto('/?track=browser');
+  const labels=page.locator('.score-row p');
+  await expect(labels).toHaveText(['Custom metric',info.project.metadata.language==='zh'?'通过率':'Pass rate']);
+});
+
+test('The player uses the clip URL supplied by the catalog',async({page})=>{
+  await page.route('**/results/dashboard.json*',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    for(const {sample} of json.catalog.benchmarks) sample.url += '?edition=2';
+    await route.fulfill({response,json});
+  });
+  await page.goto('/?track=browser');
+  await page.locator('.score-row [data-sample="video"]').first().click();
+  await expect(page.locator('dialog[open] video')).toHaveAttribute('src',/\?edition=2$/);
+});

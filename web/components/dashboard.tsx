@@ -6,6 +6,7 @@ import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, for
 import Timing from "./timing";
 import DatasetStats from "./dataset-stats";
 import ExampleDialog from "./example-dialog";
+import { OverviewBars, SampleButtons } from "./overview-bars";
 import InfoTooltip from "./info-tooltip";
 import Insights from "./insights";
 import LayerControl from "./layer-control";
@@ -356,6 +357,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
             {snapshot?.release && <span className="result-published">{t("Released")} <time dateTime={snapshot.release.date}>{snapshot.release.date}</time></span>}
           </div>
 
+          {overviewTrack && <OverviewBars key={overviewTrack} trackId={overviewTrack} catalog={catalog} language={language} t={t}/>}
           {renderTable()}
         </>;
   }
@@ -496,7 +498,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
               <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${resourceName}`}>{repository ? <Github /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
               {benchmark && snapshot && <DatasetStats key={snapshot.id} benchmark={benchmark} edition={snapshot.id} version={selection.version} t={t} />}
               {details.recordings && <a href={details.recordings.url} download>{details.recordings.count} {language === "zh" ? "条录音明细（CSV）" : "recordings (CSV)"}</a>}
-              {details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}
+              {details.sample ? <SampleButtons key={details.id} bench={details} language={language} t={t}/> : details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}
               </>}
               {hasChart && <a href="#charts">{t("Charts")}<ArrowDown size={13} aria-hidden="true" /></a>}
               {articles.length>0 && (benchmark || overviewTrack) && <a href="#reports">{t("Reports")}<ArrowDown size={13} aria-hidden="true" /></a>}

@@ -11,7 +11,7 @@ const rules=(await readFile(join(root,"_headers"),"utf8")).trim().split(/\n(?=\/
   }));
   return {pattern,headers};
 });
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
+const types={'.mp4':'video/mp4','.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 const server=createServer(async(request,response)=>{
   try {
     const pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname);

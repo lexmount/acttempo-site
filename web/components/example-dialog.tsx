@@ -5,18 +5,31 @@ import {ArrowUpRight} from "lucide-react";
 import ResultDialog from "./result-dialog";
 import type { BenchmarkInfo } from "../lib/results";
 
-export default function ExampleDialog({ title, description, benchmarks, onClose, t }: {
+export default function ExampleDialog({ title, description, benchmarks, onClose, t, language="en", play=false }: {
+  language?: "en"|"zh"; play?:boolean;
   title: string; description: string; benchmarks: BenchmarkInfo[]; onClose: () => void; t: (text: string) => string;
 }) {
   const [selected, setSelected] = useState(benchmarks[0]?.id);
   const benchmark = benchmarks.find(item => item.id === selected) ?? benchmarks[0];
   const example = benchmark?.example;
+  const sample = benchmark?.sample;
+  const zh=language==="zh";
+  const [watch,setWatch]=useState(play);
   return <ResultDialog className="example-dialog" title={t(title)} closeLabel={t("Close example")} onClose={onClose}>
-    <p className="example-intro">{t(description)}</p>
+    {!sample && <p className="example-intro">{t(description)}</p>}
     {benchmarks.length > 1 && <div className="example-switcher" role="group" aria-label={t("Choose an example")}>
-      {benchmarks.map(item => <button type="button" key={item.id} aria-pressed={item.id === benchmark.id} onClick={() => setSelected(item.id)}>{t(item.name)}</button>)}
+      {benchmarks.map(item => <button type="button" key={item.id} aria-pressed={item.id === benchmark.id} onClick={() => {setWatch(false);setSelected(item.id)}}>{t(item.name)}</button>)}
     </div>}
-    {example && <>
+    {sample ? <div className="clip-content">
+      <span className="clip-id">{sample.task}</span>
+      <h3>{sample[language][0]}</h3>
+      <p>{sample[language][1]}</p>
+      <p className="clip-note">{t(sample.kind==="trace" ? "Measured trace · reconstructed view" : "Freefall recording · unscored")} · {zh?"无声":"Silent"} · {Math.ceil(sample.bytes/1000)} KB</p>
+      {watch ? <video key={sample.url} src={sample.url} controls autoPlay muted playsInline aria-label={sample[language][0]} /> :
+        <button type="button" onClick={()=>setWatch(true)}>▶ {zh?"观看示例":"Watch example"}</button>}
+      <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>
+      <a href={benchmark.datasetUrl} target="_blank" rel="noreferrer">{t("Dataset")} ↗</a>
+    </div> : example && <>
       <p className="example-source"><span>{t("Task")} <code>{example.taskId}</code></span><a href={example.sourceUrl} target="_blank" rel="noopener noreferrer">{t("View source task")} <ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> ({t("opens in a new tab")})</span></a></p>
       {example.referenceUrl && <a className="example-reference" href={example.referenceUrl} target="_blank" rel="noopener noreferrer">{t("View reference")} ↗<span className="sr-only"> ({t("opens in a new tab")})</span></a>}
       <div className="example-flow">
