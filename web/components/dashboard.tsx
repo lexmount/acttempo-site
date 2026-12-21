@@ -6,7 +6,7 @@ import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, for
 import Timing from "./timing";
 import DatasetStats from "./dataset-stats";
 import ExampleDialog from "./example-dialog";
-import { OverviewBars, SampleButtons } from "./overview-bars";
+import { SampleButtons } from "./overview-bars";
 import InfoTooltip from "./info-tooltip";
 import Insights from "./insights";
 import LayerControl from "./layer-control";
@@ -357,7 +357,6 @@ export default function Dashboard({home}: {home?: HomeData}) {
             {snapshot?.release && <span className="result-published">{t("Released")} <time dateTime={snapshot.release.date}>{snapshot.release.date}</time></span>}
           </div>
 
-          {overviewTrack && <OverviewBars key={overviewTrack} trackId={overviewTrack} catalog={catalog} language={language} t={t}/>}
           {renderTable()}
         </>;
   }

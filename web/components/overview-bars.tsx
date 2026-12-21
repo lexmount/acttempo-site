@@ -6,6 +6,7 @@ import type { Language } from "../lib/i18n";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
 import { benchmarkHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, sharedAxes } from "./score-radar";
+import ChartSwitch, { type ChartView } from "./chart-switch";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -27,7 +28,7 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
           onClick={() => setOpen(true)}
         >
           <Play size={13} fill="currentColor" />
-          {zh ? "看示例" : "Watch example"}
+          <span>{zh ? "看示例" : "Watch example"}</span>
         </button>
       </span>
       {open && (
@@ -46,75 +47,83 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
 
 export function OverviewBars({
   catalog,
-  trackId,
   language,
   t,
-}: Local & { catalog: Catalog; trackId?: string }) {
+}: Local & { catalog: Catalog }) {
   const zh = language === "zh";
-  const groups = trackOverview(catalog).filter((group) => !trackId || group.id === trackId);
-  const axes = trackId ? [] : sharedAxes(groups.flatMap(group => group.benchmarks));
-  const radar = axes.length >= 3;
+  const groups = trackOverview(catalog);
+  const benchmarks = groups.flatMap(group => group.benchmarks);
+  const products = new Map(benchmarks.flatMap(bench =>
+    (bench.overview ?? []).map(({ id, name }) => [id, name] as const)
+  ));
+  const axes = sharedAxes(benchmarks);
+  const [view, setView] = useState<ChartView>("radar");
+  const canRadar = axes.length >= 3;
+  const radar = canRadar && view === "radar";
   return (
     <section className="score-overview" aria-labelledby="overview-title">
       <div className="score-heading">
         <h2 id="overview-title">{zh ? "评测总览" : "Benchmark overview"}</h2>
-        <div className="score-key">
-          <span>Skydive</span>
-          <span>Freefall</span>
-        </div>
+        <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
       </div>
       {radar ? <p>{t("The radar compares pass rates where both agents have scores. See verified stops separately below.")}</p> : <p>
         {zh
           ? "每对柱子比较同一组任务的通过率。语音停声单独展示，未检测到语音输出时没有停声分数。"
           : "Bars compare pass rates on matched tasks. The audio study measures verified stops. Without speech output, there is no stop rate."}
       </p>}
-      <div className={radar ? "radar-layout" : undefined}>
-      {radar && <ScoreRadar axes={axes} t={t} />}
-      <div>
-      {groups.map((group) => (
-        <div className="score-group" key={group.id}>
-          <h3>{t(group.name)}</h3>
-          {group.benchmarks.map((bench) => {
-            const metric = t(bench.overviewLabel || "Pass rate");
-            return (
-              <article className="score-row" key={bench.id} data-benchmark={bench.id}>
-                <div>
-                  <a href={benchmarkHref(bench.id)}>
-                    {t(bench.name)} <ArrowUpRight size={14} />
-                  </a>
-                  <p>{metric}</p>
-                </div>
-                <div className="score-lines">
-                  {bench.overview?.map(({ id, name, count, total }) => {
-                    const pct = count === null ? null : (count * 100) / total;
+      <div className={radar ? "overview-radar" : undefined}>
+        {radar && <ScoreRadar axes={axes} t={t} />}
+        <table className="score-table" aria-labelledby="overview-title">
+          <thead>
+            <tr>
+              <th scope="col">{zh ? "评测项目" : "Benchmark"}</th>
+              {Array.from(products, ([id, name]) => (
+                <th scope="col" key={id} data-product={id}>
+                  <span className="score-dot" />{name}
+                </th>
+              ))}
+              <th scope="col"><span className="sr-only">{zh ? "示例" : "Example"}</span></th>
+            </tr>
+          </thead>
+          {groups.map(group => (
+            <tbody className="score-group" key={group.id}>
+              <tr><th scope="rowgroup" colSpan={products.size + 2}>{t(group.name)}</th></tr>
+              {group.benchmarks.map(bench => (
+                <tr className="score-row" key={bench.id} data-benchmark={bench.id}>
+                  <th scope="row">
+                    <a href={benchmarkHref(bench.id)}>
+                      {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowUpRight size={14} />
+                    </a>
+                    <p>
+                      {t(bench.overviewLabel || "Pass rate")}
+                      {bench.id === "full-duplex-audio" && bench.overview?.some(item => item.count === null) &&
+                        (zh ? " · 未检测到语音时不适用" : " · N/A if no speech was detected")}
+                    </p>
+                  </th>
+                  {Array.from(products.keys(), id => {
+                    const score = bench.overview?.find(item => item.id === id);
+                    const pct = score && score.count !== null && score.total ? score.count * 100 / score.total : null;
                     return (
-                      <div key={id} data-product={id} className="score-line">
-                        <span className="sr-only">{name}</span>
-                        <span aria-hidden="true" className="score-dot" />
+                      <td key={id} data-product={id} className="score-line">
                         {pct === null ? (
-                          <span className="score-na">{zh ? "无语音输出 · 不适用" : "No playback · N/A"}</span>
+                          <span className="score-na">{zh ? "不适用" : "N/A"}</span>
                         ) : (
                           <>
-                            <span className="score-track">
-                              <span style={{ width: pct + "%" }} />
-                            </span>
                             <b>{pct.toFixed(1)}%</b>
-                            <small>
-                              {count}/{total}
-                            </small>
+                            {!radar && <span className="score-track">
+                              <span style={{ width: pct + "%" }} />
+                            </span>}
                           </>
                         )}
-                      </div>
+                      </td>
                     );
                   })}
-                </div>
-                <SampleButtons bench={bench} t={t} language={language} />
-              </article>
-            );
-          })}
-        </div>
-      ))}
-      </div>
+                  <td><SampleButtons bench={bench} t={t} language={language} /></td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
       </div>
     </section>
   );

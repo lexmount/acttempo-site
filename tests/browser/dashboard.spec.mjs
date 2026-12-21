@@ -164,7 +164,7 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
       const response=await page.goto(url,{waitUntil:'domcontentloaded'});
       expect(response.ok()).toBeTruthy();
       const reportFrame=page.frameLocator('iframe.fs-frame');
-      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language,{timeout:15000});
+      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language,{timeout:45000});
       for(const product of ['Skydive','Freefall'])await expect(reportFrame.locator('body')).toContainText(product);
     }
   });
@@ -208,10 +208,12 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await page.goto('/');
   const chart=page.locator('.score-overview');
   await expect(chart.locator('.score-group')).toHaveCount(2);
-  await expect(chart.locator('article')).toHaveCount(5);
-  await expect(chart.locator('table')).toHaveCount(0);
-  await expect(chart.locator('[data-benchmark="miniwob"]')).toContainText('226/260');
-  await expect(chart.locator('[data-benchmark="macosworld"]')).toContainText('128/168');
+  await expect(chart.locator('table')).toHaveCount(1);
+  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall']);
+  await expect(chart.locator('tbody [scope=row]')).toHaveCount(5);
+  await expect(chart.locator('table')).not.toContainText(/\d+\s*\/\s*\d+/);
+  await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%']);
+  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['76.2%','13.1%']);
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
   await expect(audio.locator('[data-product="freefall"]')).toContainText("62.0%");
@@ -256,25 +258,38 @@ test('Overview compares matched outcomes and loads each example only on demand',
   }
   expect(new Set(media).size).toBe(5);
   await page.goto('/?track=interruption');
-  await expect(chart.locator('article')).toHaveCount(3);
-  await chart.locator('article a').first().click();
+  await expect(page.locator('.track-results')).toBeVisible();
+  await expect(chart).toHaveCount(0);
+  await expect(page.locator('#charts .chart-switch')).toHaveCount(1);
+  await expect(page.locator('.track-results [data-sample]')).toHaveCount(3);
+  await page.locator('.track-results [data-sample]').last().click();
+  await expect(page.locator('dialog[open] .clip-id')).toHaveText('user_interruption/1');
+  await page.keyboard.press('Escape');
+  await page.locator('.track-results .overview-benchmark-link').first().click();
   await page.locator('.benchmark-links [data-sample="example"]').click();
   await expect(page.locator('dialog[open] video')).toBeVisible();
   await expect(page.locator('.clip-content h3')).toContainText(info.project.name.endsWith('zh')?'？':'?');
 });
 
-test('Track overview uses the catalog label and falls back to a generic rate',async({page},info)=>{
-  await page.route('**/results/dashboard.json*',async route=>{
-    const response=await route.fetch();
-    const json=await response.json();
-    const entries=json.catalog.benchmarks.filter(b=>b.trackId==='browser');
-    entries[0].overviewLabel='Custom metric';
-    delete entries[1].overviewLabel;
-    await route.fulfill({response,json});
-  });
-  await page.goto('/?track=browser');
-  const labels=page.locator('.score-row p');
-  await expect(labels).toHaveText(['Custom metric',info.project.metadata.language==='zh'?'通过率':'Pass rate']);
+test('Home switches charts without changing scores, samples or missing data',async({page})=>{
+  await page.goto('/');
+  const overview=page.locator('.score-overview');
+  const controls=overview.locator('.chart-switch button');
+  await expect(overview.locator('.score-radar')).toBeVisible();
+  const metrics=await overview.locator('.score-row p').allTextContents();
+  const scores=await overview.locator('.score-line').allTextContents();
+  await expect(overview.locator('.score-track')).toHaveCount(0);
+  await controls.last().click();
+  await expect(controls.last()).toHaveAttribute('aria-pressed','true');
+  await expect(overview.locator('.score-radar')).toHaveCount(0);
+  await expect(overview.locator('.score-track')).toHaveCount(9);
+  await expect(overview.locator('.score-na')).toHaveCount(1);
+  await expect(overview.locator('[data-sample]')).toHaveCount(5);
+  expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
+  expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
+  await controls.first().click();
+  await expect(overview.locator('.score-radar')).toBeVisible();
+  await expect(overview.locator('.score-track')).toHaveCount(0);
 });
 
 test('The player uses the clip URL supplied by the catalog',async({page})=>{
@@ -286,7 +301,7 @@ test('The player uses the clip URL supplied by the catalog',async({page})=>{
   });
   await page.goto('/?track=browser');
   const clipRequest=page.waitForRequest(r=>r.url().endsWith('.mp4?edition=2'));
-  await page.locator('.score-row [data-sample="example"]').first().click();
+  await page.locator('.track-results [data-sample="example"]').first().click();
   await clipRequest;
   await expect(page.locator('dialog[open] video')).toBeVisible({timeout:15000});
 });
