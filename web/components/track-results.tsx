@@ -9,6 +9,7 @@ import { rankableMetric, bestValueLabel, canonicalVersion, formatMetric, type Ca
 import { comparisonAxes, chartable, coverage, orderComparison, trackComparison, type Choices, type ComparisonRow } from '../lib/track-comparison';
 import { benchmarkHref } from '../lib/overview';
 import Insights from './insights';
+import { SampleButtons } from './overview-bars';
 import {methodColor} from './method-selector';
 import InfoTooltip from './info-tooltip';
 import ProductDetails from './product-details';
@@ -42,17 +43,16 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
       id:`benchmark:${col.info.id}`,label:t(col.info.name).replace(/^LexBench /,''),direction:col.metric.direction,value:row=>row.results[col.info.id]?.provider.scores[col.metric.id],rankable:rankableMetric(col.benchmark??{}),
       highlight:rankableMetric(col.benchmark??{}) && col.metric.highlightBest !== false,winnerLabel:t(bestValueLabel(col.benchmark??{},col.metric.direction,col.metric)),
       details:<InfoTooltip label={`${t(col.info.name)} · ${col.snapshot?canonicalVersion(col.snapshot.version):t('No published results')}`} description={t(col.metric.description??'')} sources={[{label:t('Evaluation report'),url:localizedReport(col.snapshot?.id,col.benchmark?.reportUrl??col.info.reportUrl,language)}]} sourcesLabel={t('Reports')} detailsLabel={t('details')}/>,
-      after:<a className="overview-benchmark-link" href={`${benchmarkHref(col.info.id)}${col.snapshot?'&version='+canonicalVersion(col.snapshot.version):''}`}><span>{t(col.metric.label)}</span><ArrowUpRight size={11} aria-hidden="true"/></a>,
+      after:<><a className="overview-benchmark-link" href={`${benchmarkHref(col.info.id)}${col.snapshot?'&version='+canonicalVersion(col.snapshot.version):''}`}><span>{t(col.metric.label)}</span><ArrowUpRight size={11} aria-hidden="true"/></a>
+        <SampleButtons bench={col.info} t={t} language={language} /></>,
       render:row=>{
         const cell=row.results[col.info.id],value=cell?.provider.scores[col.metric.id];
         if(typeof value!=='number')return '—';
         const name=cell.provider.name;
         const fallback=name===row.name?t('Default'):name;
-        const counts=cell.provider.counts?.[col.metric.id];
         const config=methodCaption(cell.provider,row.name,trackId,t);
         return <>
           <a href={`${benchmarkHref(col.info.id)}&version=${canonicalVersion(col.snapshot!.version)}&metric=${col.metric.id}`} title={name} aria-label={`${name} · ${formatMetric(value,col.metric.unit,col.metric.decimals)}`}>{formatMetric(value,col.metric.unit,col.metric.decimals)}</a>
-          {counts&&<small> {counts.count}/{counts.total}</small>}
           {cell.variants.length>1?<button className="config-choice" aria-haspopup="dialog" onClick={()=>setSelected(row.id)} aria-label={`${row.name} · ${t(col.info.name)} · ${t('Configuration')} · ${name}`}><SlidersHorizontal size={12}/>{config || fallback} ({cell.variants.length})</button>
             :config&&<small className="measured-configuration">{config}</small>}
           <EvaluationOrigin resultId={col.snapshot?.id} providerId={cell.provider.id} t={t}/>
@@ -66,7 +66,6 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
           <button aria-pressed={completeOnly} onClick={()=>setCompleteOnly(true)}>{t('All benchmarks')}</button>
       </>}
       method={row=><MethodCell id={row.id} name={row.name} tags={byId.get(row.id)?.tags} t={t} onOpen={()=>setSelected(row.id)}>
-        {columns.length>1&&<small className="method-coverage">{coverage(row,columns)}/{columns.length} {t('benchmarks')}</small>}
       </MethodCell>}
     />
     {chartColumns.length>0 && (providers.length

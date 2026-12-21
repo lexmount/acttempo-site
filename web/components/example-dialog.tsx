@@ -1,9 +1,47 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {ArrowUpRight} from "lucide-react";
 import ResultDialog from "./result-dialog";
 import type { BenchmarkInfo } from "../lib/results";
+
+// Pages can return HTTP 200 for byte ranges. Each published clip is at most
+// 500 KB, so a local object URL gives the player a complete seekable source.
+function ComparisonVideo({ url, title, zh }: { url: string; title: string; zh: boolean }) {
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let local = "";
+    async function load() {
+      const response = await fetch(url, { signal, mode: "same-origin" });
+      if (!response.ok) throw new Error("Clip unavailable");
+      const clip = await response.blob();
+      if (signal.aborted) return;
+      local = URL.createObjectURL(clip);
+      setSrc(local);
+    }
+    load().catch(() => {
+      if (!signal.aborted) setFailed(true);
+    });
+    return () => {
+      controller.abort();
+      if (local) URL.revokeObjectURL(local);
+    };
+  }, [url, attempt]);
+
+  if (failed) return <p role="alert">
+    {zh ? "视频加载失败。" : "Could not load video. "}
+    <button onClick={() => { setSrc(""); setFailed(false); setAttempt(n => n + 1); }}>
+      {zh ? "重试" : "Retry"}
+    </button>
+  </p>;
+  if (!src) return <p role="status">{zh ? "正在加载对比视频…" : "Loading comparison…"}</p>;
+  return <video src={src} controls autoPlay playsInline aria-label={title} onError={() => setFailed(true)} />;
+}
 
 export default function ExampleDialog({ title, description, benchmarks, onClose, t, language="en" }: {
   language?: "en"|"zh";
@@ -30,7 +68,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
           <label key={index}><input type="radio" name="clip-view" value={index} defaultChecked={index===0} />{view}</label>
         )}
       </fieldset>
-      <video key={sample.url} src={sample.url} controls autoPlay playsInline aria-label={sample[language][0]} />
+      <ComparisonVideo key={sample.url} url={sample.url} title={sample[language][0]} zh={zh} />
       <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>
       <a href={benchmark.datasetUrl} target="_blank" rel="noreferrer">{t("Dataset")} ↗</a>
     </div> : example && <>

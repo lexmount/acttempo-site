@@ -31,22 +31,7 @@ const server=createServer(async(request,response)=>{
       const matches=pattern.endsWith("*")?pathname.startsWith(pattern.slice(0,-1)):pathname===pattern;
       if(matches) for(const [name,value] of Object.entries(headers))response.setHeader(name,value);
     }
-    if (extname(file) === '.mp4') {
-      response.setHeader('Accept-Ranges','bytes');
-      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
-      if (range) {
-        const start = Number(range[1]);
-        const end = range[2] ? Math.min(Number(range[2]),body.length-1) : body.length-1;
-        if (start > end) {
-          response.writeHead(416,{'Content-Range':'bytes */'+body.length}).end();
-          return;
-        }
-        response.writeHead(206,{'Content-Type':types['.mp4'],'Content-Length':end-start+1,
-          'Content-Range':`bytes ${start}-${end}/${body.length}`});
-        response.end(body.subarray(start,end+1));
-        return;
-      }
-    }
+    // Match Pages, which can return the entire MP4 even for a range request.
     response.writeHead(200,{'Content-Type':types[extname(file)]??(extname(file)?'application/octet-stream':'text/html')});
     response.end(body);
   } catch {
