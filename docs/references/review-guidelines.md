@@ -1,5 +1,12 @@
 # acttempo-site review guide
 
+Write PR comments in English by default. This covers preliminary reviews
+(including LexReview), independent maintainer verdicts, inline findings,
+follow-up reviews, corrections and author replies. Use another language only
+when the target branch explicitly requires it for review discussions. The
+language of a PR, earlier comments or a private conversation does not set
+this policy. Preserve quotations, identifiers and commands verbatim.
+
 Use the [publication instructions](../../README.md) and, for frontend changes, [the web conventions](../../web/AGENTS.md). For a changed report, can a reader reproduce each displayed value from the published data? Check that the sample, numerator and denominator agree across affected views and languages. Try a missing result and a case where different metrics yield different counts.
 
 ## How should findings be selected?
