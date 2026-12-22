@@ -331,9 +331,9 @@ export async function prepareData({ write = true } = {}) {
   validateCatalog(catalog);
   const metadata = JSON.parse(await readFile(path.join(root, "reports/metadata.json"), "utf8"));
   const files = await loadStudies(resultRoot, catalog, metadata);
-  const python = process.env.LIVEARENA_PYTHON ?? path.resolve(root, "../livearena/.venv/controller/bin/python");
+  const python = process.env.LIVESTAGE_PYTHON ?? path.resolve(root, "../livestage/.venv/controller/bin/python");
   const sources = studies.filter(s=>files.some(f=>f.report.id===s.source)).map(s=>path.join(resultRoot,s.file));
-  const measurements = JSON.parse(execFileSync(python, ["-I","-m","livearena.performance",...sources], {encoding:"utf8"}));
+  const measurements = JSON.parse(execFileSync(python, ["-I","-m","livestage.performance",...sources], {encoding:"utf8"}));
   for (const {report} of files) {
     report.performance = measurements[report.source.sha256];
     assert(report.performance, `Timing evidence changed for ${report.id}`);
@@ -342,7 +342,7 @@ export async function prepareData({ write = true } = {}) {
   // Use the same evidence-bound clips and copy as the standalone reports.
   const clipRoot = path.join(outputRoot, "examples");
   const publicClipPath = path.relative(path.join(root, "web/public"), clipRoot).split(path.sep).join("/");
-  const samples = JSON.parse(execFileSync(python, ["-I","-m","livearena.showcase",
+  const samples = JSON.parse(execFileSync(python, ["-I","-m","livestage.showcase",
     clipRoot,...files.map(({report})=>report.source.sha256),
     ...(write ? [] : ["--check"])],{encoding:"utf8"}));
   for (const {report} of files) {

@@ -125,7 +125,7 @@ test("template tokens in data and code survive rendering literally", () => {
 });
 
 function buildFixture(t, copyResults = false) {
-  const cwd = mkdtempSync(resolve(tmpdir(), "livearena-"));
+  const cwd = mkdtempSync(resolve(tmpdir(), "livestage-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   for (const name of [
     "reports",

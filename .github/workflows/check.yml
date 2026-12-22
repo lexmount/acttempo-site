@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: lexmount/livearena
+          repository: lexmount/livestage
           ref: 7e16aacd5d804b4431fa617b9c50112b97086bfd
           path: .renderer
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: .renderer/workflow.txt
       - run: |
           python -m pip install -r .renderer/workflow.txt ./.renderer
-          echo "LIVEARENA_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+          echo "LIVESTAGE_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - run: python -I .renderer/scripts/reproduce.py . "$RUNNER_TEMP/reports"
       - run: npm ci
       - run: npm test

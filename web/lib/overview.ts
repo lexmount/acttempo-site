@@ -2,15 +2,15 @@ import reportMetadata from "../../reports/metadata.json";
 import type { Language } from "./i18n.ts";
 import type { BenchmarkInfo, Catalog, Snapshot } from "./results.ts";
 
-export const DATASETS_URL = "https://github.com/lexmount/livearena#prepare-a-new-live-run";
+export const DATASETS_URL = "https://github.com/lexmount/livestage#prepare-a-new-live-run";
 
-export const WEBSTONE_REPOSITORY_URL = "https://github.com/lexmount/livearena";
-export const FEEDBACK_URL = "https://github.com/lexmount/livearena-site/issues";
+export const WEBSTONE_REPOSITORY_URL = "https://github.com/lexmount/livestage";
+export const FEEDBACK_URL = "https://github.com/lexmount/livestage-site/issues";
 export const EVALUATION_URL = WEBSTONE_REPOSITORY_URL + "#reproduce-the-published-comparison";
-export const EVALUATION_SKILL = "https://github.com/lexmount/livearena/blob/main/.agents/skills/livearena/SKILL.md";
+export const EVALUATION_SKILL = "https://github.com/lexmount/livestage/blob/main/.agents/skills/livestage/SKILL.md";
 
-export const SUBMISSION_URL = "https://github.com/lexmount/livearena-site#for-agents";
-export const SUBMISSION_SKILL = "https://github.com/lexmount/livearena-site/blob/main/.agents/skills/submit-livearena-result/SKILL.md";
+export const SUBMISSION_URL = "https://github.com/lexmount/livestage-site#for-agents";
+export const SUBMISSION_SKILL = "https://github.com/lexmount/livestage-site/blob/main/.agents/skills/submit-livestage-result/SKILL.md";
 
 export function trackHref(id: string) {
   return `/?${new URLSearchParams({track: id})}`;

@@ -406,13 +406,13 @@ export default function Dashboard({home}: {home?: HomeData}) {
   function pageTitle() {
     if (overviewTrack) return `${t(track?.name ?? "")} · ${t("Overview")}`;
     if (details) return t(details.name);
-    return "LiveArena";
+    return "LiveStage";
   }
 
   let analyticsPage: {url: string; title: string} | null = null;
   if (entries || showHome) {
     const params = new URLSearchParams();
-    let title = "LiveArena";
+    let title = "LiveStage";
     if (overviewTrack) {
       params.set('track',overviewTrack);
       if (overviewLayer!=='L1') params.set('layer',overviewLayer);
@@ -430,7 +430,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
     <a inert={menuOpen} className="skip-link" href="#main">{t("Skip to results")}</a>
     {menuOpen && <button className="sidebar-scrim" tabIndex={-1} aria-hidden="true" onClick={() => setMenuOpen(false)} />}
     <aside className={`sidebar ${menuOpen ? "is-open" : ""}`}>
-      <a href="/" className="brand" aria-label={t("LiveArena home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/livearena.svg" alt="" width={34} height={34} /></span><span>LiveArena</span></span></a>
+      <a href="/" className="brand" aria-label={t("LiveStage home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/livestage.svg" alt="" width={34} height={34} /></span><span>LiveStage</span></span></a>
       {menuOpen && <button className="menu-close" aria-label={t("Close navigation")} onClick={() => setMenuOpen(false)}><X size={18} /></button>}
       <nav className="grouped-navigation" aria-label={t("Benchmark navigation")}>{groups.map(group => <section key={group.id} className="nav-group" aria-labelledby={`navigation-${group.id}`}><h2 id={`navigation-${group.id}`}>{t(group.name)}</h2>{group.tracks.map(item => {
         const Icon = TRACK_ICONS[item.id] ?? Layers3;
@@ -460,11 +460,11 @@ export default function Dashboard({home}: {home?: HomeData}) {
       <div className="sidebar-footer">
         <div className="language-control" role="group" aria-label="Language / 语言"><button lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>EN</button><button lang="zh" aria-pressed={language === "zh"} onClick={() => chooseLanguage("zh")}>中文</button></div>
         <details className="sidebar-resources"><summary><BookOpenText size={14} aria-hidden="true" /><span>{t("Resources")}</span><ChevronUp size={12} aria-hidden="true" /></summary><div className="sidebar-guides">
-        <a href={EVALUATION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Run an evaluation")} · lexmount/livearena`}>
-          <Github /><span>{t("Run an evaluation")}<small>livearena</small></span><ArrowUpRight size={13} aria-hidden="true" />
+        <a href={EVALUATION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Run an evaluation")} · lexmount/livestage`}>
+          <Github /><span>{t("Run an evaluation")}<small>livestage</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
-        <a href={SUBMISSION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Submit results")} · lexmount/livearena-site`}>
-          <Github /><span>{t("Submit results")}<small>livearena-site</small></span><ArrowUpRight size={13} aria-hidden="true" />
+        <a href={SUBMISSION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Submit results")} · lexmount/livestage-site`}>
+          <Github /><span>{t("Submit results")}<small>livestage-site</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
         <a href={FEEDBACK_URL} target="_blank" rel="noreferrer"><Github /><span>{t("Feedback")}<small>GitHub Issues</small></span><ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href={DATASETS_URL} target="_blank" rel="noreferrer" aria-label={t("Datasets")}>

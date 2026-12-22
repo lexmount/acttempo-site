@@ -35,8 +35,8 @@ async function main() {
     assert(study);
     const source = fileURLToPath(new URL(`../results/${study.file}`, import.meta.url));
     assert.equal(createHash("sha256").update(await readFile(source)).digest("hex"), report.evidenceSha256);
-    const python = process.env.LIVEARENA_PYTHON ?? fileURLToPath(new URL("../../livearena/.venv/controller/bin/python", import.meta.url));
-    execFileSync(python, ["-I", "-m", "livearena.paired", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
+    const python = process.env.LIVESTAGE_PYTHON ?? fileURLToPath(new URL("../../livestage/.venv/controller/bin/python", import.meta.url));
+    execFileSync(python, ["-I", "-m", "livestage.paired", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
   }
   const files = await readdir(root, { recursive: true });
   const hashes = new Set();

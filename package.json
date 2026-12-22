@@ -1,5 +1,5 @@
 {
-  "name": "livearena-site",
+  "name": "livestage-site",
   "private": true,
   "workspaces": [
     "web"

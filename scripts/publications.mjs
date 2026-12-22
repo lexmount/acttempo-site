@@ -1,4 +1,4 @@
-// Bind a disposable release checkout to the bilingual receipts from livearena.release.
+// Bind a disposable release checkout to the bilingual receipts from livestage.release.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
