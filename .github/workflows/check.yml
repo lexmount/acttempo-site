@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/acttempo
-          ref: 3fb7169f37ba2dcab8d75e72bd1fd8e29e619446
+          ref: ed7b47b61831b6019e2f2bd5180f10d925854283
           path: .renderer
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
