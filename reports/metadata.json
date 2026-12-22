@@ -113,8 +113,8 @@
       }
     },
     "mac-desktop": {
-      "title": "How agents handled 168 tasks on a Mac",
-      "summary": "Skydive earned full credit on 128 tasks and Freefall on 22. Both ran on the same 168 of 231 macOSWorld tasks.",
+      "title": "How agents handled 217 tasks on a Mac",
+      "summary": "Skydive earned full credit on 162 tasks and Freefall on 23. Both ran on the same 217 of 231 macOSWorld tasks.",
       "benchmarkIds": [
         "macosworld"
       ],
@@ -123,13 +123,9 @@
         "en": "https://yours.lexmount.cn/artifact-site/s/9x1s8o70SsTH",
         "zh": "https://yours.lexmount.cn/artifact-site/s/N-vGcQ18Oq2y"
       },
-      "publishedAt": "2026-12-20T02:05:26+08:00",
-      "evidenceSha256": "af9f4cd9e02fe61f16b403bd25b1539bd447129b6e70f7c773ac3eb98b697373",
-      "version": "v1.0.0",
-      "versions": {
-        "en": "ver_04724428da854c98bf90ac27a55f14d3",
-        "zh": "ver_9ec0e7d1fecb4ae48444799f5552c1a7"
-      }
+      "publishedAt": "2026-12-22T14:06:36+08:00",
+      "evidenceSha256": "67a6dc2670bf1fbc04f0c0cca0d1e5dcc003d5101f5b5d368af5b74401572f99",
+      "version": "v2.0.0"
     }
   },
   "evaluations": {}
