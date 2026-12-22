@@ -451,7 +451,7 @@ a.result-published { display: inline-flex; align-items: center; gap: 4px; }
 .brand-note summary { cursor: pointer; width: fit-content; }
 .brand-note summary:hover { color: white; }
 .overview-hero .brand-note p { margin: 6px 0 0; font-size: 13px; }
-.brand-sound { display: block; font-weight: 600; color: white; }
+.brand-name { display: block; font-weight: 600; color: white; }
 @media (max-width: 1000px) { .overview-hero { grid-template-columns: minmax(0, 1fr); } }
 .overview-primary { display: inline-flex; justify-content: center; align-items: center; gap: 9px; color: #1d4838; background: #e4f2df; min-height: 42px; border-radius: 8px; padding: 0 15px; font-size: 13px; font-weight: 650; }
 .overview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }

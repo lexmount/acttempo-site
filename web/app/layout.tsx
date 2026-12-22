@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ActTempo",
-  icons: {icon:"/brand/tempo.svg"},
+  title: "LiveArena by Lexmount",
+  icons: {icon:"/brand/livearena.svg"},
   description: "How fast can an agent act on your screen and respond when you change your mind?",
 };
 

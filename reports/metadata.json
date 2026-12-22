@@ -34,7 +34,7 @@
       "version": "v1.1.0"
     },
     "cekura-action": {
-      "title": "When should a computer agent stop clicking? · ActTempo",
+      "title": "When should a computer agent stop clicking? · LiveArena",
       "summary": "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.",
       "benchmarkIds": [
         "cekura"
@@ -53,7 +53,7 @@
       "version": "v1.0.0"
     },
     "macosworld-navigation": {
-      "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · ActTempo",
+      "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveArena",
       "summary": "Compare app and settings navigation on a local macOS Sequoia guest.",
       "benchmarkIds": [
         "macosworld"
