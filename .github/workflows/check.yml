@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/livestage
-          ref: 7e16aacd5d804b4431fa617b9c50112b97086bfd
+          ref: 0a5d8d38459170894d3f5cad07e173dcead59be3
           path: .renderer
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
