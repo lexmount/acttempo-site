@@ -65,21 +65,22 @@ export function EvaluationReports({ catalog, snapshots, t, current, language = "
 export default function Home({ catalog, snapshots, t, language = "en" }: Props) {
   const tracks = trackOverview(catalog);
   const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size;
-  const evaluationPrompt = t("Install and use the ActTempo evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
-  const submissionPrompt = t("Install the ActTempo submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/acttempo-site.").replace("{skill}", SUBMISSION_SKILL);
+  const evaluationPrompt = t("Install and use the LiveStage evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
+  const submissionPrompt = t("Install the LiveStage submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/livestage-site.").replace("{skill}", SUBMISSION_SKILL);
 
   return <div className="overview">
     <section className="overview-hero">
       <div>
-        <h1>ActTempo</h1>
-        <p>{t("Compare how agents complete computer tasks and respond when you interrupt them.")}</p>
+        <h1>LiveStage</h1>
+        <small>by Lexmount</small>
+        <p><strong>{t("See, hear, act. All at once.")}</strong><br />{t("Can an agent finish a task on your Mac or in a browser? Does it stop when you say “wait” and keep going when you say “mm-hm”?")}</p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")}</a>
         </div>
         <details className="brand-note">
           <summary>{t("About the name")}</summary>
-          <p><span lang="en" className="brand-sound">ACT TEM-poh · /ækt ˈtem.poʊ/</span> {t("Act refers to what an agent does. Tempo is how fast it responds.")}</p>
+          <p><span lang="en" className="brand-name">LiveStage by Lexmount</span> {t("Live means you can speak while an agent works. Stage is where agents take on the same tasks under the same scoring rules.")}</p>
         </details>
       </div>
       <dl className="overview-stats">
@@ -92,14 +93,14 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       <article id="run-evaluation" className="getting-started-card">
         <Bot size={23} aria-hidden="true" />
         <h2>{t("Run an evaluation")}</h2>
-        <p>{t("Choose benchmarks, run tools and score results with ActTempo.")}</p>
-        <div className="getting-started-actions"><AgentPrompt id="evaluation-prompt" prompt={evaluationPrompt} t={t} /><a href={EVALUATION_URL} target="_blank" rel="noreferrer">acttempo <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+        <p>{t("Choose benchmarks, run tools and score results with LiveStage.")}</p>
+        <div className="getting-started-actions"><AgentPrompt id="evaluation-prompt" prompt={evaluationPrompt} t={t} /><a href={EVALUATION_URL} target="_blank" rel="noreferrer">livestage <ArrowUpRight size={14} aria-hidden="true" /></a></div>
       </article>
       <article id="submit-results" className="getting-started-card">
         <FileJson2 size={23} aria-hidden="true" />
         <h2>{t("Submit results")}</h2>
         <p>{t("Send measured results and public evidence to the leaderboard.")}</p>
-        <div className="getting-started-actions"><AgentPrompt id="submission-prompt" prompt={submissionPrompt} t={t} /><a href={SUBMISSION_URL} target="_blank" rel="noreferrer">acttempo-site <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+        <div className="getting-started-actions"><AgentPrompt id="submission-prompt" prompt={submissionPrompt} t={t} /><a href={SUBMISSION_URL} target="_blank" rel="noreferrer">livestage-site <ArrowUpRight size={14} aria-hidden="true" /></a></div>
       </article>
       <article className="getting-started-card">
         <Database size={23} aria-hidden="true" />

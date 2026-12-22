@@ -10,7 +10,7 @@ export default function ReleaseCheck({language}: {language:string}) {
   useEffect(() => {
     let active = true, pending = false, cacheResetAttempted = false;
     let request: AbortController | null = null;
-    const key = "acttempo-release-reload";
+    const key = "livestage-release-reload";
     async function check() {
       if (!active || pending || document.visibilityState !== "visible") return;
       pending = true;

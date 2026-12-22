@@ -1,6 +1,6 @@
 ---
-name: submit-acttempo-result
-description: Prepare a paired ActTempo leaderboard submission from published benchmark evidence.
+name: submit-livestage-result
+description: Prepare a paired LiveStage leaderboard submission from published benchmark evidence.
 ---
 
 Read the benchmark definition in benchmarks/catalog.json. Check the product builds, input digests, task IDs, scoring rules and per-metric denominators against the released report. Keep every graded failure. Exclude interrupted captures until the runner has a valid replacement.

@@ -4,7 +4,7 @@ export function shouldReloadRelease(current: string, served: unknown, previousAt
   return typeof served === "string" && /^[a-f0-9]{64}$/.test(served) && served !== current && !(served === last && age >= 0 && age < 60_000);
 }
 
-export const LEGACY_CACHE_RESET_KEY = "acttempo-legacy-cache-reset-v1";
+export const LEGACY_CACHE_RESET_KEY = "livestage-legacy-cache-reset-v1";
 
 export async function clearLegacyCache(
   storage: () => Pick<Storage, "getItem" | "setItem">,

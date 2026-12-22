@@ -674,7 +674,7 @@ export function actionSection(bytes, metadata) {
     <table aria-label="Action interruption"><thead><tr><th>Product</th><th>Stop on a cut-in</th><th>Keep going on an acknowledgement</th></tr></thead>
     <tbody><tr><td>Skydive</td><td>${skyStop}</td><td>${skyKeep}</td></tr>
     <tr><td>Freefall</td><td>${freeStop}</td><td>${freeKeep}</td></tr></tbody></table>
-    <p>ActTempo measures clicks on a local page. Cekura’s original benchmark measures spoken replies.</p>
+    <p>LiveStage measures clicks on a local page. Cekura’s original benchmark measures spoken replies.</p>
     <div class="actions"><a href="__YOURS_EN__">Explore the click traces ↗</a><a href="__YOURS_ZH__">中文报告 ↗</a><a href="actions.json" download>Download data ↓</a></div>
   </article>`,
     metadata,

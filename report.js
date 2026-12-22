@@ -72,7 +72,7 @@ const fdb =
   "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/tree/800e9b2d5493880fdd9e3396e9586344ed707ea8";
 const ff =
   "https://github.com/walidboulanouar/freefall/tree/9f629e494186bab87a19731037c3d03981a15d91";
-const gh = "https://github.com/lexmount/acttempo";
+const gh = "https://github.com/lexmount/livestage";
 const voiceNote = () =>
   t(
     "All three voices said “Select the green button.” Freefall transcribed each request correctly. Its local command filter ignored all three in continuous mode.",
@@ -618,7 +618,7 @@ function confirmations() {
         ) +
         " · " +
         link(
-          "https://github.com/lexmount/acttempo/pull/3",
+          "https://github.com/lexmount/livestage/pull/3",
           t("Replay implementation", "回放实现"),
         ) +
         "</p>",
@@ -2046,7 +2046,7 @@ function methods() {
         "Seven instructions, three repeats per mode. Samantha, Daniel and Karen spoke at 165, 180 and 200 words per minute respectively. Voice and pace vary together. A fresh page records every button click and the final note. The expected order and exact text must both match. No transcription or model self-report can earn credit by itself.",
         "七条指令，每种模式各重复三次。Samantha、Daniel、Karen 分别以每分钟 165、180、200 词朗读，音色与语速同时变化。新页面记录全部按钮点击与最终文本，点击顺序和文本都准确才得分。",
       ),
-      "ActTempo",
+      "LiveStage",
       gh + "/tree/32e58270e91fa9160ca85b8fdd9dd9070dc1fee6",
     ) +
     item(
@@ -2142,7 +2142,7 @@ function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   el("lang").textContent = t("中文", "English");
   el("side").innerHTML =
-    '<a class="brand" href="#home"><i></i>ActTempo</a><div class="tag">' +
+    '<a class="brand" href="#home"><i></i>LiveStage</a><div class="tag">' +
     t("Computer use &amp; multimodal agents", "电脑操作与多模态代理") +
     "</div>" +
     Object.entries(menu)
@@ -2152,7 +2152,7 @@ function render() {
       )
       .join("") +
     '<div class="space"></div><a class="nav extra" href="https://webstone.lexmount.io">Webstone ↗</a>';
-  el("crumb").innerHTML = "ActTempo　 /　 " + e(menu[key]);
+  el("crumb").innerHTML = "LiveStage　 /　 " + e(menu[key]);
   el("download").textContent = t("Download study data ↓", "下载研究数据 ↓");
   el("download").onclick = () => {
     const blob = new Blob([JSON.stringify({ ...S, images: undefined })], {
@@ -2160,11 +2160,11 @@ function render() {
     });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "acttempo-2026-12-17.json";
+    a.download = "livestage-2026-12-17.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   };
-  document.title = menu[key] + " · Skydive & Freefall · ActTempo";
+  document.title = menu[key] + " · Skydive & Freefall · LiveStage";
   mount = null;
   el("body").innerHTML = views[key](arg, id);
   if (mount) mount();
