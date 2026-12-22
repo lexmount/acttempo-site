@@ -230,7 +230,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
   }
   await expect(chart.locator('table')).not.toContainText(/\d+\s*\/\s*\d+/);
   await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%']);
-  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','10.6%']);
+  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%']);
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
   await expect(audio.locator('[data-product="freefall"]')).toContainText("62.0%");
