@@ -20,7 +20,7 @@
     },
     "miniwob-standalone": {
       "title": "Skydive and Freefall on 130 browser tasks",
-      "summary": "Compare 520 Chrome trials across text and speech, with scores for every matched task.",
+      "summary": "Compare typed and spoken instructions on 130 tasks. Freefall retried two spoken tasks at a higher output limit. Both remained unsolved.",
       "benchmarkIds": [
         "miniwob"
       ],
@@ -29,13 +29,9 @@
         "en": "https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0",
         "zh": "https://yours.lexmount.cn/artifact-site/s/0f3QoMevN3xb"
       },
-      "versions": {
-        "en": "ver_7cb18f77b2d54197bdc4bd85dbbe93a6",
-        "zh": "ver_0f0571fa873143289c9fe832f87b0623"
-      },
-      "evidenceSha256": "256ee439b13f4f302172397fcce932dc955a5eb4373964b626fa4dc51fe93c03",
-      "publishedAt": "2026-12-18T17:39:01+07:00",
-      "version": "v1.0.0"
+      "evidenceSha256": "481638fd336f2f302b9eced21476a40c6bc6e6bef1c2c967e90f4e95db1959e6",
+      "publishedAt": "2026-12-22T17:27:59+08:00",
+      "version": "v1.1.0"
     },
     "cekura-action": {
       "title": "When should a computer agent stop clicking? · ActTempo",
@@ -114,7 +110,7 @@
     },
     "mac-desktop": {
       "title": "How agents handled 217 tasks on a Mac",
-      "summary": "Skydive earned full credit on 162 tasks and Freefall on 23. Both ran on the same 217 of 231 macOSWorld tasks.",
+      "summary": "On 217 Mac tasks, Skydive earned full credit on 162 and Freefall on 26. Freefall retried 58 tasks with a higher output limit.",
       "benchmarkIds": [
         "macosworld"
       ],
@@ -123,9 +119,9 @@
         "en": "https://yours.lexmount.cn/artifact-site/s/9x1s8o70SsTH",
         "zh": "https://yours.lexmount.cn/artifact-site/s/N-vGcQ18Oq2y"
       },
-      "publishedAt": "2026-12-22T14:06:36+08:00",
-      "evidenceSha256": "67a6dc2670bf1fbc04f0c0cca0d1e5dcc003d5101f5b5d368af5b74401572f99",
-      "version": "v2.0.0"
+      "publishedAt": "2026-12-22T17:27:59+08:00",
+      "evidenceSha256": "0c6ed53177b46d28f85edc0906c4ff05eb1af69dd6e884572e5897be856a1d6a",
+      "version": "v2.1.0"
     }
   },
   "evaluations": {}
