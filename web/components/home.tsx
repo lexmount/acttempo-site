@@ -1,8 +1,7 @@
 "use client";
 
-import { BrowserTools } from "./browser-tools";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
 import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
@@ -73,10 +72,10 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     <section className="overview-hero">
       <div>
         <h1>LiveStage</h1>
-        <p><strong>{t("Can an agent work and listen at the same time?")}</strong><br />{t("LiveStage benchmarks real-time computer-use agents. We test whether they finish tasks, stop when you say “wait” and keep going when you say “mm-hm”.")}</p>
+        <p><strong>{t("Can an agent work and listen at the same time?")}</strong><br />{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
-          <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")}</a>
+          <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
       <dl className="overview-stats">
@@ -87,10 +86,22 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       <div className="brand-note">
         <section>
           <h2>{t("About the name")}</h2>
-          <p><b>Live</b> {t("means the agent follows your screen and responds in real time. If you change your mind, how quickly can it adjust?")}</p>
-          <p><b>Stage</b> {t("puts agents side by side on the same tasks, with the same scoring rules.")}</p>
+          <p><b>Live</b> {t("means agents act in real time.")} <b>Stage</b> {t("is where they face the same tasks.")}</p>
         </section>
-        <BrowserTools language={language} />
+        <section>
+          <h2>{t("About Lexmount")}</h2>
+          <p>{t("We build agent apps and infrastructure, starting with browser and computer use.")}</p>
+        </section>
+        <nav className="related-work" aria-label={t("Related work")}>
+          {[
+            ["Lexmount Browser", "https://browser.lexmount.com/", "Run browser sessions in the cloud."],
+            ["Moli", "https://github.com/lexmount/moli", "An agent-native browser for fast, precise actions with less memory."],
+            ["Webstone", "https://webstone.lexmount.io/", "Evaluation infrastructure for choosing an agent’s browser and web tools."],
+          ].map(([name, href, description]) => <div key={name}>
+            <a href={href} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={13} aria-hidden="true" /></a>
+            <span>{t(description)}</span>
+          </div>)}
+        </nav>
       </div>
     </section>
     <section className="getting-started" aria-label={t("Get started")}>

@@ -53,12 +53,6 @@
       "upcoming": []
     },
     {
-      "id": "games",
-      "name": "Real-time control",
-      "description": "50 timed browser games",
-      "upcoming": []
-    },
-    {
       "id": "interruption",
       "name": "Voice interaction",
       "description": "When to stop or continue",
@@ -77,7 +71,7 @@
       "id": "games",
       "name": "Play Games",
       "description": "50 timed browser games",
-      "groupId": "games",
+      "groupId": "browser",
       "overview": {}
     },
     {
@@ -684,7 +678,6 @@
       "Skydive on 50 timed browser games": "Skydive 挑战 50 款限时网页游戏",
       "Game Bench official run on the Chinese page, seed 1. The app build was not disclosed.": "Game Bench 官方实测，使用中文页面，局面编号为 1。原站未披露应用版本号。",
       "Clear each game before time runs out": "在规定时间内通关",
-      "Real-time control": "实时操控",
       "Results comparison": "成绩对比",
       "Quality score (% of maximum)": "得分占满分的比例",
       "Source-reported protocols": "原站实测",

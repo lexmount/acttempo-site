@@ -6,7 +6,7 @@ export const DATASETS_URL = "https://github.com/lexmount/livestage#prepare-a-new
 
 export const WEBSTONE_REPOSITORY_URL = "https://github.com/lexmount/livestage";
 export const FEEDBACK_URL = "https://github.com/lexmount/livestage-site/issues";
-export const EVALUATION_URL = WEBSTONE_REPOSITORY_URL + "#reproduce-the-published-comparison";
+export const EVALUATION_URL = WEBSTONE_REPOSITORY_URL + "#prepare-a-new-live-run";
 export const EVALUATION_SKILL = "https://github.com/lexmount/livestage/blob/main/.agents/skills/livestage/SKILL.md";
 
 export const SUBMISSION_URL = "https://github.com/lexmount/livestage-site#for-agents";

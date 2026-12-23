@@ -6,7 +6,7 @@ import Dashboard from "../components/dashboard";
 
 export const metadata = {
   alternates: { canonical: "https://livestage.lexmount.io/" },
-  openGraph: { url: "https://livestage.lexmount.io/", title: "LiveStage", description: "LiveStage benchmarks real-time computer-use agents. We test whether they finish tasks, stop when you say “wait” and keep going when you say “mm-hm”." },
+  openGraph: { url: "https://livestage.lexmount.io/", title: "LiveStage", description: "LiveStage tests how agents use apps, play games and respond to interruptions." },
 };
 
 // Export a navigable home page with aggregate counts only, without past editions or trial rows in HTML.
