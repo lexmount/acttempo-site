@@ -101,9 +101,8 @@ const chinese: Record<string, string> = {
   "Benchmark code": "评测代码",
 
   "Rank by": "按指标排名",
-  "Resources": "资源",
+  "Guides & data": "指南与数据",
   "Cite LiveStage": "引用 LiveStage",
-  "Report bugs or request features on GitHub": "在 GitHub 反馈问题或提出需求",
   "Feedback": "问题与建议",
   "Star on GitHub": "在 GitHub 点 Star",
   "Highest value": "本列最高值",

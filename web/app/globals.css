@@ -734,13 +734,19 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 }
 
 /* Reserve sidebar space for navigation; auxiliary links open above the footer. */
-.sidebar-footer { position: relative; padding-inline: 0; gap: 6px; flex-wrap: wrap; }
-.sidebar-resources { font-size: 11px; color: #315d43; }
-.sidebar-resources > summary { display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 7px 5px; list-style: none; }
+.sidebar-footer { display:grid; grid-template-columns:1fr auto; padding:12px 0 0; gap:8px; }
+.sidebar-footer .language-control button { min-width:0; padding:6px; font-size:12px; }
+.sidebar-feedback, .sidebar-resources > summary { display:flex; align-items:center; gap:7px; color:#185b42; font-size:14px; font-weight:600; }
+.sidebar-feedback { min-height:36px; }
+.sidebar-feedback:hover { text-decoration:underline; }
+.sidebar-resources { position:relative; grid-column:1/-1; color:#315d43; }
+.sidebar-resources > summary { cursor:pointer; min-height:44px; padding:8px 11px; list-style:none; border:1px solid #b6d0c0; border-radius:7px; background:#edf6f0; }
+.sidebar-resources > summary:hover, .sidebar-resources[open] > summary { background:#deefe6; }
+.sidebar-resources > summary svg:last-child { margin-left:auto; }
 .sidebar-resources > summary::-webkit-details-marker { display: none; }
 .sidebar-resources > summary svg { flex-shrink: 0; }
 .sidebar-resources[open] > summary svg:last-child { transform: rotate(180deg); }
-.sidebar-resources .sidebar-guides { max-height: calc(100dvh - 90px); overflow-y: auto; position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; padding: 8px; border: 1px solid #c2d5c9; border-radius: 8px; background: #f7faf6; box-shadow: 0 4px 18px #1c352520; }
+.sidebar-resources .sidebar-guides { max-height: calc(100dvh - 150px); overflow-y: auto; position: absolute; bottom: calc(100% + 8px); left: 0; right: 0; padding: 8px; border: 1px solid #c2d5c9; border-radius: 8px; background: #f7faf6; box-shadow: 0 4px 18px #1c352520; }
 .sidebar .grouped-navigation { scrollbar-gutter: stable; }
 .method-coverage { font-variant-numeric: tabular-nums; }
 .method-identity, .method-history { margin-block: 16px; font-size: 13px; }
@@ -767,14 +773,6 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 }
 @media (max-width: 600px) {
 }
-.sidebar-footer { display: grid; grid-template-columns: auto auto; gap: 4px; }
-.sidebar-footer .language-control button { min-width: 0; padding: 5px 6px; font-size: 11px; }
-.sidebar-resources > summary { padding-inline: 3px; font-size: 10px; }
-
-.overview-feedback { margin: 24px 0 0; font-size: 13px; color: #50675a; }
-.overview-feedback svg { display: inline-block; vertical-align: middle; }
-.overview-feedback a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-
 .evaluation-source { margin-block: 16px; font-size: 12px; line-height: 1.6; }
 .evaluation-source h3 { font-size: 13px; margin-bottom: 10px; }
 .evaluation-source ul { display: flex; gap: 6px 14px; flex-wrap: wrap; list-style: none; padding: 0; }
@@ -864,7 +862,7 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .score-na small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.4; }
 .score-na { color:#56655c; white-space:normal; font-size:12px; overflow-wrap:anywhere; }
 .pending-products { margin:10px 0 0; color:#56655c; font-size:13px; }
-.score-overview .audio-context { border-left:3px solid #92bbaa; padding:4px 12px; margin-top:16px; }
+.score-overview .audio-context { margin-top:16px; }
 .sample-buttons { gap:6px; flex-wrap:wrap; }
 .sample-buttons button { color:#245b43; font-size:13px; background:white; border:1px solid #cbdad1; padding:7px 11px; min-height:34px; border-radius:7px; gap:5px; }
 .sample-buttons button { background:#eaf4ed; border-color:#eaf4ed; }
@@ -928,5 +926,5 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
   .getting-started .getting-started-card { padding: 16px; }
 }
 
-.speech-check summary { color:#116448; cursor:pointer; font-weight:600; padding-block:6px; }
-.speech-check p, .audio-context p { max-width:85ch; margin:6px 0; line-height:1.55; }
+.speech-check summary { color:#116448; cursor:pointer; font-weight:600; padding-block:10px; }
+.speech-check p { max-width:85ch; margin:6px 0; line-height:1.55; }

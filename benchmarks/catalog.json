@@ -43,7 +43,7 @@
   "providerUrls": {
     "skydive": "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows",
     "freefall": "https://github.com/walidboulanouar/freefall",
-    "glide": "https://github.com/lexmount"
+    "glide": null
   },
   "navigationGroups": [
     {
