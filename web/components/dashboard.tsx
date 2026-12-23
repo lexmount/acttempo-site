@@ -1,6 +1,5 @@
 "use client";
 
-import { BrowserTools } from "./browser-tools";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Database, Layers3, Menu, X } from "lucide-react";
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
@@ -28,7 +27,7 @@ import { evaluationScopeCopy, taskSetVersions } from "../lib/result-copy";
 import { decisionMetrics, hasPricingInformation } from "../lib/comparisons";
 
 import Home, { EvaluationReports, TRACK_ICONS } from "./home";
-import { type ReportReference, benchmarkTabs, outputLayers, evaluationReports, benchmarkHref, trackHref, DATASETS_URL, EVALUATION_URL, SUBMISSION_URL, FEEDBACK_URL, navigationGroups } from "../lib/overview";
+import { type ReportReference, benchmarkTabs, outputLayers, evaluationReports, benchmarkHref, trackHref, WEBSTONE_REPOSITORY_URL, DATASETS_URL, EVALUATION_URL, SUBMISSION_URL, FEEDBACK_URL, navigationGroups } from "../lib/overview";
 type Selection = { benchmark: string; version: string; metric: string };
 
 type HomeData = {catalog: Catalog; reports: ReportReference[]};
@@ -377,9 +376,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
     return <>
             <ResultsTable caption={`${t(benchmark.name)} ${t(benchmark.comparisonMode === "reported" || benchmark.rankable === false ? "Published results" : "Leaderboard")}`} rows={benchmark.providers} columns={tableColumns()} sortId={`metric:${metric.id}`} direction={direction}
               identity={`${selection.benchmark}:${selection.version}`} t={t} onSort={(id,next)=>{setDirection(next);setSelection(current=>({...current,metric:id.slice('metric:'.length)}));}}
-              summary={<>{benchmark.providerCount} {t("methods")}{benchmark.comparisonMode === "reported" && <> · {t("Source-reported protocols")}</>}{benchmark.comparisonMode !== "reported" && benchmark.taskCount !== null && <> · {benchmark.taskCount.toLocaleString()} {t("cases")}</>}
+              summary={<>{benchmark.providerCount} {t("methods")}{benchmark.comparisonMode === "reported" && <> · {t("Source-reported protocols")}</>}{benchmark.taskCount !== null && <> · {benchmark.taskCount.toLocaleString()} {t("cases")}</>}
                 {evaluationScope && <InfoTooltip label={t("Evaluation scope")} description={evaluationScope} detailsLabel={t("details")} />}
-                {!hasTime && <> · {t("Mean time unavailable")}</>}
+                {!hasTime && !snapshot?.performance && <> · {t("Mean time unavailable")}</>}
                 {!hasCost && <> · {t("Cost unavailable")}</>}
               </>}
               controls={<>
@@ -505,6 +504,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
             {(details || hasChart || articles.length>0) && <div className="benchmark-links">
               {details && <>
               <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${resourceName}`}>{repository ? <Github /> : !dataset ? <Database /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
+              {details.id === "game-bench" && <a href={WEBSTONE_REPOSITORY_URL + "#run-game-bench"} target="_blank" rel="noreferrer">{t("Run Game Bench")}<ArrowUpRight size={13} aria-hidden="true" /></a>}
               {benchmark && snapshot && <DatasetStats key={snapshot.id} benchmark={benchmark} edition={snapshot.id} version={selection.version} t={t} />}
               {details.recordings && <a href={details.recordings.url} download>{details.recordings.count} {language === "zh" ? "条录音明细（CSV）" : "recordings (CSV)"}</a>}
               {details.sample ? <SampleButtons key={details.id} bench={details} language={language} t={t}/> : details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}
@@ -516,7 +516,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
           </div>
         </div>
         <div className="topbar-actions">
-          {entry && <a className="download-link" href={`/results/${entry.file}`} download aria-label={t("Download Report")}><ArrowDownToLine size={17} aria-hidden="true" /><span>{t("Download Report")}</span></a>}
+          {entry && <a className="download-link" href={`/results/${entry.file}`} download aria-label={t("Download results (JSON)")}><ArrowDownToLine size={17} aria-hidden="true" /><span>{t("Download results (JSON)")}</span></a>}
           <a className="submit-result-link" href={SUBMISSION_URL} target="_blank" rel="noreferrer">{t("Submit results")} <ArrowUpRight size={13} aria-hidden="true" /></a>
         </div>
       </header>}
@@ -528,7 +528,6 @@ export default function Dashboard({home}: {home?: HomeData}) {
         {benchmark && !overviewTrack && snapshot?.performance &&
           <Timing observation={snapshot.observation} data={snapshot.performance} language={language}/>}
         {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} catalog={catalog} snapshots={snapshots} articles={articles} t={t} language={language} />}
-        {(overviewTrack || selection.benchmark) && <BrowserTools language={language} />}
         {showExample && details && <ExampleDialog key={`example:${details.id}`} title={details.name} description={details.description} benchmarks={[details]} onClose={() => setShowExample(false)} t={t} />}
       </main>
     </div>

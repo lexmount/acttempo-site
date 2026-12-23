@@ -1,6 +1,5 @@
 "use client";
 
-import { BrowserTools } from "../../components/browser-tools";
 import { SUBMISSION_URL } from "../../lib/overview";
 
 import { useLanguage } from "../../lib/use-language";
@@ -23,6 +22,5 @@ export default function VersioningPage() {
       </ol>
       <section className="submission-review"><h2>{zh ? "日期与历史结果" : "Dates and historical results"}</h2><p>{zh ? "新结果记录审核时确认的 UTC 发布日期。旧版 vN 显示为 vN.0.0，原链接仍可用。可查到公开记录时，页面会链接到首次提交。站点更新时间单独显示。" : "New results record the UTC release date confirmed in review. Historical vN results appear as vN.0.0 and keep their original links. Where available, the first public date links to the commit. The site update time is shown separately."}</p><a href={SUBMISSION_URL}>{zh ? "提交评测结果 →" : "Submit results →"}</a></section>
     </article>
-    <BrowserTools language={language} />
   </main>;
 }

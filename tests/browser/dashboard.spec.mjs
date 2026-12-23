@@ -423,11 +423,8 @@ test('Home radar follows setup, compares shared scores and keeps one video label
     }
   }
   const hero = page.locator('.overview-hero');
-  await expect(hero.getByRole('heading',{name:zh ? '名字的由来' : 'About the name'})).toBeVisible();
-  await expect(hero.getByText(zh ? /实时.*屏幕/ : /screen.*real time/)).toBeVisible();
-  await expect(hero.getByRole('heading',{name:zh ? '关于 Lexmount' : 'About Lexmount'})).toBeVisible();
-  await expect(hero.getByRole('link',{name:/Moli/})).toBeVisible();
-  await expect(page.locator('.getting-started').getByRole('link',{name:/Moli/})).toHaveCount(0);
+  await expect(hero.locator('.brand-note b')).toHaveText(['Live','Stage']);
+  await expect(hero.getByText(zh ? /实时操作/ : /act in real time/)).toBeVisible();
   const label = zh ? '看示例' : 'Watch example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(5).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
@@ -469,25 +466,18 @@ test('Home links directly to the comparison and all described tracks', async ({p
   }
 });
 
-test('Browser tools explain their purpose and open separate destinations', async ({page}, info) => {
-  const zh = info.project.metadata.language === 'zh';
-  for (const path of ['/', '/?track=browser', '/?benchmark=full-duplex-audio', '/versioning']) {
+test('Pages focus on the benchmark and link to live evaluation instructions', async ({page}) => {
+  for (const path of ['/', '/?track=games', '/?benchmark=game-bench', '/?benchmark=miniwob', '/versioning']) {
     await page.goto(path);
-    const tools = page.getByRole('navigation', {name: zh ? '浏览器工具' : 'Browser tools'});
-    for (const [name, purpose, url] of [
-      ['Lexmount Browser', zh ? '云端' : 'cloud', 'https://browser.lexmount.com/'],
-      ['Moli', zh ? '本地' : 'locally', 'https://github.com/lexmount/moli'],
-      ['Webstone', zh ? '对比' : 'Compare', 'https://webstone.lexmount.io/'],
-    ]) {
-      const link = tools.getByRole('link', {name: new RegExp(name)});
-      await expect(link).toBeVisible();
-      await expect(link).toContainText(purpose);
-      await expect(link).toHaveAttribute('href', url);
-      await expect(link).toHaveAttribute('target', '_blank');
-      const box = await link.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    await expect(page.locator('main h1, .benchmark-heading h1, .overview h1').first()).toBeVisible();
+    if (path !== '/') await expect(page.locator('a[href*="browser.lexmount.com"], a[href*="github.com/lexmount/moli"], a[href*="webstone.lexmount.io"]')).toHaveCount(0);
+    if (path === '/') {
+      await expect(page.locator('.related-work a')).toHaveText(['Lexmount Browser','Moli','Webstone']);
+      await expect(page.locator('.related-work span')).toHaveText([/cloud|云端/, /fast, precise.*memory|速度快.*操作准.*省内存/, /browser and web tools|浏览器和网页工具/]);
+      await expect(page.locator('.brand-note')).toContainText(/agent apps and infrastructure|智能体应用和基础设施/);
+      await expect(page.locator('#run-evaluation a')).toHaveAttribute('href', /#prepare-a-new-live-run$/);
     }
+    if (path.includes('benchmark=')) await expect(page.locator('.download-link')).toContainText('JSON');
   }
 });
 
@@ -514,13 +504,16 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   await expect(game.locator('.score-line')).toHaveText(['72.0%',/No data|暂无数据/,/No data|暂无数据/]);
   await expect(game.locator('a')).toHaveAttribute('href','/?benchmark=game-bench');
   if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
-  const group = page.getByRole('region', {name: zh ? '实时操控' : 'Real-time control', exact: true});
+  const group = page.getByRole('region', {name: zh ? '电脑操作' : 'Computer use', exact: true});
+  await expect(group.locator('.nav-track a')).toHaveCount(2);
+  await expect(group.locator('a[href="/?track=browser"]')).toBeVisible();
   const track = group.locator('a[href="/?track=games"]');
   await expect(track).toContainText(zh ? '玩游戏' : 'Play Games');
   await track.click();
   await expect(page.locator('.track-results')).toContainText('72.0%');
   await page.locator('.track-results .overview-benchmark-link').click();
   await expect(page.locator('.benchmark-heading h1')).toHaveText('Game Bench');
+  await expect(page.locator('.benchmark-links a[href$="#run-game-bench"]')).toBeVisible();
   const row = page.locator('tr[data-provider="skydive"]');
   await expect(row.locator('[data-column="metric:overall"]')).toContainText('72.0%');
   await expect(row.locator('[data-column="metric:points"]')).toContainText('73.4');
