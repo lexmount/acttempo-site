@@ -8,7 +8,6 @@ import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
 import EvidenceNote from "./evidence-note";
-import { pendingLabel } from "./pending-products";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -117,7 +116,7 @@ export function OverviewBars({
                             {zh ? "不适用" : <><span className="stop-label">Not applicable</span><abbr className="stop-short" title="Not applicable">N/A</abbr></>}
                             <small>{zh ? "发声" : "Voice"} {result.detected}/{result.total}</small>
                           </> : audio && result?.detected !== undefined ? (zh ? "插话时无重叠" : "No overlap")
-                            : pendingLabel(bench, id, t) ?? (zh ? "暂无数据" : "No data")}</span>
+                            : (zh ? "暂无数据" : "No data")}</span>
                         ) : (
                           <>
                             <b>{pct.toFixed(1)}%</b>
