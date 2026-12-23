@@ -1,5 +1,6 @@
 "use client";
 
+import { BrowserTools } from "./browser-tools";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Database, Layers3, Menu, X } from "lucide-react";
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
@@ -521,6 +522,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
         {benchmark && !overviewTrack && snapshot?.performance &&
           <Timing source={snapshot.source.sha256} data={snapshot.performance} language={language}/>}
         {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} catalog={catalog} snapshots={snapshots} articles={articles} t={t} language={language} />}
+        {(overviewTrack || selection.benchmark) && <BrowserTools language={language} />}
         {showExample && details && <ExampleDialog key={`example:${details.id}`} title={details.name} description={details.description} benchmarks={[details]} onClose={() => setShowExample(false)} t={t} />}
       </main>
     </div>

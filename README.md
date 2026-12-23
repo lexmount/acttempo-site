@@ -1,4 +1,4 @@
-# LiveStage by Lexmount · Website
+# LiveStage · Website
 
 **See, hear, act. All at once.**
 

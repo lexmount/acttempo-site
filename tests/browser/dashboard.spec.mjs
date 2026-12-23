@@ -43,7 +43,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   }
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
-  await expect(page.locator('.overview-hero small')).toHaveText('by Lexmount');
+  await expect(page.locator('.overview-hero')).not.toContainText('by Lexmount');
   await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '边看，边听，边做。' : 'See, hear, act. All at once.');
   await expect(page.locator('.overview-star')).toHaveAttribute('href', 'https://github.com/lexmount/livestage');
   for(const {id,metrics,decimals,expected} of cases){
@@ -358,10 +358,10 @@ test('Home radar follows setup, compares shared scores and keeps one video label
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
-  await expect(page.locator('.brand-name')).toBeHidden();
+  await expect(page.locator('.brand-note p')).toBeHidden();
   await page.locator('.brand-note summary').click();
-  await expect(page.locator('.brand-name')).toBeVisible();
-  await expect(page.locator('.brand-name')).toContainText('LiveStage by Lexmount');
+  await expect(page.locator('.brand-note p')).toBeVisible();
+  await expect(page.locator('.brand-note p')).toContainText(zh ? '同台' : 'same tasks');
   const label = zh ? '看示例' : 'Watch example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(5).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
@@ -400,5 +400,27 @@ test('Home links directly to the comparison and both described tracks', async ({
     await expect(hint).toHaveText(/\S/);
     await page.goBack();
     await expect(page.locator('#overview-title')).toBeVisible();
+  }
+});
+
+test('Browser tools explain their purpose and open separate destinations', async ({page}, info) => {
+  const zh = info.project.metadata.language === 'zh';
+  for (const path of ['/', '/?track=browser', '/?benchmark=full-duplex-audio', '/versioning']) {
+    await page.goto(path);
+    const tools = page.getByRole('navigation', {name: zh ? '浏览器工具' : 'Browser tools'});
+    for (const [name, purpose, url] of [
+      ['Lexmount Browser', zh ? '云端' : 'cloud', 'https://browser.lexmount.com/'],
+      ['Moli', zh ? '本地' : 'locally', 'https://github.com/lexmount/moli'],
+      ['Webstone', zh ? '对比' : 'Compare', 'https://webstone.lexmount.io/'],
+    ]) {
+      const link = tools.getByRole('link', {name: new RegExp(name)});
+      await expect(link).toBeVisible();
+      await expect(link).toContainText(purpose);
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      const box = await link.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
   }
 });

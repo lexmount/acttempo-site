@@ -1,5 +1,6 @@
 "use client";
 
+import { BrowserTools } from "./browser-tools";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Globe2, MousePointerClick, Star } from "lucide-react";
 import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
@@ -72,7 +73,6 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     <section className="overview-hero">
       <div>
         <h1>LiveStage</h1>
-        <small>by Lexmount</small>
         <p><strong>{t("See, hear, act. All at once.")}</strong><br />{t("Can an agent finish a task on your Mac or in a browser? Does it stop when you say “wait” and keep going when you say “mm-hm”?")}</p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
@@ -80,7 +80,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         </div>
         <details className="brand-note">
           <summary>{t("About the name")}</summary>
-          <p><span lang="en" className="brand-name">LiveStage by Lexmount</span> {t("Live means you can speak while an agent works. Stage is where agents take on the same tasks under the same scoring rules.")}</p>
+          <p>{t("Live means you can speak while an agent works. Stage is where agents take on the same tasks under the same scoring rules.")}</p>
         </details>
       </div>
       <dl className="overview-stats">
@@ -109,6 +109,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Get instructions")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </article>
     </section>
+    <BrowserTools language={language} />
     <OverviewBars catalog={catalog} t={t} language={language}/>
     <EvaluationReports catalog={catalog} snapshots={snapshots} t={t} language={language} />
     <p className="overview-feedback"><a href={FEEDBACK_URL} target="_blank" rel="noreferrer">{t("Report bugs or request features on GitHub")} <ArrowUpRight size={13} aria-hidden="true" /></a></p>
