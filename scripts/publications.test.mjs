@@ -4,11 +4,11 @@ import {readFile} from "node:fs/promises";
 import {applyPublications} from "./publications.mjs";
 import {loadStudies} from "./prepare-data.mjs";
 
-test("Publishing requires both languages for all five reports and unchanged results",async()=>{
+test("Publishing requires both languages for all reports and unchanged results",async()=>{
   const catalog=JSON.parse(await readFile("benchmarks/catalog.json"));
   const metadata=JSON.parse(await readFile("reports/metadata.json"));
   const entries={};
-  for(const id of ["mac-desktop","fdb-action","fdb-acoustic","miniwob-standalone","cekura-action"]){
+  for(const id of ["mac-desktop","fdb-action","fdb-acoustic","miniwob-standalone","cekura-action","game-bench"]){
     const base="https://yours.lexmount.cn/artifact-site/s/"+id;
     entries[id]={...metadata.reports[id],urls:{en:base+"en",zh:base+"zh"},versions:{en:"v1",zh:"v2"}};
   }
@@ -24,7 +24,7 @@ test("Publishing requires both languages for all five reports and unchanged resu
   const studies=await loadStudies("results",catalog,metadata);
   const results=({report})=>({id:report.id,version:report.version,benchmarks:report.benchmarks.map(({id,providers,taskCount})=>({id,providers,taskCount}))});
   assert.deepEqual(studies.map(results),beforePublication.map(results));
-  assert.equal(studies.length,5);
+  assert.equal(studies.length,6);
   assert(studies.every(s=>s.report.source.url.startsWith("https://yours.lexmount.cn/")));
 });
 

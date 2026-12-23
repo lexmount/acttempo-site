@@ -65,9 +65,7 @@ export function EvaluationReports({ catalog, snapshots, t, current, language = "
 
 export default function Home({ catalog, snapshots, t, language = "en" }: Props) {
   const tracks = trackOverview(catalog);
-  // A track with its own website counts as one benchmark. Its results stay there.
-  const external = catalog.tracks.filter(track => track.url).length;
-  const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size + external;
+  const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size;
   const evaluationPrompt = t("Install and use the LiveStage evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
   const submissionPrompt = t("Install the LiveStage submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/livestage-site.").replace("{skill}", SUBMISSION_SKILL);
 
@@ -82,7 +80,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         </div>
       </div>
       <dl className="overview-stats">
-        <div><dt>{t("Tracks")}</dt><dd>{tracks.length + external}</dd></div>
+        <div><dt>{t("Tracks")}</dt><dd>{tracks.length}</dd></div>
         <div><dt>{t("Benchmarks")}</dt><dd>{count}</dd></div>
         <div><dt>{t("Reports")}</dt><dd>{evaluationReports(catalog, snapshots).length}</dd></div>
       </dl>

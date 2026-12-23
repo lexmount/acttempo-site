@@ -4,15 +4,19 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {loadStudies,validateCatalog} from './prepare-data.mjs';
 
-test('Only paired studies enter the leaderboard and every denominator is retained',async()=>{
+test('Every leaderboard entry retains its measured products and denominators',async()=>{
   const catalog=JSON.parse(await readFile('benchmarks/catalog.json'));
   const metadata=JSON.parse(await readFile('reports/metadata.json'));
   validateCatalog(catalog);
   const studies=await loadStudies('results',catalog,metadata);
-  assert.deepEqual(studies.map(x=>x.report.id),['miniwob-standalone','cekura-action','fdb-action','mac-desktop','fdb-acoustic']);
+  assert.deepEqual(studies.map(x=>x.report.id),['miniwob-standalone','cekura-action','fdb-action','mac-desktop','fdb-acoustic','game-bench']);
   const counts=studies.map(x=>x.report.benchmarks[0].providers.map(p=>
     Object.values(p.counts).map(c=>[c.count,c.total])));
   assert.deepEqual(counts,expected);
+  const [game] = studies.at(-1).report.benchmarks[0].providers;
+  assert.equal(game.id,"skydive");
+  assert.equal(game.scores.points,73.4);
+  assert.equal(game.scores.overall,72);
   const cekura=catalog.benchmarks.find(item=>item.id==='cekura');
   assert.deepEqual(cekura.pending,['glide']);
   assert(!studies[1].report.benchmarks[0].providers.some(p=>p.id==='glide'));

@@ -244,32 +244,38 @@ export async function loadStudies(directory, catalog, metadata) {
     const raw = await readFile(path.join(directory, file));
     assert.deepEqual(study.benchmarkIds, [id]);
     assert.equal(info.reportUrl, study.urls.en);
-    const {samples, sha256, benchmark, performance, observation} = snapshots[index];
+    const {samples, sha256, benchmark, points, performance, observation} = snapshots[index];
     assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
     assert.equal(sha256, study.evidenceSha256, "Renderer read different evidence");
     assert.equal(benchmark, id);
-    assert(performance);
-    if (performance.freefall.times.silence) assert.equal(info.definitions[0].rankable, false);
+    if (id === "game-bench") assert(points && !performance);
+    else assert(performance);
+    if (performance?.freefall.times.silence) assert.equal(info.definitions[0].rankable, false);
     assert.equal(samples.length,config.count);
     const [definition] = info.definitions;
     const metrics = definition.metrics.map(metric => metric.id);
-    assert.deepEqual(new Set(metrics), new Set(["overall", ...samples.map(s => s.group)]));
+    assert.deepEqual(new Set(metrics), new Set(["overall", ...samples.map(s => s.group), ...(points ? ["points"] : [])]));
     // A product joins a benchmark once its evidence has a graded sample for every task.
     const measured = catalog.methods.filter(({id}) => samples.some(row => id in row));
-    assert.deepEqual(new Set(measured.map(({id}) => id)), new Set(Object.keys(performance)));
+    assert.deepEqual(new Set(measured.map(({id}) => id)), new Set(Object.keys(performance ?? points)));
     const pending = info.pending ?? [];
     assert(Array.isArray(pending) && pending.every(item => catalog.methods.some(({id}) => id === item)
       && !measured.some(({id}) => id === item)), "A pending product must be known and have no results");
     const providers = measured.map(({ id, name }) => {
       const scores = {}, counts = {};
       for (const { id: metric } of definition.metrics) {
+        if (metric === "points") {
+          assert(Number.isFinite(points[id]) && points[id] >= 0 && points[id] <= 100);
+          scores[metric] = points[id];
+          continue;
+        }
         const group = samples.filter(r => metric === "overall" || r.group === metric);
         assert(group.length && group.every(r => typeof r[id] === "boolean"));
         const count = group.filter(r => r[id]).length;
         counts[metric] = { count, total: group.length };
         scores[metric] = count * 100 / group.length;
       }
-      if (performance[id].times.silence) {
+      if (performance?.[id].times.silence) {
         assert.equal(performance[id].clips, counts.overall.total);
         performance[id].detected = counts.overall.count;
       }
@@ -311,7 +317,7 @@ export async function prepareData({ write = true } = {}) {
     info.evidenceSha256 = report.source.sha256;
     info.observation = report.observation;
     info.overview=bench.providers.map(({id,name,counts})=>{
-      if (!report.performance[id].times.silence) return {id,name,...counts.overall};
+      if (!report.performance?.[id].times.silence) return {id,name,...counts.overall};
       const data=report.performance[id];
       return {id,name,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
     });

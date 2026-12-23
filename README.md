@@ -38,7 +38,7 @@ The dashboard, charts and static export use [Webstone Site at 9126055](https://g
 
 ## Cloudflare Pages
 
-Build the [website](https://livestage.lexmount.io/) from a clean release checkout with the LiveStage renderer installed. Run `npm ci` and `npm run build`. The export includes all five studies in English and Chinese under `/studies/`. Each report links to its input JSON. The build checks the evidence hash before rendering.
+Build the [website](https://livestage.lexmount.io/) from a clean release checkout with the LiveStage renderer installed. Run `npm ci` and `npm run build`. The export includes all six studies in English and Chinese under `/studies/`. Each report links to its input JSON. The build checks the evidence hash before rendering.
 
 Keep publishing credentials and archive receipts outside the checkout. For an optional
 Yours publication, import the verified receipts with `scripts/publications.mjs` before building.

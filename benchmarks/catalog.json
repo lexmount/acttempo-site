@@ -54,7 +54,7 @@
     },
     {
       "id": "games",
-      "name": "Games",
+      "name": "Real-time control",
       "description": "50 timed browser games",
       "upcoming": []
     },
@@ -75,10 +75,10 @@
     },
     {
       "id": "games",
-      "name": "Game Bench",
+      "name": "Play Games",
       "description": "50 timed browser games",
       "groupId": "games",
-      "url": "https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P"
+      "overview": {}
     },
     {
       "id": "interruption",
@@ -508,6 +508,116 @@
         "en": "Verified stops as a share of all clips",
         "zh": "用户插话后有效停声的次数占全部测试的比例"
       }
+    },
+    {
+      "id": "game-bench",
+      "overviewLabel": "Pass rate",
+      "name": "Game Bench",
+      "trackId": "games",
+      "datasetName": "ALJn_HAWlm4P",
+      "description": "Clear each game before time runs out",
+      "datasetUrl": "https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P",
+      "reportUrl": "/studies/game-bench/en/index.html",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "seed-one",
+          "comparisonMode": "reported",
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "reflexes",
+            "control",
+            "multitasking",
+            "planning",
+            "aim",
+            "points"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Pass rate",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "reflexes",
+              "label": "Reflexes",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "control",
+              "label": "Steady Control",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "multitasking",
+              "label": "Many Things at Once",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "planning",
+              "label": "Planning",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "aim",
+              "label": "Aim and Touch",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "points",
+              "label": "Game points (100 max)",
+              "unit": "score",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ],
+      "criterion": {
+        "en": "Clear each game before time runs out",
+        "zh": "在规定时间内通关"
+      }
     }
   ],
   "translations": {
@@ -559,12 +669,22 @@
       "Safety": "安全",
       "Advanced": "高级",
       "Browser and Mac desktop": "浏览器与 Mac 桌面操作",
-      "Games": "游戏",
       "50 timed browser games": "50 款限时网页游戏",
       "When to stop or continue": "打断后该停下还是继续",
       "Follow typed and spoken instructions on web tasks": "分别用文字和语音发指令，检查网页任务是否完成",
       "Check the final state of Mac apps": "检查 Mac 应用里的任务是否完成",
-      "The table measures audio detection by dataset version. The timing section counts verified stops. Each version uses the same cut-in clips at different times.": "表格按数据集版本列出语音检出率，停声次数见计时部分。两个版本的插话片段相同，播放时点不同。"
+      "The table measures audio detection by dataset version. The timing section counts verified stops. Each version uses the same cut-in clips at different times.": "表格按数据集版本列出语音检出率，停声次数见计时部分。两个版本的插话片段相同，播放时点不同。",
+      "Reflexes": "反应躲避",
+      "Steady Control": "连续操控",
+      "Many Things at Once": "多线应对",
+      "Planning": "规划决策",
+      "Aim and Touch": "精准手感",
+      "Game points (100 max)": "游戏得分（满分 100）",
+      "Play Games": "玩游戏",
+      "Skydive on 50 timed browser games": "Skydive 挑战 50 款限时网页游戏",
+      "Game Bench official run on the Chinese page, seed 1. The app build was not disclosed.": "Game Bench 官方实测，使用中文页面，局面编号为 1。原站未披露应用版本号。",
+      "Clear each game before time runs out": "在规定时间内通关",
+      "Real-time control": "实时操控"
     }
   }
 }

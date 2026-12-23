@@ -198,8 +198,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const taskSet = snapshot && taskSetVersions[snapshot.id];
   const details = catalog?.benchmarks.find(item => item.id === selection.benchmark);
   const repository = details && new URL(details.datasetUrl).hostname === "github.com";
-  const resourceName = repository ? t(details?.name ?? "") : details?.datasetName;
-  const resourceLabel = repository ? t("Benchmark source") : t("Dataset");
+  const dataset = details && new URL(details.datasetUrl).hostname === "huggingface.co";
+  const resourceName = !dataset ? t(details?.name ?? "") : details?.datasetName;
+  const resourceLabel = dataset ? t("Dataset") : t("Benchmark source");
   const groups = navigation ? navigationGroups(navigation) : [];
   const tracks = groups.flatMap(group => group.tracks);
   const track = tracks.find(item => item.id === (overviewTrack || details?.trackId));
@@ -503,7 +504,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
             {details && <p className="benchmark-description">{t(details.description)}</p>}
             {(details || hasChart || articles.length>0) && <div className="benchmark-links">
               {details && <>
-              <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${resourceName}`}>{repository ? <Github /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
+              <a href={taskSet ? `${details.datasetUrl}/tree/${taskSet}` : details.datasetUrl} target="_blank" rel="noreferrer" aria-label={taskSet ? `${t("Task set")} ${taskSet} · ${details.datasetName}` : `${resourceLabel}: ${resourceName}`}>{repository ? <Github /> : !dataset ? <Database /> : <img src="/huggingface.svg" width={16} height={16} alt="" aria-hidden="true" />}{taskSet ? `${t("Task set")} ${taskSet}` : resourceLabel}<ArrowUpRight size={13} aria-hidden="true" /></a>
               {benchmark && snapshot && <DatasetStats key={snapshot.id} benchmark={benchmark} edition={snapshot.id} version={selection.version} t={t} />}
               {details.recordings && <a href={details.recordings.url} download>{details.recordings.count} {language === "zh" ? "条录音明细（CSV）" : "recordings (CSV)"}</a>}
               {details.sample ? <SampleButtons key={details.id} bench={details} language={language} t={t}/> : details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}
