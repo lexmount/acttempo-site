@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {counts, scores, recordings, cases} from "../publication-v1.mjs";
 import metadata from "../../reports/metadata.json" with {type:"json"};
 import { test, expect } from '@playwright/test';
@@ -43,8 +44,8 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   }
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
-  await expect(page.locator('.overview-hero small')).toHaveText('by Lexmount');
-  await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '边看，边听，边做。' : 'See, hear, act. All at once.');
+  await expect(page.locator('.overview-hero')).not.toContainText('by Lexmount');
+  await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '智能体操作电脑时，还听得进你说的话吗？' : 'Can an agent work and listen at the same time?');
   await expect(page.locator('.overview-star')).toHaveAttribute('href', 'https://github.com/lexmount/livestage');
   for(const {id,metrics,decimals,expected} of cases){
     await page.goto('/?benchmark='+id);
@@ -162,7 +163,16 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
     const studies=await (await page.request.get('/results/reports.json')).json();
     for(const {report} of studies){
       const url=metadata.reports[report.id].urls[language];
-      if(url.startsWith('/studies/'))continue;
+      if (url.startsWith('/studies/')) {
+        const response = await page.goto(url);
+        expect(response.ok()).toBeTruthy();
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        for (const product of ['Skydive','Freefall']) await expect(page.locator('body')).toContainText(product);
+        const evidence = await page.request.get(new URL('paired.json', page.url()).href);
+        expect(evidence.ok()).toBeTruthy();
+        expect(createHash('sha256').update(await evidence.body()).digest('hex')).toBe(report.source.sha256);
+        continue;
+      }
       expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\//);
       const response=await page.goto(url,{waitUntil:'domcontentloaded'});
       expect(response.ok()).toBeTruthy();
@@ -358,10 +368,10 @@ test('Home radar follows setup, compares shared scores and keeps one video label
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
-  await expect(page.locator('.brand-name')).toBeHidden();
+  await expect(page.locator('.brand-note p')).toBeHidden();
   await page.locator('.brand-note summary').click();
-  await expect(page.locator('.brand-name')).toBeVisible();
-  await expect(page.locator('.brand-name')).toContainText('LiveStage by Lexmount');
+  await expect(page.locator('.brand-note p')).toBeVisible();
+  await expect(page.locator('.brand-note p')).toContainText(zh ? '同台' : 'same tasks');
   const label = zh ? '看示例' : 'Watch example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(5).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
@@ -401,4 +411,41 @@ test('Home links directly to the comparison and both described tracks', async ({
     await page.goBack();
     await expect(page.locator('#overview-title')).toBeVisible();
   }
+});
+
+test('Browser tools explain their purpose and open separate destinations', async ({page}, info) => {
+  const zh = info.project.metadata.language === 'zh';
+  for (const path of ['/', '/?track=browser', '/?benchmark=full-duplex-audio', '/versioning']) {
+    await page.goto(path);
+    const tools = page.getByRole('navigation', {name: zh ? '浏览器工具' : 'Browser tools'});
+    for (const [name, purpose, url] of [
+      ['Lexmount Browser', zh ? '云端' : 'cloud', 'https://browser.lexmount.com/'],
+      ['Moli', zh ? '本地' : 'locally', 'https://github.com/lexmount/moli'],
+      ['Webstone', zh ? '对比' : 'Compare', 'https://webstone.lexmount.io/'],
+    ]) {
+      const link = tools.getByRole('link', {name: new RegExp(name)});
+      await expect(link).toBeVisible();
+      await expect(link).toContainText(purpose);
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      const box = await link.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    }
+  }
+});
+
+test('Shared pages point to the public website and the project citation', async ({page}, info) => {
+  const zh = info.project.metadata.language === 'zh';
+  for (const path of ['/archive', '/']) {
+    await page.goto(path);
+    const url = 'https://livestage.lexmount.io' + path;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+  }
+  if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+  await page.locator('.sidebar-resources summary').click();
+  const cite = page.getByRole('link', {name: zh ? /引用 LiveStage/ : /Cite LiveStage/});
+  await expect(cite).toBeVisible();
+  await expect(cite).toHaveAttribute('href', 'https://github.com/lexmount/livestage#cite-livestage');
 });

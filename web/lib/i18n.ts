@@ -102,6 +102,7 @@ const chinese: Record<string, string> = {
 
   "Rank by": "按指标排名",
   "Resources": "资源",
+  "Cite LiveStage": "引用 LiveStage",
   "Report bugs or request features on GitHub": "在 GitHub 反馈问题或提出需求",
   "Feedback": "问题与建议",
   "Star on GitHub": "在 GitHub 点 Star",
@@ -210,8 +211,8 @@ const chinese: Record<string, string> = {
   "Compare results": "对比成绩",
   "About the name": "名字的由来",
   "Live means you can speak while an agent works. Stage is where agents take on the same tasks under the same scoring rules.": "Live 指智能体操作时，你随时可以插话。Stage 是让不同智能体同台展示的舞台。任务相同，评分标准也相同，结果就能直接比较。",
-  "Can an agent finish a task on your Mac or in a browser? Does it stop when you say “wait” and keep going when you say “mm-hm”?": "智能体能完成 Mac 和浏览器里的任务吗？你说“等一下”，它能停下来吗？你只是应一声“嗯”，它会继续吗？",
-  "See, hear, act. All at once.": "边看，边听，边做。",
+  "LiveStage benchmarks real-time computer-use agents. We test whether they finish tasks, stop when you say “wait” and keep going when you say “mm-hm”.": "LiveStage 评测能实时操作电脑的智能体。除了看它能否完成任务，还看你说“等一下”时它会不会停，只是应一声“嗯”时会不会接着做。",
+  "Can an agent work and listen at the same time?": "智能体操作电脑时，还听得进你说的话吗？",
   "Download the original tasks and verify the audio files.": "下载原始任务，校验测试音频。",
   "Get instructions": "查看获取步骤",
   "Benchmark views": "评测页",

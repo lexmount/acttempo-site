@@ -554,19 +554,16 @@ export function pilotResults(
  <a href="pilots.json" download>Download task actions and clip observations ↓</a></section>`;
 }
 
+function isYoursReport(url) {
+  return typeof url === "string" && /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/.test(url);
+}
+
 export function bindReports(html, metadata, study = "miniwob-standalone") {
   const { en, zh } = metadata.reports[study].urls;
-  if (
-    en === zh ||
-    ![en, zh].every(
-      (url) =>
-        typeof url === "string" &&
-        /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/.test(
-          url,
-        ),
-    )
-  )
-    throw Error("Invalid Yours report links");
+  const local = /^[a-z-]+$/.test(study) &&
+    en === `/studies/${study}/en/index.html` && zh === `/studies/${study}/zh/index.html`;
+  if (!local && (en === zh || ![en, zh].every(isYoursReport)))
+    throw Error("Invalid bilingual report links");
   return html.replaceAll("__YOURS_EN__", en).replaceAll("__YOURS_ZH__", zh);
 }
 
@@ -720,10 +717,7 @@ export function projectStudy(bytes, metadata, report) {
 
 export function homepage(s, release, html) {
   const { rows, report } = release;
-  const base = new URL(report);
-  assert(base.protocol === "https:" && !base.username && !base.password);
-  assert.equal(report, base.origin + base.pathname);
-  assert(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/.test(report));
+  assert(report === "/studies/miniwob-standalone/en/index.html" || isYoursReport(report));
   complete(
     rows,
     config.miniwob.tasks * config.miniwob.arms.length,

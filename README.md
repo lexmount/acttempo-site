@@ -1,16 +1,20 @@
-# LiveStage by Lexmount · Website
+# LiveStage · Website
 
-**See, hear, act. All at once.**
+**Can an agent work and listen at the same time?**
 
 [![CI](https://github.com/lexmount/livestage-site/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/livestage-site/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)
-[![Reports](https://img.shields.io/badge/Reports-LiveStage-51735b)](https://lexmount-livestage.pages.dev/)
+[![Reports](https://img.shields.io/badge/Reports-LiveStage-51735b)](https://livestage.lexmount.io/)
 
-LiveStage compares how Skydive and Freefall handle macOS and browser tasks, interruptions and brief acknowledgments. The [leaderboard](https://lexmount-livestage.pages.dev/) links to English and Chinese reports on Yours. [Earlier diagnostics](https://lexmount-livestage.pages.dev/archive) remain available separately.
+LiveStage benchmarks real-time computer-use agents. We test whether they finish tasks, stop when you say “wait” and keep going when you say “mm-hm”.
+
+The [leaderboard](https://livestage.lexmount.io/) compares Skydive and Freefall on browser tasks, macOS apps and voice interactions. Each study links to reports in English and Chinese. [Earlier diagnostics](https://livestage.lexmount.io/archive) remain available separately.
+
+[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](NOTICE) · [Cite LiveStage](https://github.com/lexmount/livestage#cite-livestage)
 
 ## Local preview
 
-Use Node.js 22.13 or newer and Chrome. For reports served under `/studies/`, set `LIVESTAGE_PYTHON` to the Python interpreter with the LiveStage controller installed. The default is `../livestage/.venv/controller/bin/python`. The build verifies each evidence file and renders both languages locally.
+Use Node.js 22.13 or newer and Chrome. For local rendering, [install LiveStage](https://github.com/lexmount/livestage#reproduce-the-published-comparison) in the adjacent checkout. For reports served under `/studies/`, set `LIVESTAGE_PYTHON` to the Python interpreter with the LiveStage controller installed. The default is `../livestage/.venv/controller/bin/python`. The build verifies each evidence file and renders both languages locally.
 
 ```sh
 npm ci
@@ -33,15 +37,6 @@ The dashboard, charts and static export use [Webstone Site at 9126055](https://g
 
 ## Cloudflare Pages
 
-Build from a clean release checkout. After Yours verifies both languages for
-all five studies, export their metadata with
-`python -m livestage.release metadata both STATE`. Keep credentials and private
-publication state outside the checkout.
+Build the [website](https://livestage.lexmount.io/) from a clean release checkout with the LiveStage renderer installed. Run `npm ci` and `npm run build`. The export includes all five studies in English and Chinese under `/studies/`. Each report links to its input JSON. The build checks the evidence hash before rendering.
 
-```sh
-node scripts/publications.mjs ../mac-desktop.json ../fdb-action.json ../fdb-acoustic.json ../actions.json ../standalone.json
-npm run build
-```
-
-The release build links to Yours. Local builds render the same evidence from
-the LiveStage checkout. Deploy `web/out` to the `lexmount-livestage` Pages project.
+Deploy `web/out` to the `lexmount-livestage` Pages project. Keep publishing credentials and external archive receipts outside the checkout.

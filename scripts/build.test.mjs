@@ -351,7 +351,7 @@ test("older private exports load the matching confirmation records", (t) => {
   assert(!existsSync(resolve(cwd, "out/index.html")));
 });
 
-test("both Yours links and the downloadable study identify the displayed results", (t) => {
+test("both language links and the downloadable study identify the displayed results", (t) => {
   const { cwd, build } = buildFixture(t);
   build();
   const html = readFileSync(resolve(cwd, "out/index.html"), "utf8");
@@ -381,7 +381,7 @@ test("both Yours links and the downloadable study identify the displayed results
 test("reject wrong hosts and duplicate language links", () => {
   const meta = JSON.parse(readFileSync("reports/metadata.json", "utf8"));
   const urls = meta.reports["miniwob-standalone"].urls;
-  for (const bad of [urls.en, urls.zh.replace(".cn/", ".cn.example.org/")]) {
+  for (const bad of [urls.en, "https://yours.lexmount.cn.example.org/artifact-site/s/report", "/studies/other/zh/index.html", "/studies/../zh/index.html"]) {
     urls.zh = bad;
     assert.throws(() => bindReports("", meta));
   }

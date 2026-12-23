@@ -26,8 +26,8 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0",
-        "zh": "https://yours.lexmount.cn/artifact-site/s/0f3QoMevN3xb"
+        "en": "/studies/miniwob-standalone/en/index.html",
+        "zh": "/studies/miniwob-standalone/zh/index.html"
       },
       "evidenceSha256": "481638fd336f2f302b9eced21476a40c6bc6e6bef1c2c967e90f4e95db1959e6",
       "publishedAt": "2026-12-22T17:27:59+08:00",
@@ -41,8 +41,8 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "https://yours.lexmount.cn/artifact-site/s/gJ7Vbv2mJR7D",
-        "zh": "https://yours.lexmount.cn/artifact-site/s/_7p02FvrnCWy"
+        "en": "/studies/cekura-action/en/index.html",
+        "zh": "/studies/cekura-action/zh/index.html"
       },
       "versions": {
         "en": "ver_017569d725204a6298cdd5c2e7fbdb05",
@@ -78,8 +78,8 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "https://yours.lexmount.cn/artifact-site/s/rtB6oI8zZNhZ",
-        "zh": "https://yours.lexmount.cn/artifact-site/s/P4DLKu6Z6Rrm"
+        "en": "/studies/fdb-action/en/index.html",
+        "zh": "/studies/fdb-action/zh/index.html"
       },
       "publishedAt": "2026-12-19T17:05:08+08:00",
       "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
@@ -97,8 +97,8 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "https://yours.lexmount.cn/artifact-site/s/zlNwoZhnNjsQ",
-        "zh": "https://yours.lexmount.cn/artifact-site/s/og3Qu9nGW89D"
+        "en": "/studies/fdb-acoustic/en/index.html",
+        "zh": "/studies/fdb-acoustic/zh/index.html"
       },
       "publishedAt": "2026-12-19T21:23:04+08:00",
       "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed",
@@ -116,8 +116,8 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "https://yours.lexmount.cn/artifact-site/s/9x1s8o70SsTH",
-        "zh": "https://yours.lexmount.cn/artifact-site/s/N-vGcQ18Oq2y"
+        "en": "/studies/mac-desktop/en/index.html",
+        "zh": "/studies/mac-desktop/zh/index.html"
       },
       "publishedAt": "2026-12-22T17:27:59+08:00",
       "evidenceSha256": "0c6ed53177b46d28f85edc0906c4ff05eb1af69dd6e884572e5897be856a1d6a",
