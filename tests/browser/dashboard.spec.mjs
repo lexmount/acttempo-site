@@ -234,6 +234,9 @@ test('Playback coverage and interruption latency stay separate',async({page})=>{
   const silent = panel.locator('tbody tr').filter({hasText:'Skydive'});
   await expect(silent).toContainText(/not applicable|不适用/i);
   await expect(silent).toContainText('0/400');
+  for (const cell of await panel.locator('tbody th').all()) {
+    expect(await cell.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
   await panel.locator('summary').click();
   await expect(panel.locator('details[open]')).toContainText('lighthouse');
   await expect(panel).toContainText('186/400 (46.5%)');
@@ -280,9 +283,12 @@ test('Overview compares matched outcomes and loads each example only on demand',
   for (const button of await chart.locator("[data-sample]").all()) {
     expect(await button.evaluate(el => el.getBoundingClientRect().left >= el.closest("td").getBoundingClientRect().left)).toBe(true);
   }
-  await expect(chart.locator('table')).not.toContainText(/\d+\s*\/\s*\d+/);
+  // Task scores remain percentages. Only the audio row needs a voice detection count.
+  for (const row of await chart.locator('.score-row:not([data-benchmark="full-duplex-audio"])').all()) {
+    await expect(row).not.toContainText(/\d+\s*\/\s*\d+/);
+  }
   await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%','80.8%']);
-  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/N\/A|暂无数据/]);
+  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/No data|暂无数据/]);
   for (const id of ['cekura','full-duplex-bench']) {
     await expect(chart.locator('[data-benchmark="'+id+'"] [data-product="glide"]')).toHaveText(/^(Not completed yet|尚未完成)$/);
   }
@@ -358,8 +364,8 @@ test('Home switches charts without changing scores, samples or missing data',asy
   const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
   const silent = audio.locator('[data-product="skydive"]');
-  await expect(silent).toContainText(/not applicable|不适用/i);
-  await expect(silent).toContainText(/voice|发声/i);
+  await expect(silent).toContainText(/Not applicable|N\/A|不适用/, {useInnerText:true});
+  await expect(silent).toContainText(/voice|发声/i, {useInnerText:true});
   await expect(silent).toContainText('0/400');
   await expect(silent).not.toContainText('%');
   await expect(audio.locator('[data-product="freefall"]')).toContainText('62.0%');

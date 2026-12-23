@@ -114,10 +114,10 @@ export function OverviewBars({
                           aria-label={leads && pct !== null ? (zh ? "领先 " : "Highest ") + pct.toFixed(1) + "%" : undefined}>
                         {pct === null ? (
                           <span className="score-na">{result?.detected === 0 ? <>
-                            <span>{zh ? "不适用" : "Not applicable"}</span>
+                            {zh ? "不适用" : <><span className="stop-label">Not applicable</span><abbr className="stop-short" title="Not applicable">N/A</abbr></>}
                             <small>{zh ? "发声" : "Voice"} {result.detected}/{result.total}</small>
                           </> : audio && result?.detected !== undefined ? (zh ? "插话时无重叠" : "No overlap")
-                            : pendingLabel(bench, id, t) ?? (zh ? "暂无数据" : "N/A")}</span>
+                            : pendingLabel(bench, id, t) ?? (zh ? "暂无数据" : "No data")}</span>
                         ) : (
                           <>
                             <b>{pct.toFixed(1)}%</b>
@@ -139,7 +139,7 @@ export function OverviewBars({
       {silent.map(row => <aside key={row.id} className="audio-context">
         <strong>{zh ? `为什么停声评测不适用于 ${row.name}？` : `Why is the speech stop test not applicable to ${row.name}?`}</strong>
         <p>{zh
-          ? `在本次测试模式下，${row.name} 的 ${row.total} 段录音都没检测到它发声。没有正在播放的语音可打断，因此不计算停声率和停声时间。它能否按新指令改变操作，另行评分。`
+          ? `在本次测试模式下，${row.name} 在 ${row.total} 次测试中都没有发声。没有语音可打断，就无法计算停声率和停声时间。用户改口后它能否调整操作，另行评分。`
           : `In the mode we tested, we detected no voice output from ${row.name} in any of the ${row.total} clips. Without speech to interrupt, we can’t measure a stop rate or a stop time. We score changes in the agent’s actions separately.`}</p>
         {freefall && freefall.count !== null && freefall.detected !== undefined && <p>{zh
           ? `Freefall 有 ${freefall.detected} 条录音检出声音。上表的停声率按全部 ${freefall.total} 条计算，其中 ${freefall.count} 条确认停声。`
