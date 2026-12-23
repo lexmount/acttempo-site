@@ -23,7 +23,10 @@ export type Definition = {
   categories?: CategoryDefinition[]; leadingMetricIds?: string[]; keyMetricIds?: string[];
 };
 export type BenchmarkExample = { recording?: { provider: string; reportUrl: string; file: string; sha256: string }; taskId: string; sourceUrl: string; referenceUrl?: string; input: string; steps: string[]; outputLabel: string; output: string; check: string };
+export type Observation = Record<"en"|"zh", string[]>;
 export type BenchmarkInfo = {
+  observation?: Observation;
+  criterion?: Record<"en"|"zh", string>;
   recordings?: { url: string; count: number };
   example?: BenchmarkExample;
   sample?: { task:string; url:string; kind:"paired"; bytes:number;
@@ -67,11 +70,12 @@ export type Entry = {
 };
 export type Performance = Record<"skydive" | "freefall", {
   times: Record<string, {n:number; medianMs:number|null; p95Ms:number|null}>;
-  clips?:number; overlap?:number; within1s?:number|null; costUsd:number|null; inputAudioReferenceUsd?:number;
+  detected?:number; clips?:number; overlap?:number; within1s?:number|null; costUsd:number|null; inputAudioReferenceUsd?:number;
   usage:{audio_s?:number; frames?:number; tools?:number};
 }>;
 export type Snapshot = {
   performance?: Performance;
+  observation?: Observation;
   id: string; version: string; datasetDifference: string;
   release?: { date: string; kind: "protocol" | "results" | "metadata"; previous: string | null; summary: string };
   translations?: { zh: Record<string, string>; en?: Record<string, string> };

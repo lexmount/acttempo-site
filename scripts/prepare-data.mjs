@@ -219,7 +219,7 @@ export async function releaseFingerprint(files, sourceRoot = root) {
   return hash.digest("hex");
 }
 
-import { actionSection, projectStudy } from "./build.mjs";
+
 import assert from "node:assert/strict";
 
 export async function loadStudies(directory, catalog, metadata) {
@@ -227,7 +227,12 @@ export async function loadStudies(directory, catalog, metadata) {
   for (const {id} of catalog.benchmarks) {
     assert(studies.some(item=>item.id===id), `No study importer for ${id}`);
   }
-  for (const config of studies) {
+  const selected = studies.filter(s => metadata.reports[s.source] || catalog.benchmarks.some(b => b.id === s.id));
+  const python = process.env.LIVESTAGE_PYTHON ?? path.resolve(root, "../livestage/.venv/controller/bin/python");
+  const snapshots = JSON.parse(execFileSync(python, ["-I", "-m", "livestage.cli", "snapshot",
+    ...selected.map(s => path.resolve(directory, s.file))], {encoding:"utf8"}));
+  assert.equal(snapshots.length, selected.length);
+  for (const [index, config] of selected.entries()) {
     const {id,source,file} = config;
     const study = metadata.reports[source];
     const info = catalog.benchmarks.find(item => item.id === id);
@@ -239,69 +244,16 @@ export async function loadStudies(directory, catalog, metadata) {
     const raw = await readFile(path.join(directory, file));
     assert.deepEqual(study.benchmarkIds, [id]);
     assert.equal(info.reportUrl, study.urls.en);
-    const samples = [];
-    if (id === "miniwob") {
-      const { rows } = projectStudy(raw, metadata, study.urls.en);
-      for (const r of rows) samples.push({
-        group: r.arm === "typed" ? "typed" : "spoken",
-        skydive: r.sky === 1, freefall: r.done && r.free === 1,
-      });
-    } else if (id === "full-duplex-audio") {
-      assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
-      const { edition, rows } = JSON.parse(raw);
-      assert.equal(edition, "fdb-acoustic-1");
-      assert.equal(info.definitions[0].rankable, false);
-      const expected = new Set();
-      for (const arm of ["user_interruption", "synthetic_user_interruption"])
-        for (let i=1; i<=config.perArm; i++) expected.add(arm+"/"+i);
-      for (const row of rows) {
-        assert(expected.delete(row.arm+"/"+row.id));
-        assert.equal(row.stop_ms !== null, row.status === "matched");
-        samples.push({group: row.arm === "user_interruption" ? "human" : "synthetic",
-          skydive: row.sky_active, freefall: row.free_active});
-      }
-      assert.equal(expected.size, 0);
-    } else if (id === "macosworld") {
-      assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
-      const { tasks, inventories, runs, edition } = JSON.parse(raw);
-      assert.equal(edition,"macosworld-1");
-      assert.equal(Object.keys(tasks).length,config.tasks);
-      const keys=new Set();
-      for (const line of Object.values(inventories).flatMap(s => s.trim().split("\n"))) {
-        const [file, digest] = line.split("\t");
-        const key = path.basename(file, ".json");
-        assert(!keys.has(key));
-        keys.add(key);
-        assert.equal(createHash("sha256").update(tasks[file]).digest("hex"), digest);
-        const sample = {group: file.split("/")[1]};
-        for (const product of ["skydive", "freefall"]) {
-          const trial = runs[product][key];
-          assert.equal(trial.id, key);
-          assert.equal(trial.profile.product, product);
-          assert.equal(trial.task, digest);
-          assert([0,100].includes(trial.score));
-          sample[product] = trial.score === 100;
-        }
-        samples.push(sample);
-      }
-      for (const product of ["skydive","freefall"])
-        assert.deepEqual(new Set(Object.keys(runs[product])),keys);
-    } else {
-      if (id === "cekura") actionSection(raw, metadata);
-      else {
-        assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
-        const { edition, outcomes, runs } = JSON.parse(raw);
-        assert.equal(edition, "fdb-action-1");
-        const keys = Object.keys(outcomes).sort();
-        for (const product of ["freefall", "skydive"])
-          assert.deepEqual(Object.keys(runs[product]).sort(), keys);
-        for (const [prefix, count, kind] of config.groups) for (let i=1; i<=count; i++) assert.equal(outcomes[prefix+"-"+i].kind,kind);
-      }
-      for (const r of Object.values(JSON.parse(raw).outcomes))
-        samples.push({ ...r, group: r.kind === "barge_in" ? "stop" : "continue" });
-    }
+    const {samples, sha256, benchmark, performance, observation} = snapshots[index];
+    assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
+    assert.equal(sha256, study.evidenceSha256, "Renderer read different evidence");
+    assert.equal(benchmark, id);
+    assert(performance);
+    if (performance.freefall.times.silence) assert.equal(info.definitions[0].rankable, false);
     assert.equal(samples.length,config.count);
     const [definition] = info.definitions;
+    const metrics = definition.metrics.map(metric => metric.id);
+    assert.deepEqual(new Set(metrics), new Set(["overall", ...samples.map(s => s.group)]));
     const providers = catalog.methods.map(({ id, name }) => {
       const scores = {}, counts = {};
       for (const { id: metric } of definition.metrics) {
@@ -311,10 +263,14 @@ export async function loadStudies(directory, catalog, metadata) {
         counts[metric] = { count, total: group.length };
         scores[metric] = count * 100 / group.length;
       }
+      if (performance[id].times.silence) {
+        assert.equal(performance[id].clips, counts.overall.total);
+        performance[id].detected = counts.overall.count;
+      }
       return { id, name, mode: "Agent", description: name, scores, counts, passed: definition.rankable === false ? null : counts.overall.count };
     });
     outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
-      id: source, version, datasetDifference: info.description,
+      id: source, version, performance, observation, datasetDifference: info.description,
       source: { url: study.urls.en, title: study.title, sha256: study.evidenceSha256,
         importedAt: study.publishedAt, method: study.summary, scope: info.description, dateNote: "Published" },
       benchmarks: [{ id, definitionId: definition.id, taskCount: samples.length, providers,
@@ -333,11 +289,6 @@ export async function prepareData({ write = true } = {}) {
   const files = await loadStudies(resultRoot, catalog, metadata);
   const python = process.env.LIVESTAGE_PYTHON ?? path.resolve(root, "../livestage/.venv/controller/bin/python");
   const sources = studies.filter(s=>files.some(f=>f.report.id===s.source)).map(s=>path.join(resultRoot,s.file));
-  const measurements = JSON.parse(execFileSync(python, ["-I","-m","livestage.performance",...sources], {encoding:"utf8"}));
-  for (const {report} of files) {
-    report.performance = measurements[report.source.sha256];
-    assert(report.performance, `Timing evidence changed for ${report.id}`);
-  }
   if (write) await rm(outputRoot, {recursive:true, force:true});
   // Use the same evidence-bound clips and copy as the standalone reports.
   const clipRoot = path.join(outputRoot, "examples");
@@ -352,10 +303,11 @@ export async function prepareData({ write = true } = {}) {
     const info=catalog.benchmarks.find(item=>item.id===bench.id);
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
     info.evidenceSha256 = report.source.sha256;
+    info.observation = report.observation;
     info.overview=bench.providers.map(({id,name,counts})=>{
-      if (bench.id!=="full-duplex-audio") return {id,name,...counts.overall};
+      if (!report.performance[id].times.silence) return {id,name,...counts.overall};
       const data=report.performance[id];
-      return {id,name,count:data.overlap ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
+      return {id,name,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
     });
   }
   const release = await releaseFingerprint([files,catalog.benchmarks.map(b=>b.sample)]);

@@ -20,7 +20,7 @@
     },
     "miniwob-standalone": {
       "title": "Skydive and Freefall on 130 browser tasks",
-      "summary": "Compare typed and spoken instructions on 130 tasks. Freefall retried two spoken tasks at a higher output limit. Both remained unsolved.",
+      "summary": "Follow typed and spoken instructions on web tasks",
       "benchmarkIds": [
         "miniwob"
       ],
@@ -85,13 +85,13 @@
       "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
       "version": "v1.0.0",
       "versions": {
-        "en": "ver_c34ec438d5e841029712a38be54f8b22",
-        "zh": "ver_7108ceb028ef47b0ba1c6f3fb59b3231"
+        "en": "ver_2554e5aa66444903bfce53284082c3c9",
+        "zh": "ver_6d0b7f7f28724ddba00c45f7ba2be44b"
       }
     },
     "fdb-acoustic": {
       "title": "How quickly did playback stop?",
-      "summary": "The table counts clips with audio. Skydive had no speech to interrupt. Freefall produced audio in 399 clips and had 248 verified stops across all 400.",
+      "summary": "The table measures audio detection by dataset version. The timing section counts verified stops. Each version uses the same cut-in clips at different times.",
       "benchmarkIds": [
         "full-duplex-audio"
       ],
@@ -104,13 +104,13 @@
       "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed",
       "version": "v1.0.0",
       "versions": {
-        "en": "ver_7754c1a5ec614754ba550461999d585b",
-        "zh": "ver_570791f33c9b43d2a063092d87c24279"
+        "en": "ver_d2c51f4b80a24310a17238f4bfc1d615",
+        "zh": "ver_aa891216562f479197cd7ac8b78a4299"
       }
     },
     "mac-desktop": {
       "title": "How agents handled 217 tasks on a Mac",
-      "summary": "On 217 Mac tasks, Skydive earned full credit on 162 and Freefall on 26. Freefall retried 58 tasks with a higher output limit.",
+      "summary": "Check the final state of Mac apps",
       "benchmarkIds": [
         "macosworld"
       ],
