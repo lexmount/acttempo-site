@@ -44,7 +44,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
   await expect(page.locator('.overview-hero')).not.toContainText('by Lexmount');
-  await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '边看，边听，边做。' : 'See, hear, act. All at once.');
+  await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '智能体操作电脑时，还听得进你说的话吗？' : 'Can an agent work and listen at the same time?');
   await expect(page.locator('.overview-star')).toHaveAttribute('href', 'https://github.com/lexmount/livestage');
   for(const {id,metrics,decimals,expected} of cases){
     await page.goto('/?benchmark='+id);
@@ -423,4 +423,19 @@ test('Browser tools explain their purpose and open separate destinations', async
       expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
     }
   }
+});
+
+test('Shared pages point to the public website and the project citation', async ({page}, info) => {
+  const zh = info.project.metadata.language === 'zh';
+  for (const path of ['/archive', '/']) {
+    await page.goto(path);
+    const url = 'https://livestage.lexmount.io' + path;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
+  }
+  if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+  await page.locator('.sidebar-resources summary').click();
+  const cite = page.getByRole('link', {name: zh ? /引用 LiveStage/ : /Cite LiveStage/});
+  await expect(cite).toBeVisible();
+  await expect(cite).toHaveAttribute('href', 'https://github.com/lexmount/livestage#cite-livestage');
 });

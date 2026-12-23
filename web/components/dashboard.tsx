@@ -471,6 +471,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
         <a href={DATASETS_URL} target="_blank" rel="noreferrer" aria-label={t("Datasets")}>
           <Database size={16} aria-hidden="true" /><span>{t("Datasets")}<small>GitHub</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
+        <a href="https://github.com/lexmount/livestage#cite-livestage" target="_blank" rel="noreferrer">
+          <BookOpenText /><span>{t("Cite LiveStage")}<small>BibTeX · CITATION.cff</small></span><ArrowUpRight size={13} aria-hidden="true" />
+        </a>
         <span className="site-updated">{t("Website updated")} <time dateTime={BUILT_AT}>{BUILT_AT.slice(0, 16).replace("T", " ")} UTC</time></span>
       </div></details>
       </div>
