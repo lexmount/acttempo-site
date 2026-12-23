@@ -532,6 +532,12 @@ test('Score explanations start closed and project links lead to public products 
   await expect(notes.first()).toBeVisible();
   await expect(notes.locator('summary').filter({hasText:'Glide'})).toHaveCount(0);
   await expect(page.locator('.score-overview details[open]')).toHaveCount(0);
+  const disclosure=info.project.metadata.language==='zh'
+    ? 'Lexmount 开发 Glide，也维护 LiveStage。'
+    : 'Lexmount develops Glide and maintains LiveStage.';
+  const runs=notes.filter({hasText:'MiniWoB'});
+  await runs.locator('summary').click();
+  await expect(runs.locator('p').filter({hasText:disclosure})).toBeVisible();
   const audio=page.locator('.score-overview .audio-context');
   await expect(audio.locator('p').first()).toBeHidden();
   await audio.locator('summary').click();
@@ -547,7 +553,7 @@ test('Score explanations start closed and project links lead to public products 
   expect(report.ok()).toBeTruthy();
   const html=await report.text();
   expect(html).toContain('Glide');
-  expect(html).not.toMatch(/Lexmount develops Glide|Glide 由 Lexmount/);
+  expect(html).toContain(disclosure);
 });
 
 test('Feedback is directly accessible and the guides close on outside click and Escape', async ({page}, info)=>{
