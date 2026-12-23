@@ -181,10 +181,30 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
         continue;
       }
       expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\//);
-      const response=await page.goto(url,{waitUntil:'domcontentloaded'});
-      expect(response.ok()).toBeTruthy();
       const reportFrame=page.frameLocator('iframe.fs-frame');
-      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language,{timeout:45000});
+      // An anonymous first visit can stall in Yours' optional sign-in navigation.
+      // Reopen the same public link once in that session if the frame never loads.
+      let signingIn=false;
+      const observe=request=>{
+        const target=new URL(request.url());
+        if(request.isNavigationRequest() && target.origin===new URL(url).origin &&
+           target.pathname==='/artifact-site/api/auth/login' && target.searchParams.get('silent')==='1') signingIn=true;
+      };
+      const openReport=async timeout=>{
+        const response=await page.goto(url,{waitUntil:'domcontentloaded'});
+        expect(response.ok()).toBeTruthy();
+        await reportFrame.locator('body').waitFor({state:'visible',timeout});
+      };
+      page.on('request',observe);
+      try {
+        await openReport(15000);
+      } catch(error) {
+        if(!signingIn || error.name!=='TimeoutError') throw error;
+        await openReport(30000);
+      } finally {
+        page.off('request',observe);
+      }
+      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language);
       for(const product of ['Skydive','Freefall'])await expect(reportFrame.locator('body')).toContainText(product);
     }
   });
