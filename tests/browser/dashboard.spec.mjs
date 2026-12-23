@@ -30,12 +30,19 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
       const source=await card.getAttribute('data-report');
       seen.add(source);
       const url=await link.getAttribute('href');
-      expect(url).toBe(metadata.reports[source].urls[language]);
+      const external = metadata.reports[source].urls[language];
+      if (external.startsWith("https://")) {
+        await expect(card.getByRole("link",{name:/Yours/})).toHaveAttribute("href",external);
+      }
+      expect(url).toBe(`/studies/${source}/${language}/index.html`);
       if (url.startsWith('/studies/')) {
         const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
         await expect(detail.locator('html')).toHaveAttribute('lang',language);
         await expect(detail.locator('body')).toContainText('Skydive');
         await expect(detail.locator('body')).toContainText('Freefall');
+        await expect(detail.locator('a[href="tasks.html"]').first()).toBeVisible();
+        await detail.locator('a[href="tasks.html"]').first().click();
+        await expect(detail.locator('tbody tr').first()).toBeAttached();
         await detail.close();
       }
     }

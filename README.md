@@ -45,8 +45,8 @@ node scripts/publications.mjs ../mac-desktop.json ../fdb-action.json ../fdb-acou
 npm run build
 ```
 
-Each report links to the corresponding Yours publication. The build can also
-render a local copy when a report points to `/studies/`. Keep benchmark labels
+The headline opens the bilingual report built from the checked evidence under
+`/studies/`. The Yours link beside the date opens the external publication. Keep benchmark labels
 and criteria in the catalog. Put scoring and evidence-specific observations in
 LiveStage, so the report and site receive the same validated input.
 
