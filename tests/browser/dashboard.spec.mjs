@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {counts, scores, recordings, cases} from "../publication-v1.mjs";
 import metadata from "../../reports/metadata.json" with {type:"json"};
 import { test, expect } from '@playwright/test';
@@ -162,7 +163,16 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
     const studies=await (await page.request.get('/results/reports.json')).json();
     for(const {report} of studies){
       const url=metadata.reports[report.id].urls[language];
-      if(url.startsWith('/studies/'))continue;
+      if (url.startsWith('/studies/')) {
+        const response = await page.goto(url);
+        expect(response.ok()).toBeTruthy();
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        for (const product of ['Skydive','Freefall']) await expect(page.locator('body')).toContainText(product);
+        const evidence = await page.request.get(new URL('paired.json', page.url()).href);
+        expect(evidence.ok()).toBeTruthy();
+        expect(createHash('sha256').update(await evidence.body()).digest('hex')).toBe(report.source.sha256);
+        continue;
+      }
       expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\//);
       const response=await page.goto(url,{waitUntil:'domcontentloaded'});
       expect(response.ok()).toBeTruthy();

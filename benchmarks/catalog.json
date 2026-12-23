@@ -71,7 +71,7 @@
       "datasetName": "miniwob-plusplus",
       "description": "Compare typed and spoken instructions on 130 tasks. Freefall retried two spoken tasks at a higher output limit. Both remained unsolved.",
       "datasetUrl": "https://github.com/Farama-Foundation/miniwob-plusplus",
-      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/9xK1C69T0BJ0",
+      "reportUrl": "/studies/miniwob-standalone/en/index.html",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -140,7 +140,7 @@
       "datasetName": "turn-taking-bench",
       "description": "Stop clicking when interrupted and keep clicking through brief acknowledgements.",
       "datasetUrl": "https://huggingface.co/datasets/cekura/turn-taking-bench",
-      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/gJ7Vbv2mJR7D",
+      "reportUrl": "/studies/cekura-action/en/index.html",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -214,7 +214,7 @@
       "description": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",
       "datasetName": "full-duplex-bench",
       "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
-      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/rtB6oI8zZNhZ",
+      "reportUrl": "/studies/fdb-action/en/index.html",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -271,7 +271,7 @@
       "description": "On 217 Mac tasks, Skydive earned full credit on 162 and Freefall on 26. Freefall retried 58 tasks with a higher output limit.",
       "datasetName": "macosworld",
       "datasetUrl": "https://github.com/showlab/macosworld",
-      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/9x1s8o70SsTH",
+      "reportUrl": "/studies/mac-desktop/en/index.html",
       "providerLabel": "Agent",
       "definitions": [
         {
@@ -400,7 +400,7 @@
       "description": "The table counts clips with audio. Skydive had no speech to interrupt. Freefall produced audio in 399 clips and had 248 verified stops across all 400.",
       "datasetName": "full-duplex-bench",
       "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
-      "reportUrl": "https://yours.lexmount.cn/artifact-site/s/zlNwoZhnNjsQ",
+      "reportUrl": "/studies/fdb-acoustic/en/index.html",
       "providerLabel": "Agent",
       "definitions": [
         {

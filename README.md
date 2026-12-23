@@ -37,15 +37,6 @@ The dashboard, charts and static export use [Webstone Site at 9126055](https://g
 
 ## Cloudflare Pages
 
-Build from a clean release checkout. After Yours verifies both languages for
-all five studies, export their metadata with
-`python -m livestage.release metadata both STATE`. Keep credentials and private
-publication state outside the checkout.
+Build the [website](https://livestage.lexmount.io/) from a clean release checkout with the LiveStage renderer installed. Run `npm ci` and `npm run build`. The export includes all five studies in English and Chinese under `/studies/`. Each report links to its input JSON. The build checks the evidence hash before rendering.
 
-```sh
-node scripts/publications.mjs ../mac-desktop.json ../fdb-action.json ../fdb-acoustic.json ../actions.json ../standalone.json
-npm run build
-```
-
-The release build links to Yours. Local builds render the same evidence from
-the LiveStage checkout. Deploy `web/out` to the `lexmount-livestage` Pages project.
+Deploy `web/out` to the `lexmount-livestage` Pages project. Keep publishing credentials and external archive receipts outside the checkout.
