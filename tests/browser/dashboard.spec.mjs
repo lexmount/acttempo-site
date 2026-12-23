@@ -80,9 +80,9 @@ test('Open every study in the selected language', async ({page}, info)=>{
         await expect(cell).toHaveAttribute('title',new RegExp(`^${count} / ${total}(?: ·|$)`));
       }
     }
-    const unfinished=page.locator('[data-pending="glide"]');
-    if(['cekura','full-duplex-bench'].includes(id)) await expect(unfinished).toContainText(language==='zh'?'尚未完成':'Not completed yet');
-    else await expect(unfinished).toHaveCount(0);
+    if (['cekura','full-duplex-bench','full-duplex-audio'].includes(id)) {
+      expect(await page.locator('main').innerText()).not.toContain('Glide');
+    }
     if(diagnostic)await expect(page.locator('#results .best-value, #results [data-column="passed"]')).toHaveCount(0);
     const selected=page.locator('.benchmark-navigation [aria-current="page"]');
     await expect(selected).toHaveText(await page.locator('.benchmark-heading h1').innerText());
@@ -294,7 +294,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%','80.8%']);
   await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/No data|暂无数据/]);
   for (const id of ['cekura','full-duplex-bench']) {
-    await expect(chart.locator('[data-benchmark="'+id+'"] [data-product="glide"]')).toHaveText(/^(Not completed yet|尚未完成)$/);
+    await expect(chart.locator('[data-benchmark="'+id+'"] [data-product="glide"]')).toHaveText(/^(No data|暂无数据)$/);
   }
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
@@ -583,4 +583,15 @@ test('Feedback is directly accessible and the guides close on outside click and 
     await page.locator('.mobile-menu').click();
     await expect(panel).toBeHidden();
   }
+});
+
+test('Interruption results show only measured products and collapse scoring notes', async ({page})=>{
+  await page.goto('/?track=interruption');
+  const results=page.locator('main');
+  await expect(results.locator('tr[data-provider="skydive"]')).toBeVisible();
+  expect(await results.innerText()).not.toContain('Glide');
+  const note=results.locator('details.audio-context');
+  await expect(note.locator('p')).toBeHidden();
+  await note.locator('summary').click();
+  await expect(note.locator('p')).toBeVisible();
 });

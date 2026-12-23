@@ -861,7 +861,6 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 }
 .score-na small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.4; }
 .score-na { color:#56655c; white-space:normal; font-size:12px; overflow-wrap:anywhere; }
-.pending-products { margin:10px 0 0; color:#56655c; font-size:13px; }
 .score-overview .audio-context { margin-top:16px; }
 .sample-buttons { gap:6px; flex-wrap:wrap; }
 .sample-buttons button { color:#245b43; font-size:13px; background:white; border:1px solid #cbdad1; padding:7px 11px; min-height:34px; border-radius:7px; gap:5px; }
