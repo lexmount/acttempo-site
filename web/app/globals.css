@@ -846,7 +846,8 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .score-track { display:block; background:#edf1ee; height:8px; border-radius:3px; margin-top:6px; }
 .score-track span { display:block; height:100%; border-radius:3px; background:var(--series); }
 .score-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; background:var(--series); }
-.score-na { color:#56655c; }
+.score-na { color:#56655c; white-space:normal; font-size:12px; overflow-wrap:anywhere; }
+.score-overview .audio-context { border-left:3px solid #92bbaa; padding:4px 12px; margin-top:16px; }
 .sample-buttons { gap:6px; flex-wrap:wrap; }
 .sample-buttons button { color:#245b43; font-size:13px; background:white; border:1px solid #cbdad1; padding:7px 11px; min-height:34px; border-radius:7px; gap:5px; }
 .sample-buttons button { background:#eaf4ed; border-color:#eaf4ed; }
@@ -909,3 +910,6 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
   .score-radar text[text-anchor="start"] { transform: translate(-36px,-36px); }
   .getting-started .getting-started-card { padding: 16px; }
 }
+
+.speech-check summary { color:#116448; cursor:pointer; font-weight:600; padding-block:6px; }
+.speech-check p, .audio-context p { max-width:85ch; margin:6px 0; line-height:1.55; }

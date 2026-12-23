@@ -7,6 +7,8 @@ import type { BenchmarkInfo, Catalog } from "../lib/results";
 import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
+import { criterion } from "../lib/criteria";
+import SpeechCheck, {speechStudy} from "./speech-check";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -57,6 +59,10 @@ export function OverviewBars({
   const products = new Map(benchmarks.flatMap(bench =>
     (bench.overview ?? []).map(({ id, name }) => [id, name] as const)
   ));
+  const audioStudy = benchmarks.find(b => b.id === "full-duplex-audio");
+  const playback = audioStudy?.overview;
+  const freefall = playback?.find(row => row.id === "freefall");
+  const silent = playback?.filter(row => row.detected === 0) ?? [];
   const axes = sharedAxes(benchmarks);
   const [view, setView] = useState<ChartView>("radar");
   const canRadar = axes.length >= 3;
@@ -67,11 +73,9 @@ export function OverviewBars({
         <h2 id="overview-title" tabIndex={-1}>{zh ? "评测总览" : "Benchmark overview"}</h2>
         <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
       </div>
-      {radar ? <p>{t("The radar compares pass rates on shared tasks. The table shows verified speech stops separately.")}</p> : <p>
-        {zh
-          ? "每对柱子比较同一组任务的通过率。语音停声单独展示，未检测到语音输出时没有停声分数。"
-          : "Bars compare pass rates on matched tasks. The audio study measures verified stops. Without speech output, there is no stop rate."}
-      </p>}
+      <p>{zh
+        ? "图表比较两款产品的任务通过率。语音停声单独测量，不参与排名。"
+        : "Charts compare task pass rates. The audio check is separate and unranked."}</p>
       <div className={radar ? "overview-radar" : undefined}>
         {radar && <ScoreRadar axes={axes} t={t} />}
         <table className="score-table" aria-labelledby="overview-title">
@@ -95,16 +99,14 @@ export function OverviewBars({
                     <a href={benchmarkHref(bench.id)}>
                       {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowRight size={14} aria-hidden="true" />
                     </a>
-                    <p>
-                      {t(bench.overviewLabel || "Pass rate")}
-                      {bench.id === "full-duplex-audio" && bench.overview?.some(item => item.count === null) &&
-                        (zh ? " · 未检测到语音时不适用" : " · N/A if no speech was detected")}
-                    </p>
+                    <p>{criterion(bench.id, language) ?? t(bench.overviewLabel || "Pass rate")}</p>
                   </th>
                   {Array.from(products.keys(), id => {
                     const value = rate(bench, id);
                     const pct = value === null ? null : value * 100;
-                    const leads = value !== null && products.size > 1 && [...products.keys()].every(other => {
+                    const audio = bench.id === "full-duplex-audio";
+                    const detected = bench.overview?.find(row => row.id === id)?.detected;
+                    const leads = !audio && value !== null && products.size > 1 && [...products.keys()].every(other => {
                       if (other === id) return true;
                       const peer = rate(bench, other);
                       return peer !== null && value > peer;
@@ -113,11 +115,13 @@ export function OverviewBars({
                       <td key={id} data-product={id} className="score-line" data-leading={leads || undefined}
                           aria-label={leads && pct !== null ? (zh ? "领先 " : "Highest ") + pct.toFixed(1) + "%" : undefined}>
                         {pct === null ? (
-                          <span className="score-na">{zh ? "不适用" : "N/A"}</span>
+                          <span className="score-na">{detected === 0 ? (zh ? "未播放语音" : "No speech")
+                            : audio && detected !== undefined ? (zh ? "插话时无重叠" : "No overlap")
+                            : (zh ? "暂无数据" : "N/A")}</span>
                         ) : (
                           <>
                             <b>{pct.toFixed(1)}%</b>
-                            {!radar && <span className="score-track">
+                            {!radar && !audio && <span className="score-track">
                               <span style={{ width: pct + "%" }} />
                             </span>}
                           </>
@@ -132,6 +136,16 @@ export function OverviewBars({
           ))}
         </table>
       </div>
+      {silent.map(row => <aside key={row.id} className="audio-context">
+        <strong>{zh ? "能听懂打断，为什么没有停声时间？" : "Why is there no stop time?"}</strong>
+        <p>{zh
+          ? `操作题看用户插话后，代理会不会改点红色。停声题要先听到代理说话。${row.name} 的 ${row.total} 条录音均未检出语音，无法计时。`
+          : `The action test checks whether the agent switches to red when interrupted. To time a speech stop, the agent must be speaking. We detected no speech from ${row.name} in any of the ${row.total} clips.`}</p>
+        {freefall && freefall.count !== null && freefall.detected !== undefined && <p>{zh
+          ? `Freefall 有 ${freefall.detected} 条录音检出声音。上表的停声率按全部 ${freefall.total} 条计算，其中 ${freefall.count} 条确认停声。`
+          : `We detected Freefall audio in ${freefall.detected} clips. The stop rate above counts ${freefall.count} verified stops across all ${freefall.total} clips.`}</p>}
+        {row.id === "skydive" && audioStudy?.evidenceSha256 === speechStudy && <SpeechCheck zh={zh} />}
+      </aside>)}
     </section>
   );
 }

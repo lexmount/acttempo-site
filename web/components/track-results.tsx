@@ -1,5 +1,6 @@
 "use client";
 
+import {speechStudy} from "./speech-check";
 import type { Language } from "../lib/i18n";
 import { localizedReport } from "../lib/overview";
 
@@ -68,6 +69,9 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
       method={row=><MethodCell id={row.id} name={row.name} tags={byId.get(row.id)?.tags} t={t} onOpen={()=>setSelected(row.id)}>
       </MethodCell>}
     />
+    {trackId === "interruption" && snapshots.some(s => s.source.sha256 === speechStudy) && <p className="audio-context">{language === "zh"
+      ? "操作打断看点击是否随指令改变。语音列显示有声音的录音占比。Skydive 的 0% 表示未检出语音，无法测量停声延迟。"
+      : "Actions measures whether clicks changed as instructed. Audio shows how often we detected speech. Skydive’s 0% means there was no speech to time."}</p>}
     {chartColumns.length>0 && (providers.length
       ? <Insights benchmark={{...profile,providers,providerCount:providers.length}} overview chartAxes={comparisonAxes(profile,chartColumns,rows)} colors={colors} t={t}/>
       : <p id="charts" role="status">{t('No products have results for every benchmark.')}</p>)}

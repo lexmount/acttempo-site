@@ -351,10 +351,11 @@ export async function prepareData({ write = true } = {}) {
     const [bench]=report.benchmarks;
     const info=catalog.benchmarks.find(item=>item.id===bench.id);
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
+    info.evidenceSha256 = report.source.sha256;
     info.overview=bench.providers.map(({id,name,counts})=>{
       if (bench.id!=="full-duplex-audio") return {id,name,...counts.overall};
       const data=report.performance[id];
-      return {id,name,count:data.overlap ? data.times.silence.n : null,total:data.clips};
+      return {id,name,count:data.overlap ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
     });
   }
   const release = await releaseFingerprint([files,catalog.benchmarks.map(b=>b.sample)]);
