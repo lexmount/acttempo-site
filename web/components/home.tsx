@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
-import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
+import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
@@ -126,7 +126,6 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     </section>
     <OverviewBars catalog={catalog} t={t} language={language}/>
     <EvaluationReports catalog={catalog} snapshots={snapshots} t={t} language={language} />
-    <p className="overview-feedback"><a href={FEEDBACK_URL} target="_blank" rel="noreferrer">{t("Report bugs or request features on GitHub")} <ArrowUpRight size={13} aria-hidden="true" /></a></p>
   </div>;
 }
 

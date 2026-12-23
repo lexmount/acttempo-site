@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Database, Layers3, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Database, Layers3, Menu, MessageSquare, X } from "lucide-react";
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
 import Timing from "./timing";
 import DatasetStats from "./dataset-stats";
@@ -46,6 +46,28 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const [direction, setDirection] = useState<"asc" | "desc">("desc");
   const [error, setError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const guides = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const panel = guides.current;
+    if (!panel) return;
+    const dismiss = (event: Event) => {
+      if (panel.open && !panel.contains(event.target as Node)) panel.open = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !panel.open) return;
+      event.stopPropagation();
+      panel.open = false;
+      panel.querySelector("summary")?.focus();
+    };
+    document.addEventListener("click", dismiss, true);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("click", dismiss, true);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
   useEffect(() => {
     if (!menuOpen) return;
     const trigger = document.querySelector<HTMLButtonElement>(".mobile-menu");
@@ -461,15 +483,13 @@ export default function Dashboard({home}: {home?: HomeData}) {
         <CircleDashed size={16} aria-hidden="true" /><span className="track-name">{t(item.name)}<span>{t(item.description)}</span></span><span className="upcoming-badge">{t("Coming soon")}</span>
       </div>)}</section>)}</nav>
       <div className="sidebar-footer">
-        <div className="language-control" role="group" aria-label="Language / 语言"><button lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>EN</button><button lang="zh" aria-pressed={language === "zh"} onClick={() => chooseLanguage("zh")}>中文</button></div>
-        <details className="sidebar-resources"><summary><BookOpenText size={14} aria-hidden="true" /><span>{t("Resources")}</span><ChevronUp size={12} aria-hidden="true" /></summary><div className="sidebar-guides">
+        <details ref={guides} className="sidebar-resources"><summary><BookOpenText size={17} aria-hidden="true" /><span>{t("Guides & data")}</span><ChevronUp size={16} aria-hidden="true" /></summary><div className="sidebar-guides" onClick={event => { if ((event.target as Element).closest("a") && guides.current) guides.current.open = false; }}>
         <a href={EVALUATION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Run an evaluation")} · lexmount/livestage`}>
           <Github /><span>{t("Run an evaluation")}<small>livestage</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
         <a href={SUBMISSION_URL} target="_blank" rel="noreferrer" aria-label={`${t("Submit results")} · lexmount/livestage-site`}>
           <Github /><span>{t("Submit results")}<small>livestage-site</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
-        <a href={FEEDBACK_URL} target="_blank" rel="noreferrer"><Github /><span>{t("Feedback")}<small>GitHub Issues</small></span><ArrowUpRight size={13} aria-hidden="true" /></a>
         <a href={DATASETS_URL} target="_blank" rel="noreferrer" aria-label={t("Datasets")}>
           <Database size={16} aria-hidden="true" /><span>{t("Datasets")}<small>GitHub</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
@@ -478,6 +498,8 @@ export default function Dashboard({home}: {home?: HomeData}) {
         </a>
         <span className="site-updated">{t("Website updated")} <time dateTime={BUILT_AT}>{BUILT_AT.slice(0, 16).replace("T", " ")} UTC</time></span>
       </div></details>
+        <a className="sidebar-feedback" href={FEEDBACK_URL} target="_blank" rel="noreferrer"><MessageSquare size={15} aria-hidden="true"/>{t("Feedback")}<ArrowUpRight size={13} aria-hidden="true"/></a>
+        <div className="language-control" role="group" aria-label="Language / 语言"><button lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>EN</button><button lang="zh" aria-pressed={language === "zh"} onClick={() => chooseLanguage("zh")}>中文</button></div>
       </div>
     </aside>
 

@@ -525,3 +525,62 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   expect(benchmarks[0].providers.map(p=>[p.id,p.passed,p.scores.points])).toEqual([['skydive',36,73.4]]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('Score explanations start closed and project links lead to public products only', async ({page}, info)=>{
+  await page.goto('/');
+  const notes=page.locator('.score-overview .speech-check');
+  await expect(notes.first()).toBeVisible();
+  await expect(notes.locator('summary').filter({hasText:'Glide'})).toHaveCount(0);
+  await expect(page.locator('.score-overview details[open]')).toHaveCount(0);
+  const disclosure=info.project.metadata.language==='zh'
+    ? 'Lexmount 开发 Glide，也维护 LiveStage。'
+    : 'Lexmount develops Glide and maintains LiveStage.';
+  const runs=notes.filter({hasText:'MiniWoB'});
+  await runs.locator('summary').click();
+  await expect(runs.locator('p').filter({hasText:disclosure})).toBeVisible();
+  const audio=page.locator('.score-overview .audio-context');
+  await expect(audio.locator('p').first()).toBeHidden();
+  await audio.locator('summary').click();
+  await expect(audio.locator('p').first()).toBeVisible();
+  await audio.locator('summary').click();
+  await expect(audio.locator('p').first()).toBeHidden();
+  await page.goto('/?benchmark=miniwob');
+  const row=page.locator('tr[data-provider="glide"]');
+  await expect(row.locator('button.method-open')).toContainText('Glide');
+  await expect(row.locator('a.provider-link')).toHaveCount(0);
+  await expect(page.locator('tr[data-provider="freefall"] a.provider-link')).toHaveAttribute('href',/^https:\/\/github.com\/walidboulanouar\/freefall/);
+  const report=await page.request.get('/studies/miniwob-standalone/'+info.project.metadata.language+'/index.html');
+  expect(report.ok()).toBeTruthy();
+  const html=await report.text();
+  expect(html).toContain('Glide');
+  expect(html).toContain(disclosure);
+});
+
+test('Feedback is directly accessible and the guides close on outside click and Escape', async ({page}, info)=>{
+  await page.goto('/');
+  const phone=info.project.name.startsWith('phone');
+  if(phone) await page.locator('.mobile-menu').click();
+  const sidebar=page.locator('.sidebar');
+  const feedback=sidebar.getByRole('link',{name:/Feedback|问题与建议/});
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute('href','https://github.com/lexmount/livestage-site/issues');
+  await expect(page.locator('.overview a[href$="/issues"]')).toHaveCount(0);
+  const trigger=sidebar.getByText(info.project.metadata.language==='zh'?'指南与数据':'Guides & data',{exact:true});
+  const panel=sidebar.locator('.sidebar-guides');
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await sidebar.locator('.language-control button[aria-pressed=true]').click();
+  await expect(panel).toBeHidden();
+  await trigger.click();
+  await panel.locator('a').first().focus();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(sidebar.locator('summary')).toBeFocused();
+  await trigger.click();
+  await (phone?page.locator('.sidebar-scrim'):page.locator('h1')).click({position:{x:phone?300:5,y:10}});
+  await expect(panel).toBeHidden();
+  if(phone) {
+    await page.locator('.mobile-menu').click();
+    await expect(panel).toBeHidden();
+  }
+});

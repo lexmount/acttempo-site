@@ -70,7 +70,8 @@ function validateProductIdentities(catalog) {
     if (names.has(key) && names.get(key)!==id) throw new Error("Conflicting product identity or version: "+display);
     names.set(key,id);
     for (const alias of method.providerIds) {
-      const project = projectKey(catalog.providerUrls[alias]);
+      const url = catalog.providerUrls[alias];
+      const project = url === null ? null : projectKey(url);
       if (projects.has(id) && projects.get(id)!==project) throw new Error("Product identity spans different projects: "+id);
       projects.set(id,project);
     }
@@ -86,7 +87,7 @@ export function validateCatalog(catalog) {
   if (!record(catalog)) throw new Error("Invalid benchmark catalog");
   validateTranslations(catalog.translations);
   if (catalog.schemaVersion !== 1) throw new Error("Invalid benchmark catalog");
-  if (!catalog.providerUrls || typeof catalog.providerUrls !== "object" || Array.isArray(catalog.providerUrls) || !Object.keys(catalog.providerUrls).length || !Object.values(catalog.providerUrls).every(httpsUrl)) throw new Error("Missing or invalid provider project URL");
+  if (!catalog.providerUrls || typeof catalog.providerUrls !== "object" || Array.isArray(catalog.providerUrls) || !Object.keys(catalog.providerUrls).length || !Object.values(catalog.providerUrls).every(url => url === null || httpsUrl(url))) throw new Error("Missing or invalid provider project URL");
   if (!Array.isArray(catalog.methods) || !catalog.methods.length) throw new Error("Missing global method registry");
   uniqueIds(catalog.methods, "method");
   const methodMembers = [];

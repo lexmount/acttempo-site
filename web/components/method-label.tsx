@@ -43,7 +43,7 @@ type CellProps = {
   id: string;
   name: string;
   tags?: MethodTag[];
-  project?: string;
+  project?: string | null;
   onOpen: () => void;
   children?: ReactNode;
   t: (text: string) => string;
