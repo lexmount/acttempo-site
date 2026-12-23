@@ -524,6 +524,8 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   const row = page.locator('tr[data-provider="skydive"]');
   await expect(row.locator('[data-column="metric:overall"]')).toContainText('72.0%');
   await expect(row.locator('[data-column="metric:points"]')).toContainText('73.4');
+  await expect(page.locator('#charts h2')).toHaveText(zh ? '成绩对比' : 'Results comparison');
+  if (!info.project.name.startsWith('phone')) await expect(row.locator('[data-column="metric:points"]')).toBeInViewport();
   await expect(page.locator('.benchmark-links a[href*="ALJn_HAWlm4P"]')).toBeVisible();
   const url = await page.locator('.download-link').getAttribute('href');
   const {benchmarks} = await (await page.request.get(url)).json();
