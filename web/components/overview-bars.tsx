@@ -105,7 +105,7 @@ export function OverviewBars({
                     const value = rate(bench, id);
                     const pct = value === null ? null : value * 100;
                     const audio = bench.overview?.some(row => row.detected !== undefined);
-                    const detected = bench.overview?.find(row => row.id === id)?.detected;
+                    const result = bench.overview?.find(row => row.id === id);
                     const peers = [...products.keys()].filter(other => other !== id)
                       .map(other => rate(bench, other)).filter(peer => peer !== null);
                     const leads = !audio && value !== null && peers.length > 0 && peers.every(peer => value > peer);
@@ -113,8 +113,10 @@ export function OverviewBars({
                       <td key={id} data-product={id} className="score-line" data-leading={leads || undefined}
                           aria-label={leads && pct !== null ? (zh ? "领先 " : "Highest ") + pct.toFixed(1) + "%" : undefined}>
                         {pct === null ? (
-                          <span className="score-na">{detected === 0 ? (zh ? "未播放语音" : "No speech")
-                            : audio && detected !== undefined ? (zh ? "插话时无重叠" : "No overlap")
+                          <span className="score-na">{result?.detected === 0 ? <>
+                            <span>{zh ? "不适用" : "Not applicable"}</span>
+                            <small>{zh ? "发声" : "Voice"} {result.detected}/{result.total}</small>
+                          </> : audio && result?.detected !== undefined ? (zh ? "插话时无重叠" : "No overlap")
                             : pendingLabel(bench, id, t) ?? (zh ? "暂无数据" : "N/A")}</span>
                         ) : (
                           <>
@@ -135,10 +137,10 @@ export function OverviewBars({
         </table>
       </div>
       {silent.map(row => <aside key={row.id} className="audio-context">
-        <strong>{zh ? "能听懂打断，为什么没有停声时间？" : "Why is there no stop time?"}</strong>
+        <strong>{zh ? `为什么停声评测不适用于 ${row.name}？` : `Why is the speech stop test not applicable to ${row.name}?`}</strong>
         <p>{zh
-          ? `操作题看用户插话后，代理会不会改点红色。停声题要先听到代理说话。${row.name} 的 ${row.total} 条录音均未检出语音，无法计时。`
-          : `The action test checks whether the agent switches to red when interrupted. To time a speech stop, the agent must be speaking. We detected no speech from ${row.name} in any of the ${row.total} clips.`}</p>
+          ? `在本次测试模式下，${row.name} 的 ${row.total} 段录音都没检测到它发声。没有正在播放的语音可打断，因此不计算停声率和停声时间。它能否按新指令改变操作，另行评分。`
+          : `In the mode we tested, we detected no voice output from ${row.name} in any of the ${row.total} clips. Without speech to interrupt, we can’t measure a stop rate or a stop time. We score changes in the agent’s actions separately.`}</p>
         {freefall && freefall.count !== null && freefall.detected !== undefined && <p>{zh
           ? `Freefall 有 ${freefall.detected} 条录音检出声音。上表的停声率按全部 ${freefall.total} 条计算，其中 ${freefall.count} 条确认停声。`
           : `We detected Freefall audio in ${freefall.detected} clips. The stop rate above counts ${freefall.count} verified stops across all ${freefall.total} clips.`}</p>}

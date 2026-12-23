@@ -80,16 +80,20 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{t("Star on GitHub")}</a>
         </div>
-        <details className="brand-note">
-          <summary>{t("About the name")}</summary>
-          <p>{t("Live means you can speak while an agent works. Stage is where agents take on the same tasks under the same scoring rules.")}</p>
-        </details>
       </div>
       <dl className="overview-stats">
         <div><dt>{t("Tracks")}</dt><dd>{tracks.length + external}</dd></div>
         <div><dt>{t("Benchmarks")}</dt><dd>{count}</dd></div>
         <div><dt>{t("Reports")}</dt><dd>{evaluationReports(catalog, snapshots).length}</dd></div>
       </dl>
+      <div className="brand-note">
+        <section>
+          <h2>{t("About the name")}</h2>
+          <p><b>Live</b> {t("means the agent follows your screen and responds in real time. If you change your mind, how quickly can it adjust?")}</p>
+          <p><b>Stage</b> {t("puts agents side by side on the same tasks, with the same scoring rules.")}</p>
+        </section>
+        <BrowserTools language={language} />
+      </div>
     </section>
     <section className="getting-started" aria-label={t("Get started")}>
       <article id="run-evaluation" className="getting-started-card">
@@ -110,7 +114,6 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <p>{t("Download the original tasks and verify the audio files.")}</p>
         <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Get instructions")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </article>
-      <BrowserTools language={language} />
     </section>
     <OverviewBars catalog={catalog} t={t} language={language}/>
     <EvaluationReports catalog={catalog} snapshots={snapshots} t={t} language={language} />

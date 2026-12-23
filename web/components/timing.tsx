@@ -31,7 +31,8 @@ export default function Timing({data,language,observation}:{observation?:Observa
   const rows=Object.entries(data).flatMap(([id,record])=>Object.entries(record.times).map(([name,value])=>(
     <tr key={id+name}>
       <th scope="row">{products[id]} · {intervals[name][lang]}
-        {name === "silence" && record.detected === 0 && (zh ? "（未播放语音）" : " (no speech)")}</th>
+        {name === "silence" && record.detected === 0 && record.clips !== undefined &&
+          <div>{zh ? `不适用 · 本次测试中发声 ${record.detected}/${record.clips} 次` : `Not applicable · Voice detected in ${record.detected}/${record.clips} clips`}</div>}</th>
       <td>{value.n}</td><td>{value.medianMs??"—"}</td><td>{value.p95Ms??"—"}</td>
     </tr>
   )));
