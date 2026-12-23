@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { RELEASE } from "../lib/release.generated";
 import type { Catalog, ReportFile } from "../lib/results";
-import metadata from "../../reports/metadata.json";
+import reportMetadata from "../../reports/metadata.json";
 import Dashboard from "../components/dashboard";
 
 export const metadata = {
@@ -18,7 +18,7 @@ export default function Page() {
     translations: source.translations, methods: [], productNames: {}, providerUrls: {},
     benchmarks: source.benchmarks.map(bench => ({...bench, definitions: []})),
   };
-  const reports = files.filter(({report})=>Object.hasOwn(metadata.reports,report.id)).map(({report}) => ({
+  const reports = files.filter(({report})=>Object.hasOwn(reportMetadata.reports,report.id)).map(({report}) => ({
     id: report.id, benchmarks: report.benchmarks.map(({reportUrl}) => ({reportUrl})),
   }));
   return <>
