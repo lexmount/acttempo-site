@@ -193,7 +193,8 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
       const openReport=async timeout=>{
         const response=await page.goto(url,{waitUntil:'domcontentloaded'});
         expect(response.ok()).toBeTruthy();
-        await reportFrame.locator('body').waitFor({state:'visible',timeout});
+        // Chromium can paint a blank frame while the outer page is navigating.
+        await reportFrame.locator('html[lang]:not([lang=""])').waitFor({state:'attached',timeout});
       };
       page.on('request',observe);
       try {
