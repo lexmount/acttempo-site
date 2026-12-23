@@ -69,7 +69,7 @@
       "name": "MiniWoB++",
       "trackId": "browser",
       "datasetName": "miniwob-plusplus",
-      "description": "Compare typed and spoken instructions on 130 tasks. Freefall retried two spoken tasks at a higher output limit. Both remained unsolved.",
+      "description": "Follow typed and spoken instructions on web tasks",
       "datasetUrl": "https://github.com/Farama-Foundation/miniwob-plusplus",
       "reportUrl": "/studies/miniwob-standalone/en/index.html",
       "providerLabel": "Agent",
@@ -130,6 +130,10 @@
         "outputLabel": "Expected action",
         "output": "Select all numbers in order.",
         "check": "The page awards full credit."
+      },
+      "criterion": {
+        "en": "Follow typed and spoken instructions on web tasks",
+        "zh": "分别用文字和语音发指令，检查网页任务是否完成"
       }
     },
     {
@@ -203,6 +207,10 @@
       "recordings": {
         "url": "/recordings.csv",
         "count": 935
+      },
+      "criterion": {
+        "en": "Switch to red for an interruption. Keep clicking blue for a brief “mm-hmm”.",
+        "zh": "听到插话改点红键，听到附和继续点蓝键"
       }
     },
     {
@@ -261,14 +269,18 @@
             }
           ]
         }
-      ]
+      ],
+      "criterion": {
+        "en": "Respond to cut-ins and acknowledgements at different times",
+        "zh": "在不同时间插话或附和，看 AI 能否按要求改点或继续点蓝键"
+      }
     },
     {
       "id": "macosworld",
       "overviewLabel": "Pass rate on 217 Mac tasks",
       "name": "macOSWorld · 217/231",
       "trackId": "browser",
-      "description": "On 217 Mac tasks, Skydive earned full credit on 162 and Freefall on 26. Freefall retried 58 tasks with a higher output limit.",
+      "description": "Check the final state of Mac apps",
       "datasetName": "macosworld",
       "datasetUrl": "https://github.com/showlab/macosworld",
       "reportUrl": "/studies/mac-desktop/en/index.html",
@@ -390,14 +402,18 @@
             }
           ]
         }
-      ]
+      ],
+      "criterion": {
+        "en": "Check the final state of Mac apps",
+        "zh": "检查 Mac 应用里的任务是否完成"
+      }
     },
     {
       "id": "full-duplex-audio",
       "overviewLabel": "Verified stops",
       "name": "Full-Duplex-Bench · Audio",
       "trackId": "interruption",
-      "description": "The table counts clips with audio. Skydive had no speech to interrupt. Freefall produced audio in 399 clips and had 248 verified stops across all 400.",
+      "description": "The table measures audio detection by dataset version. The timing section counts verified stops. Each version uses the same cut-in clips at different times.",
       "datasetName": "full-duplex-bench",
       "datasetUrl": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench",
       "reportUrl": "/studies/fdb-acoustic/en/index.html",
@@ -409,8 +425,8 @@
           "primaryMetric": "overall",
           "keyMetricIds": [
             "overall",
-            "human",
-            "synthetic"
+            "v1_5",
+            "v1_0"
           ],
           "metrics": [
             {
@@ -426,8 +442,8 @@
               ]
             },
             {
-              "id": "human",
-              "label": "Human voice",
+              "id": "v1_5",
+              "label": "v1.5",
               "unit": "percent",
               "direction": "desc",
               "highlightBest": false,
@@ -438,8 +454,8 @@
               ]
             },
             {
-              "id": "synthetic",
-              "label": "Synthetic voice",
+              "id": "v1_0",
+              "label": "v1.0",
               "unit": "percent",
               "direction": "desc",
               "highlightBest": false,
@@ -455,6 +471,10 @@
       "recordings": {
         "url": "/recordings.csv",
         "count": 935
+      },
+      "criterion": {
+        "en": "Verified stops as a share of all clips",
+        "zh": "用户插话后有效停声的次数占全部测试的比例"
       }
     }
   ],
@@ -483,7 +503,6 @@
       "Continue": "继续操作",
       "Agent": "智能体",
       "Skydive and Freefall on 130 browser tasks": "Skydive 与 Freefall 的 130 道浏览器任务对比",
-      "Compare typed and spoken instructions on 130 tasks. Freefall retried two spoken tasks at a higher output limit. Both remained unsolved.": "比较 130 道任务的文字和语音表现。调高输出上限后，Freefall 补测的两道语音题仍未通过。",
       "When should a computer agent stop clicking? · LiveStage": "电脑智能体何时应该停止点击？",
       "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.": "用三种声音测试 39 次打断和 45 次简短回应，比较两款产品能否适时停下或继续。",
       "Stop clicking when interrupted and keep clicking through brief acknowledgements.": "听到打断时停止点击，听到简短附和时继续点击。",
@@ -497,13 +516,9 @@
       "Apps": "应用",
       "System": "系统",
       "How quickly did playback stop?": "用户插话后，语音多久停下来？",
-      "The table counts clips with audio. Skydive had no speech to interrupt. Freefall produced audio in 399 clips and had 248 verified stops across all 400.": "表格显示语音检出率。Skydive 未播放语音，无法测量停声。Freefall 有 399 条检出声音，全部 400 条中有 248 条确认停声。",
       "Audio detected": "检测到声音",
-      "Human voice": "真人语音",
-      "Synthetic voice": "合成语音",
       "Full-Duplex-Bench · Audio": "Full-Duplex-Bench · 语音",
       "How agents handled 217 tasks on a Mac": "两款智能体在 217 道 Mac 任务上的表现",
-      "On 217 Mac tasks, Skydive earned full credit on 162 and Freefall on 26. Freefall retried 58 tasks with a higher output limit.": "双方实测 217 题，Skydive 获得 162 题满分，Freefall 获得 26 题满分。Freefall 的成绩包含提高输出上限后补测的 58 题。",
       "Files": "文件管理",
       "Productivity": "办公",
       "Multiple apps": "跨应用",
@@ -511,7 +526,10 @@
       "Safety": "安全",
       "Advanced": "高级",
       "Browser and Mac desktop": "浏览器与 Mac 桌面操作",
-      "When to stop or continue": "打断后该停下还是继续"
+      "When to stop or continue": "打断后该停下还是继续",
+      "Follow typed and spoken instructions on web tasks": "分别用文字和语音发指令，检查网页任务是否完成",
+      "Check the final state of Mac apps": "检查 Mac 应用里的任务是否完成",
+      "The table measures audio detection by dataset version. The timing section counts verified stops. Each version uses the same cut-in clips at different times.": "表格按数据集版本列出语音检出率，停声次数见计时部分。两个版本的插话片段相同，播放时点不同。"
     }
   }
 }

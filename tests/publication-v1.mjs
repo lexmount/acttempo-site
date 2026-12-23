@@ -14,5 +14,5 @@ export const cases = [
   ["cekura", ["overall","stop","continue"], 1],
   ["full-duplex-bench", ["overall","stop","continue"], 1],
   ["macosworld", ["overall","sys_apps","sys_and_interface","file_management","productivity","multi_apps","media","safety","advanced"], 1],
-  ["full-duplex-audio", ["overall","human","synthetic"], 2],
+  ["full-duplex-audio", ["overall","v1_5","v1_0"], 2],
 ].map(([id,metrics,decimals],i)=>({id,metrics,decimals,expected:counts[i]}));

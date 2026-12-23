@@ -7,8 +7,7 @@ import type { BenchmarkInfo, Catalog } from "../lib/results";
 import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
-import { criterion } from "../lib/criteria";
-import SpeechCheck, {speechStudy} from "./speech-check";
+import EvidenceNote from "./evidence-note";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -59,7 +58,7 @@ export function OverviewBars({
   const products = new Map(benchmarks.flatMap(bench =>
     (bench.overview ?? []).map(({ id, name }) => [id, name] as const)
   ));
-  const audioStudy = benchmarks.find(b => b.id === "full-duplex-audio");
+  const audioStudy = benchmarks.find(b => b.overview?.some(row => row.detected !== undefined));
   const playback = audioStudy?.overview;
   const freefall = playback?.find(row => row.id === "freefall");
   const silent = playback?.filter(row => row.detected === 0) ?? [];
@@ -99,12 +98,12 @@ export function OverviewBars({
                     <a href={benchmarkHref(bench.id)}>
                       {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowRight size={14} aria-hidden="true" />
                     </a>
-                    <p>{criterion(bench.id, language) ?? t(bench.overviewLabel || "Pass rate")}</p>
+                    <p>{bench.criterion?.[language] ?? t(bench.overviewLabel || "Pass rate")}</p>
                   </th>
                   {Array.from(products.keys(), id => {
                     const value = rate(bench, id);
                     const pct = value === null ? null : value * 100;
-                    const audio = bench.id === "full-duplex-audio";
+                    const audio = bench.overview?.some(row => row.detected !== undefined);
                     const detected = bench.overview?.find(row => row.id === id)?.detected;
                     const leads = !audio && value !== null && products.size > 1 && [...products.keys()].every(other => {
                       if (other === id) return true;
@@ -144,8 +143,8 @@ export function OverviewBars({
         {freefall && freefall.count !== null && freefall.detected !== undefined && <p>{zh
           ? `Freefall 有 ${freefall.detected} 条录音检出声音。上表的停声率按全部 ${freefall.total} 条计算，其中 ${freefall.count} 条确认停声。`
           : `We detected Freefall audio in ${freefall.detected} clips. The stop rate above counts ${freefall.count} verified stops across all ${freefall.total} clips.`}</p>}
-        {row.id === "skydive" && audioStudy?.evidenceSha256 === speechStudy && <SpeechCheck zh={zh} />}
       </aside>)}
+      {benchmarks.map(bench => bench.observation && <EvidenceNote key={bench.id} lines={bench.observation[language]} />)}
     </section>
   );
 }

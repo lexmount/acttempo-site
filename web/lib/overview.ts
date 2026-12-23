@@ -48,6 +48,7 @@ export function trackOverview(catalog: Catalog) {
 }
 
 type ReportMetadata = {
+  version?: string;
   publishedAt: string;
   title: string;
   summary: string;
@@ -59,6 +60,7 @@ type ReportMetadata = {
 const reports: Record<string, ReportMetadata> = reportMetadata.reports;
 
 export function localizedReport(id: string | undefined, fallback: string, language: Language) {
+  if (id && reports[id]?.version) return `/studies/${id}/${language}/index.html`;
   return reportDestination(reports[id ?? ""] ?? {}, fallback, language).href;
 }
 
@@ -92,6 +94,6 @@ export function evaluationReports(catalog: Catalog, snapshots: ReportReference[]
     const groupLabel = track && catalog.tracks.some(other=>other.id!==track.id && other.name===track.name)
       ? catalog.navigationGroups?.find(group=>group.id===track.groupId)?.name : undefined;
     const trackLanding = track && benches.find(bench => bench.trackId === track.id);
-    return track && trackLanding ? [{ source, groupLabel, title, summary, date, publishedAt, href: destination.href, language: destination.language, benchmarks, track, trackLanding }] : [];
+    return track && trackLanding ? [{ source, groupLabel, title, summary, date, publishedAt, href: localizedReport(source, href, language), yours: destination.href.startsWith("https://yours.lexmount.cn/") ? destination.href : undefined, language: destination.language, benchmarks, track, trackLanding }] : [];
   }).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }

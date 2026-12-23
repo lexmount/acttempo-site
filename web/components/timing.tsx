@@ -1,4 +1,5 @@
-import SpeechCheck, {speechStudy} from "./speech-check";
+import EvidenceNote from "./evidence-note";
+import type {Observation} from "../lib/results";
 import type {Performance} from "../lib/results";
 import type {Language} from "../lib/i18n";
 
@@ -20,28 +21,28 @@ function share(count:number,total:number) {
   return `${count}/${total} (${(count*100/total).toFixed(1)}%)`;
 }
 
-export default function Timing({data,language,source}:{source?:string;data:Performance;language:Language}){
+export default function Timing({data,language,observation}:{observation?:Observation;data:Performance;language:Language}){
   const zh=language==="zh";
   const lang=zh?1:0;
-  const {times,clips,within1s,overlap,usage}=data.freefall;
+  const {times,clips,detected,within1s,overlap,usage}=data.freefall;
   const key=Object.keys(times)[0];
   const rows=Object.entries(data).flatMap(([id,record])=>Object.entries(record.times).map(([name,value])=>(
     <tr key={id+name}>
       <th scope="row">{id==="skydive"?"Skydive":"Freefall"} · {intervals[name][lang]}
-        {name === "silence" && source === speechStudy && id === "skydive" && (zh ? "（未播放语音）" : " (no speech)")}</th>
+        {name === "silence" && record.detected === 0 && (zh ? "（未播放语音）" : " (no speech)")}</th>
       <td>{value.n}</td><td>{value.medianMs??"—"}</td><td>{value.p95Ms??"—"}</td>
     </tr>
   )));
   return <section className="timing" aria-labelledby="timing-title">
     <h2 id="timing-title">{zh?"速度与成本":"Timing and cost"}</h2>
     {clips && typeof within1s==="number" && typeof overlap==="number" &&
-      <p><strong>Freefall</strong>{source === speechStudy && (zh ? " · 检出声音 399/400" : " · Audio detected 399/400")} · {zh?"有效停声":"Matched stops"} {share(times.silence.n,clips)} · {zh?"一秒内停声":"Within 1 second"} {share(within1s,clips)} · {zh?"确认声音重叠":"Verified overlaps"} {overlap}/{clips}</p>}
+      <p><strong>Freefall</strong>{detected !== undefined && (zh ? ` · 检出声音 ${detected}/${clips}` : ` · Audio detected ${detected}/${clips}`)} · {zh?"有效停声":"Matched stops"} {share(times.silence.n,clips)} · {zh?"一秒内停声":"Within 1 second"} {share(within1s,clips)} · {zh?"确认声音重叠":"Verified overlaps"} {overlap}/{clips}</p>}
     <div className="timing-scroll"><table>
       <thead><tr><th>{zh?"产品与计时区间":"Product and interval"}</th><th>n</th><th>{zh?"中位数":"Median"} (ms)</th><th>P95 (ms)</th></tr></thead>
       <tbody>{rows}</tbody>
     </table></div>
     <p>{notes[key][lang]}</p>
-    {key === "silence" && source === speechStudy && <SpeechCheck zh={zh} />}
+    {observation && <EvidenceNote lines={observation[language]} />}
     {usage.audio_s!==undefined && usage.frames!==undefined && usage.tools!==undefined &&
       <p>Freefall · {usage.audio_s} {zh?"秒输入音频":"s of input audio"} · {usage.frames} {zh?"帧":"frames"} · {usage.tools} {zh?"次工具调用":"tool calls"}</p>}
     <p>{zh?"两款产品都没有逐题账单或完整计费明细，无法核算实际费用。":"Neither product recorded an itemized bill or a complete billable token breakdown. Cost is unknown."}</p>

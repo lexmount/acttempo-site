@@ -28,15 +28,19 @@ async function main() {
   }
   const metadata = JSON.parse(await readFile(new URL("../reports/metadata.json", import.meta.url), "utf8"));
   for (const [id, report] of Object.entries(metadata.reports)) {
-    if (!report.urls?.en?.startsWith("/studies/")) continue;
+    if (!report.version) continue;
     assert.match(id, /^[a-z-]+$/);
-    for (const lang of ["en", "zh"]) assert.equal(report.urls[lang], `/studies/${id}/${lang}/index.html`);
+    for (const lang of ["en", "zh"]) {
+      const url = report.urls[lang];
+      if (url !== `/studies/${id}/${lang}/index.html`)
+        assert.match(url, /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/);
+    }
     const study = studies.find(item=>item.source===id);
     assert(study);
     const source = fileURLToPath(new URL(`../results/${study.file}`, import.meta.url));
     assert.equal(createHash("sha256").update(await readFile(source)).digest("hex"), report.evidenceSha256);
     const python = process.env.LIVESTAGE_PYTHON ?? fileURLToPath(new URL("../../livestage/.venv/controller/bin/python", import.meta.url));
-    execFileSync(python, ["-I", "-m", "livestage.paired", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
+    execFileSync(python, ["-I", "-m", "livestage.cli", "report", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
   }
   const files = await readdir(root, { recursive: true });
   const hashes = new Set();

@@ -30,12 +30,19 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
       const source=await card.getAttribute('data-report');
       seen.add(source);
       const url=await link.getAttribute('href');
-      expect(url).toBe(metadata.reports[source].urls[language]);
+      const external = metadata.reports[source].urls[language];
+      if (external.startsWith("https://")) {
+        await expect(card.getByRole("link",{name:/Yours/})).toHaveAttribute("href",external);
+      }
+      expect(url).toBe(`/studies/${source}/${language}/index.html`);
       if (url.startsWith('/studies/')) {
         const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
         await expect(detail.locator('html')).toHaveAttribute('lang',language);
         await expect(detail.locator('body')).toContainText('Skydive');
         await expect(detail.locator('body')).toContainText('Freefall');
+        await expect(detail.locator('a[href="tasks.html"]').first()).toBeVisible();
+        await detail.locator('a[href="tasks.html"]').first().click();
+        await expect(detail.locator('tbody tr').first()).toBeAttached();
         await detail.close();
       }
     }
@@ -174,10 +181,31 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
         continue;
       }
       expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\//);
-      const response=await page.goto(url,{waitUntil:'domcontentloaded'});
-      expect(response.ok()).toBeTruthy();
       const reportFrame=page.frameLocator('iframe.fs-frame');
-      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language,{timeout:45000});
+      // An anonymous first visit can stall in Yours' optional sign-in navigation.
+      // Reopen the same public link once in that session if the frame never loads.
+      let signingIn=false;
+      const observe=request=>{
+        const target=new URL(request.url());
+        if(request.isNavigationRequest() && target.origin===new URL(url).origin &&
+           target.pathname==='/artifact-site/api/auth/login' && target.searchParams.get('silent')==='1') signingIn=true;
+      };
+      const openReport=async timeout=>{
+        const response=await page.goto(url,{waitUntil:'domcontentloaded'});
+        expect(response.ok()).toBeTruthy();
+        // Chromium can paint a blank frame while the outer page is navigating.
+        await reportFrame.locator('html[lang]:not([lang=""])').waitFor({state:'attached',timeout});
+      };
+      page.on('request',observe);
+      try {
+        await openReport(15000);
+      } catch(error) {
+        if(!signingIn || error.name!=='TimeoutError') throw error;
+        await openReport(30000);
+      } finally {
+        page.off('request',observe);
+      }
+      await expect(reportFrame.locator('html')).toHaveAttribute('lang',language);
       for(const product of ['Skydive','Freefall'])await expect(reportFrame.locator('body')).toContainText(product);
     }
   });
