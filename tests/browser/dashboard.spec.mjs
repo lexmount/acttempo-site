@@ -302,7 +302,17 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await controls.last().click();
   await expect(controls.last()).toHaveAttribute('aria-pressed','true');
   await expect(overview.locator('.score-radar')).toHaveCount(0);
-  await expect(overview.locator('.score-track')).toHaveCount(9);
+  await expect(overview.locator('.score-track')).toHaveCount(8);
+  const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
+  await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
+  await expect(audio.locator('.score-na')).toHaveText(/No speech|未播放语音/);
+  await expect(overview.locator('.audio-context')).toContainText('Skydive');
+  const check = overview.locator('.speech-check');
+  await check.locator('summary').click();
+  await expect(check.locator('p').first()).toBeVisible();
+  await expect(check).toContainText('lighthouse');
+  await expect(check).toContainText('1002633');
+  await expect(check).toContainText('1002610');
   await expect(overview.locator('.score-na')).toHaveCount(1);
   await expect(overview.locator('[data-sample]')).toHaveCount(5);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);

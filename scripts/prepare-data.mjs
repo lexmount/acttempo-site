@@ -354,7 +354,7 @@ export async function prepareData({ write = true } = {}) {
     info.overview=bench.providers.map(({id,name,counts})=>{
       if (bench.id!=="full-duplex-audio") return {id,name,...counts.overall};
       const data=report.performance[id];
-      return {id,name,count:data.overlap ? data.times.silence.n : null,total:data.clips};
+      return {id,name,count:data.overlap ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
     });
   }
   const release = await releaseFingerprint([files,catalog.benchmarks.map(b=>b.sample)]);

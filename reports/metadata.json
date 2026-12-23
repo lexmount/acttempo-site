@@ -91,7 +91,7 @@
     },
     "fdb-acoustic": {
       "title": "How quickly did playback stop?",
-      "summary": "Freefall had 248 verified stops. Skydive had no detectable playback. The table shows output detection, not interruption success.",
+      "summary": "The table counts clips with audio. Skydive had no speech to interrupt. Freefall produced audio in 399 clips and had 248 verified stops across all 400.",
       "benchmarkIds": [
         "full-duplex-audio"
       ],
