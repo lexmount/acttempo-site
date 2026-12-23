@@ -14,7 +14,7 @@ The [leaderboard](https://livestage.lexmount.io/) compares Skydive and Freefall 
 
 ## Local preview
 
-Use Node.js 22.13 or newer and Chrome. Set `LIVESTAGE_PYTHON` to the Python interpreter with the LiveStage controller installed. The default is `../livestage/.venv/controller/bin/python`. The build runs `livestage snapshot` once for the catalog and checks the evidence hashes before displaying any scores. Use the renderer revision pinned in [CI](.github/workflows/check.yml).
+Use Node.js 22.13 or newer and Chrome. [Install LiveStage](https://github.com/lexmount/livestage#reproduce-the-published-comparison) in the adjacent checkout. Set `LIVESTAGE_PYTHON` to the Python interpreter with the LiveStage controller installed. The default is `../livestage/.venv/controller/bin/python`. The build runs `livestage snapshot` once for the catalog and checks the evidence hashes before displaying any scores. Use the renderer revision pinned in [CI](.github/workflows/check.yml).
 
 ```sh
 export LIVESTAGE_PYTHON="$PWD/../livestage/.venv/bin/python"  # after uv sync --locked in ../livestage
@@ -40,15 +40,12 @@ The dashboard, charts and static export use [Webstone Site at 9126055](https://g
 
 Build the [website](https://livestage.lexmount.io/) from a clean release checkout with the LiveStage renderer installed. Run `npm ci` and `npm run build`. The export includes all five studies in English and Chinese under `/studies/`. Each report links to its input JSON. The build checks the evidence hash before rendering.
 
-```sh
-node scripts/publications.mjs ../mac-desktop.json ../fdb-action.json ../fdb-acoustic.json ../actions.json ../standalone.json
-npm run build
-```
+Keep publishing credentials and archive receipts outside the checkout. For an optional
+Yours publication, import the verified receipts with `scripts/publications.mjs` before building.
+The title still opens the local report. The link beside the date opens the external copy.
 
-The headline opens the bilingual report built from the checked evidence under
-`/studies/`. The Yours link beside the date opens the external publication. Keep benchmark labels
-and criteria in the catalog. Put scoring and evidence-specific observations in
-LiveStage, so the report and site receive the same validated input.
+Keep benchmark labels and criteria in the catalog. Put scoring and evidence-specific
+observations in LiveStage so the report and website use the same measurements.
 
 ## Releases
 

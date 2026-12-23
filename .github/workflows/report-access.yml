@@ -20,5 +20,5 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:browser -- --project=desktop-en --project=desktop-zh --grep "Published reports"
         env:
-          SITE_ORIGIN: https://lexmount-livestage.pages.dev
+          SITE_ORIGIN: https://livestage.lexmount.io
           PLAYWRIGHT_CHANNEL: chrome

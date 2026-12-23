@@ -16,9 +16,9 @@ jobs:
     timeout-minutes: 25
     environment:
       name: cloudflare-production
-      url: https://lexmount-livestage.pages.dev/
+      url: https://livestage.lexmount.io/
     env:
-      SITE_ORIGIN: https://lexmount-livestage.pages.dev
+      SITE_ORIGIN: https://livestage.lexmount.io
       PLAYWRIGHT_CHANNEL: chrome
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
