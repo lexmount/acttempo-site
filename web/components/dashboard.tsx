@@ -6,6 +6,7 @@ import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, Che
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
 import Timing from "./timing";
 import DatasetStats from "./dataset-stats";
+import PendingProducts from "./pending-products";
 import ExampleDialog from "./example-dialog";
 import { SampleButtons } from "./overview-bars";
 import InfoTooltip from "./info-tooltip";
@@ -397,6 +398,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
                 <EvaluationOrigin resultId={snapshot?.id} providerId={provider.id} t={t}/>
               </MethodCell>}
             />
+            <PendingProducts benchmarks={[benchmark]} catalog={catalog} t={t} />
             <Insights key={`${benchmark.id}-${selection.version}`} benchmark={benchmark} t={t} />
             <MethodDetails language={language} resultId={snapshot?.id} provider={selectedProvider} benchmark={benchmark} catalog={catalog} snapshots={snapshots} t={t} onClose={() => setSelectedProvider(null)} />
     </>;

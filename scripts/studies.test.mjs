@@ -13,6 +13,14 @@ test('Only paired studies enter the leaderboard and every denominator is retaine
   const counts=studies.map(x=>x.report.benchmarks[0].providers.map(p=>
     Object.values(p.counts).map(c=>[c.count,c.total])));
   assert.deepEqual(counts,expected);
+  const cekura=catalog.benchmarks.find(item=>item.id==='cekura');
+  assert.deepEqual(cekura.pending,['glide']);
+  assert(!studies[1].report.benchmarks[0].providers.some(p=>p.id==='glide'));
+  for(const pending of [['skydive'],['unknown'],'glide']) {
+    cekura.pending=pending;
+    await assert.rejects(loadStudies('results',catalog,metadata),/pending product/);
+  }
+  cekura.pending=['glide'];
   metadata.reports['cekura-action'].evidenceSha256='0'.repeat(64);
   await assert.rejects(loadStudies('results',catalog,metadata));
 });

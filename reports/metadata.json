@@ -19,7 +19,7 @@
       "publishedAt": "2026-12-18T00:30:58+07:00"
     },
     "miniwob-standalone": {
-      "title": "Skydive and Freefall on 130 browser tasks",
+      "title": "Skydive, Freefall and Glide on 130 browser tasks",
       "summary": "Follow typed and spoken instructions on web tasks",
       "benchmarkIds": [
         "miniwob"
@@ -29,9 +29,9 @@
         "en": "/studies/miniwob-standalone/en/index.html",
         "zh": "/studies/miniwob-standalone/zh/index.html"
       },
-      "evidenceSha256": "481638fd336f2f302b9eced21476a40c6bc6e6bef1c2c967e90f4e95db1959e6",
-      "publishedAt": "2026-12-22T17:27:59+08:00",
-      "version": "v1.1.0"
+      "evidenceSha256": "2e59dd14880e330f53747449f84be24f1ef3afdc5f823e8549702dedc6abb874",
+      "publishedAt": "2026-12-23T15:54:19+08:00",
+      "version": "v1.2.0"
     },
     "cekura-action": {
       "title": "When should a computer agent stop clicking? · LiveStage",

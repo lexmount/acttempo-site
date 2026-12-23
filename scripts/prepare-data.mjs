@@ -254,7 +254,13 @@ export async function loadStudies(directory, catalog, metadata) {
     const [definition] = info.definitions;
     const metrics = definition.metrics.map(metric => metric.id);
     assert.deepEqual(new Set(metrics), new Set(["overall", ...samples.map(s => s.group)]));
-    const providers = catalog.methods.map(({ id, name }) => {
+    // A product joins a benchmark once its evidence has a graded sample for every task.
+    const measured = catalog.methods.filter(({id}) => samples.some(row => id in row));
+    assert.deepEqual(new Set(measured.map(({id}) => id)), new Set(Object.keys(performance)));
+    const pending = info.pending ?? [];
+    assert(Array.isArray(pending) && pending.every(item => catalog.methods.some(({id}) => id === item)
+      && !measured.some(({id}) => id === item)), "A pending product must be known and have no results");
+    const providers = measured.map(({ id, name }) => {
       const scores = {}, counts = {};
       for (const { id: metric } of definition.metrics) {
         const group = samples.filter(r => metric === "overall" || r.group === metric);

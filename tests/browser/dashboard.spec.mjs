@@ -63,7 +63,7 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
     expect(benchmark.id).toBe(id);
     expect(benchmark.providers).toHaveLength(expected.length);
     const diagnostic=id==='full-duplex-audio';
-    for(const [index,product] of ['skydive','freefall'].entries()){
+    for(const [index,product] of ['skydive','freefall','glide'].slice(0,expected.length).entries()){
       const provider=benchmark.providers.find(item=>item.id===product);
       const row=page.locator(`tr[data-provider="${product}"]`);
       expect(provider.passed).toBe(diagnostic?null:expected[index][0][0]);
@@ -76,6 +76,9 @@ test('Open every paired study in the selected language', async ({page}, info)=>{
         await expect(cell).toHaveAttribute('title',new RegExp(`^${count} / ${total}(?: ·|$)`));
       }
     }
+    const unfinished=page.locator('[data-pending="glide"]');
+    if(['cekura','full-duplex-bench'].includes(id)) await expect(unfinished).toContainText(language==='zh'?'尚未完成':'Not completed yet');
+    else await expect(unfinished).toHaveCount(0);
     if(diagnostic)await expect(page.locator('#results .best-value, #results [data-column="passed"]')).toHaveCount(0);
     const selected=page.locator('.benchmark-navigation [aria-current="page"]');
     await expect(selected).toHaveText(await page.locator('.benchmark-heading h1').innerText());
@@ -259,23 +262,28 @@ test('Overview compares matched outcomes and loads each example only on demand',
     const cells = row.locator('.score-line');
     const values = (await cells.allTextContents()).map(parseFloat);
     const colors = await cells.evaluateAll(items => items.map(cell => getComputedStyle(cell).backgroundColor));
-    if (values.some(Number.isNaN) || values[0] === values[1]) {
-      expect(colors[0]).toBe(colors[1]);
+    const scored = values.filter(value => !Number.isNaN(value));
+    // The audio row is a check without a winner. Other rows compare the products that have a score.
+    if ((await row.getAttribute('data-benchmark')) === 'full-duplex-audio') {
+      expect(new Set(colors).size).toBe(1);
     } else {
-      const best = values.indexOf(Math.max(...values));
-      expect(colors[best]).not.toBe(colors[1-best]);
+      const best = values.indexOf(Math.max(...scored));
+      for (const [i,color] of colors.entries()) if (i !== best) expect(color).not.toBe(colors[best]);
       await expect(cells.nth(best).locator('b')).toHaveCSS('text-decoration-line', 'underline');
     }
   }
   await expect(chart.locator('table')).toHaveCount(1);
-  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall']);
+  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall','Glide']);
   await expect(chart.locator('tbody [scope=row]')).toHaveCount(5);
   for (const button of await chart.locator("[data-sample]").all()) {
     expect(await button.evaluate(el => el.getBoundingClientRect().left >= el.closest("td").getBoundingClientRect().left)).toBe(true);
   }
   await expect(chart.locator('table')).not.toContainText(/\d+\s*\/\s*\d+/);
-  await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%']);
-  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%']);
+  await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%','80.8%']);
+  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/N\/A|暂无数据/]);
+  for (const id of ['cekura','full-duplex-bench']) {
+    await expect(chart.locator('[data-benchmark="'+id+'"] [data-product="glide"]')).toHaveText(/^(Not completed yet|尚未完成)$/);
+  }
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
   await expect(audio.locator('[data-product="freefall"]')).toContainText("62.0%");
@@ -344,20 +352,21 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await controls.last().click();
   await expect(controls.last()).toHaveAttribute('aria-pressed','true');
   await expect(overview.locator('.score-radar')).toHaveCount(0);
-  await expect(overview.locator('.score-track')).toHaveCount(8);
+  await expect(overview.locator('.score-track')).toHaveCount(9);
   const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
-  await expect(audio.locator('.score-na')).toHaveText(/No speech|未播放语音/);
+  await expect(audio.locator('[data-product="skydive"] .score-na')).toHaveText(/No speech|未播放语音/);
   await expect(overview.locator('.audio-context')).toContainText('Skydive');
   await expect(overview.locator('.audio-context')).toContainText('399');
   await expect(overview.locator('.audio-context')).toContainText('248');
-  const check = overview.locator('.speech-check');
+  await expect(overview.locator('.speech-check').filter({hasText:'74, 108, 112, 109'}).or(overview.locator('.speech-check').filter({hasText:'74、108、112、109'}))).toHaveCount(1);
+  const check = overview.locator('.speech-check').filter({hasText:'lighthouse'});
   await check.locator('summary').click();
   await expect(check.locator('p').first()).toBeVisible();
   await expect(check).toContainText('lighthouse');
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
-  await expect(overview.locator('.score-na')).toHaveCount(1);
+  await expect(overview.locator('.score-na')).toHaveCount(5);
   await expect(overview.locator('[data-sample]')).toHaveCount(5);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);

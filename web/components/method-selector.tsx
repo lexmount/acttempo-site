@@ -8,6 +8,7 @@ const colors = ['#007d64','#5163a8','#ad5229','#925c95','#247a9c','#926b18','#ac
 export function methodColor(index: number, id?: string) {
   if (id === "skydive") return "var(--sky)";
   if (id === "freefall") return "var(--free)";
+  if (id === "glide") return "var(--glide)";
   return index < colors.length ? colors[index] : `hsl(${(index*137.508)%360} 58% 36%)`;
 }
 export default function MethodSelector({providers,hidden,onChange,t,coverage,products,colors: colorMap}: {

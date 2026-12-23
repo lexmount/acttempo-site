@@ -8,6 +8,7 @@ import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
 import EvidenceNote from "./evidence-note";
+import { pendingLabel } from "./pending-products";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -73,8 +74,8 @@ export function OverviewBars({
         <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
       </div>
       <p>{zh
-        ? "图表比较两款产品的任务通过率。语音停声单独测量，不参与排名。"
-        : "Charts compare task pass rates. The audio check is separate and unranked."}</p>
+        ? "图表比较各产品的任务通过率。雷达图只画每项共同任务都有成绩的产品。语音停声单独测量，不参与排名。"
+        : "Charts compare task pass rates. The radar shows products with a score on every shared task. The audio check is separate and unranked."}</p>
       <div className={radar ? "overview-radar" : undefined}>
         {radar && <ScoreRadar axes={axes} t={t} />}
         <table className="score-table" aria-labelledby="overview-title">
@@ -105,18 +106,16 @@ export function OverviewBars({
                     const pct = value === null ? null : value * 100;
                     const audio = bench.overview?.some(row => row.detected !== undefined);
                     const detected = bench.overview?.find(row => row.id === id)?.detected;
-                    const leads = !audio && value !== null && products.size > 1 && [...products.keys()].every(other => {
-                      if (other === id) return true;
-                      const peer = rate(bench, other);
-                      return peer !== null && value > peer;
-                    });
+                    const peers = [...products.keys()].filter(other => other !== id)
+                      .map(other => rate(bench, other)).filter(peer => peer !== null);
+                    const leads = !audio && value !== null && peers.length > 0 && peers.every(peer => value > peer);
                     return (
                       <td key={id} data-product={id} className="score-line" data-leading={leads || undefined}
                           aria-label={leads && pct !== null ? (zh ? "领先 " : "Highest ") + pct.toFixed(1) + "%" : undefined}>
                         {pct === null ? (
                           <span className="score-na">{detected === 0 ? (zh ? "未播放语音" : "No speech")
                             : audio && detected !== undefined ? (zh ? "插话时无重叠" : "No overlap")
-                            : (zh ? "暂无数据" : "N/A")}</span>
+                            : pendingLabel(bench, id, t) ?? (zh ? "暂无数据" : "N/A")}</span>
                         ) : (
                           <>
                             <b>{pct.toFixed(1)}%</b>

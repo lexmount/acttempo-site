@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "productNames": {
     "skydive": "Skydive",
-    "freefall": "Freefall"
+    "freefall": "Freefall",
+    "glide": "Glide"
   },
   "methods": [
     {
@@ -26,11 +27,23 @@
       "tags": [
         "agent"
       ]
+    },
+    {
+      "id": "glide",
+      "productId": "glide",
+      "name": "Glide",
+      "providerIds": [
+        "glide"
+      ],
+      "tags": [
+        "agent"
+      ]
     }
   ],
   "providerUrls": {
     "skydive": "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows",
-    "freefall": "https://github.com/walidboulanouar/freefall"
+    "freefall": "https://github.com/walidboulanouar/freefall",
+    "glide": "https://github.com/lexmount"
   },
   "navigationGroups": [
     {
@@ -138,6 +151,9 @@
     },
     {
       "id": "cekura",
+      "pending": [
+        "glide"
+      ],
       "overviewLabel": "Responses to caller cues",
       "name": "Cekura",
       "trackId": "interruption",
@@ -215,6 +231,9 @@
     },
     {
       "id": "full-duplex-bench",
+      "pending": [
+        "glide"
+      ],
       "axisLabel": "FDB · Actions",
       "overviewLabel": "Interruptions and backchannels",
       "name": "Full-Duplex-Bench · Actions",
@@ -502,7 +521,8 @@
       "Stop": "停止操作",
       "Continue": "继续操作",
       "Agent": "智能体",
-      "Skydive and Freefall on 130 browser tasks": "Skydive 与 Freefall 的 130 道浏览器任务对比",
+      "Skydive, Freefall and Glide on 130 browser tasks": "Skydive、Freefall 与 Glide 的 130 道浏览器任务对比",
+      "Not completed yet": "尚未完成",
       "When should a computer agent stop clicking? · LiveStage": "电脑智能体何时应该停止点击？",
       "Compare responses to 39 cut-ins and 45 acknowledgements across three caller voices.": "用三种声音测试 39 次打断和 45 次简短回应，比较两款产品能否适时停下或继续。",
       "Stop clicking when interrupted and keep clicking through brief acknowledgements.": "听到打断时停止点击，听到简短附和时继续点击。",

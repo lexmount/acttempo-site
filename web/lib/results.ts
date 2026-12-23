@@ -34,6 +34,7 @@ export type BenchmarkInfo = {
   axisLabel?: string;
   overviewLabel?: string;
   evidenceSha256?: string;
+  pending?: string[];
   overview?: {id:string; name:string; count:number|null; total:number; detected?:number}[];
   id: string; trackId: string; name: string; datasetName: string; description: string;
   datasetUrl: string; reportUrl: string; providerLabel: string;
@@ -68,11 +69,12 @@ export type Entry = {
   benchmarks: string[];
   date?: string | null; dateKind?: string;
 };
-export type Performance = Record<"skydive" | "freefall", {
+export type ProductTiming = {
   times: Record<string, {n:number; medianMs:number|null; p95Ms:number|null}>;
   detected?:number; clips?:number; overlap?:number; within1s?:number|null; costUsd:number|null; inputAudioReferenceUsd?:number;
   usage:{audio_s?:number; frames?:number; tools?:number};
-}>;
+};
+export type Performance = Record<"skydive" | "freefall", ProductTiming> & {glide?: ProductTiming};
 export type Snapshot = {
   performance?: Performance;
   observation?: Observation;

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-:root { --sky:#22654f; --free:#a75313; --ink: #202020; --muted: #777; --line: #ededed; --accent: #b7792c; --sidebar: 240px; }
+:root { --sky:#22654f; --free:#a75313; --glide:#4d5fa8; --ink: #202020; --muted: #777; --line: #ededed; --accent: #b7792c; --sidebar: 240px; }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: #fefefe; font-family: "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
@@ -835,8 +835,9 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .score-table th,.score-table td { background:transparent; color:inherit; padding:13px 8px; }
 .score-table th:first-child { text-align:left; white-space:normal; overflow-wrap:anywhere; }
 .score-table th[scope=rowgroup] { background:#eff4f0; color:#2a563e; padding:0; font-size:13px; }
-.score-table [data-product] { text-align:center; width:23%; --series:var(--sky); }
+.score-table [data-product] { text-align:center; width:17%; --series:var(--sky); }
 .score-table [data-product=freefall] { --series:var(--free); }
+.score-table [data-product=glide] { --series:var(--glide); }
 .score-table thead th:last-child { width:1%; }
 .score-table thead th { font-size:13px; font-weight:600; }
 .score-table .sample-buttons { justify-content:flex-end; white-space:nowrap; }
@@ -853,6 +854,7 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .score-track span { display:block; height:100%; border-radius:3px; background:var(--series); }
 .score-dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; background:var(--series); }
 .score-na { color:#56655c; white-space:normal; font-size:12px; overflow-wrap:anywhere; }
+.pending-products { margin:10px 0 0; color:#56655c; font-size:13px; }
 .score-overview .audio-context { border-left:3px solid #92bbaa; padding:4px 12px; margin-top:16px; }
 .sample-buttons { gap:6px; flex-wrap:wrap; }
 .sample-buttons button { color:#245b43; font-size:13px; background:white; border:1px solid #cbdad1; padding:7px 11px; min-height:34px; border-radius:7px; gap:5px; }
