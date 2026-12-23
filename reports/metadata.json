@@ -122,7 +122,35 @@
       "publishedAt": "2026-12-22T17:27:59+08:00",
       "evidenceSha256": "0c6ed53177b46d28f85edc0906c4ff05eb1af69dd6e884572e5897be856a1d6a",
       "version": "v2.1.0"
+    },
+    "game-bench": {
+      "title": "Skydive on 50 timed browser games",
+      "summary": "Game Bench official run on the Chinese page, seed 1. The app build was not disclosed.",
+      "benchmarkIds": [
+        "game-bench"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "/studies/game-bench/en/index.html",
+        "zh": "/studies/game-bench/zh/index.html"
+      },
+      "evidenceSha256": "075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2",
+      "publishedAt": "2026-12-23",
+      "version": "v1.0.0"
     }
   },
-  "evaluations": {}
+  "evaluations": {
+    "game-bench": {
+      "skydive": {
+        "publisher": "Game Bench",
+        "origin": "author",
+        "links": [
+          {
+            "label": "Game Bench",
+            "url": "https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P"
+          }
+        ]
+      }
+    }
+  }
 }
