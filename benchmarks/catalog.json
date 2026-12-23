@@ -53,6 +53,12 @@
       "upcoming": []
     },
     {
+      "id": "games",
+      "name": "Games",
+      "description": "50 timed browser games",
+      "upcoming": []
+    },
+    {
       "id": "interruption",
       "name": "Voice interaction",
       "description": "When to stop or continue",
@@ -66,6 +72,13 @@
       "description": "Browser and Mac desktop",
       "groupId": "browser",
       "overview": {}
+    },
+    {
+      "id": "games",
+      "name": "Game Bench",
+      "description": "50 timed browser games",
+      "groupId": "games",
+      "url": "https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P"
     },
     {
       "id": "interruption",
@@ -546,6 +559,8 @@
       "Safety": "安全",
       "Advanced": "高级",
       "Browser and Mac desktop": "浏览器与 Mac 桌面操作",
+      "Games": "游戏",
+      "50 timed browser games": "50 款限时网页游戏",
       "When to stop or continue": "打断后该停下还是继续",
       "Follow typed and spoken instructions on web tasks": "分别用文字和语音发指令，检查网页任务是否完成",
       "Check the final state of Mac apps": "检查 Mac 应用里的任务是否完成",

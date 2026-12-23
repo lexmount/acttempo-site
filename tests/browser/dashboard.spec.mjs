@@ -486,3 +486,19 @@ test('Shared pages point to the public website and the project citation', async 
   await expect(cite).toBeVisible();
   await expect(cite).toHaveAttribute('href', 'https://github.com/lexmount/livestage#cite-livestage');
 });
+
+test('Game Bench has its own track and opens its own website', async ({page}, info) => {
+  const zh = info.project.metadata.language === 'zh';
+  for (const path of ['/', '/?track=browser']) {
+    await page.goto(path);
+    if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
+    const group = page.getByRole('region', {name: zh ? '游戏' : 'Games', exact: true});
+    const link = group.getByRole('link', {name: /Game Bench/});
+    await expect(link).toBeVisible();
+    await expect(link).toContainText(zh ? '50 款限时网页游戏' : '50 timed browser games');
+    await expect(link).toHaveAttribute('href', 'https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P');
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+  await page.goto('/');
+  await expect(page.locator('.overview-stats dd')).toHaveText(['3', '6', /^\d+$/]);
+});

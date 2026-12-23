@@ -2,7 +2,7 @@
 
 import { BrowserTools } from "./browser-tools";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Globe2, MousePointerClick, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick, Star } from "lucide-react";
 import { trackHref, benchmarkHref, evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, FEEDBACK_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
@@ -10,7 +10,7 @@ import type { ReportReference } from "../lib/overview";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
 
 type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Language; t: (value: string) => string };
-export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, interruption: Bot };
+export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
 
 export function EvaluationReports({ catalog, snapshots, t, current, language = "en", articles }: Props & { current?: BenchmarkInfo; articles?: ReturnType<typeof evaluationReports> }) {
   const reports = articles ?? evaluationReports(catalog, snapshots, current, language);
@@ -65,7 +65,9 @@ export function EvaluationReports({ catalog, snapshots, t, current, language = "
 
 export default function Home({ catalog, snapshots, t, language = "en" }: Props) {
   const tracks = trackOverview(catalog);
-  const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size;
+  // A track with its own website counts as one benchmark. Its results stay there.
+  const external = catalog.tracks.filter(track => track.url).length;
+  const count = new Set(tracks.flatMap(track => track.benchmarks.map(benchmark => benchmark.name))).size + external;
   const evaluationPrompt = t("Install and use the LiveStage evaluation skill at {skill} to evaluate [the tools or models I want to compare].").replace("{skill}", EVALUATION_SKILL);
   const submissionPrompt = t("Install the LiveStage submission skill at {skill} and use it to submit these benchmark results and public evidence as a pull request to lexmount/livestage-site.").replace("{skill}", SUBMISSION_SKILL);
 
@@ -84,7 +86,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         </details>
       </div>
       <dl className="overview-stats">
-        <div><dt>{t("Tracks")}</dt><dd>{tracks.length}</dd></div>
+        <div><dt>{t("Tracks")}</dt><dd>{tracks.length + external}</dd></div>
         <div><dt>{t("Benchmarks")}</dt><dd>{count}</dd></div>
         <div><dt>{t("Reports")}</dt><dd>{evaluationReports(catalog, snapshots).length}</dd></div>
       </dl>
