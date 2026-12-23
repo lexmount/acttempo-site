@@ -14,6 +14,7 @@ import { SampleButtons } from './overview-bars';
 import {methodColor} from './method-selector';
 import InfoTooltip from './info-tooltip';
 import ProductDetails from './product-details';
+import PendingProducts, {pendingLabel} from './pending-products';
 import MethodCell, {methodCaption} from './method-label';
 import {EvaluationOrigin} from './evaluation-source';
 import ResultsTable, {type TableColumn} from './results-table';
@@ -48,7 +49,7 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
         <SampleButtons bench={col.info} t={t} language={language} /></>,
       render:row=>{
         const cell=row.results[col.info.id],value=cell?.provider.scores[col.metric.id];
-        if(typeof value!=='number')return '—';
+        if(typeof value!=='number')return pendingLabel(col.info,row.id,t) ?? '—';
         const name=cell.provider.name;
         const fallback=name===row.name?t('Default'):name;
         const config=methodCaption(cell.provider,row.name,trackId,t);
@@ -69,6 +70,7 @@ export default function TrackResults({language,catalog,snapshots,trackId,layer,t
       method={row=><MethodCell id={row.id} name={row.name} tags={byId.get(row.id)?.tags} t={t} onOpen={()=>setSelected(row.id)}>
       </MethodCell>}
     />
+    <PendingProducts benchmarks={columns.map(column=>column.info)} catalog={catalog} t={t}/>
     {columns.some(c => c.snapshot?.performance?.freefall.times.silence) && <p className="audio-context">{language === "zh"
       ? "操作打断看点击是否随指令改变。语音列显示检出声音的录音占比。没有语音可打断时，停声时间不适用。"
       : "Actions measures whether clicks changed as instructed. Audio shows how often we detected speech. Without speech there is no stop time."}</p>}
