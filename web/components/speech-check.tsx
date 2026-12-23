@@ -1,3 +1,5 @@
+export const speechStudy = "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed";
+
 export default function SpeechCheck({ zh }: { zh: boolean }) {
   return <details className="speech-check">
     <summary>{zh ? "怎么确认 Skydive 听到了，却没发声？" : "How did we check that Skydive heard the prompt?"}</summary>

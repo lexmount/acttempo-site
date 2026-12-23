@@ -189,6 +189,10 @@ test('Playback coverage and interruption latency stay separate',async({page})=>{
   await page.goto('/?benchmark=full-duplex-audio');
   const panel=page.locator('.timing');
   await expect(panel).toContainText('248/400 (62.0%)');
+  await expect(panel).toContainText('377/400');
+  await expect(panel.locator('tbody tr').first()).toContainText(/no speech|未播放语音/);
+  await panel.locator('summary').click();
+  await expect(panel.locator('details[open]')).toContainText('lighthouse');
   await expect(panel).toContainText('186/400 (46.5%)');
   await expect(panel.locator('tbody tr').filter({hasText:'Skydive'}).locator('td')).toHaveText(['0','—','—']);
   await expect(panel.locator('tbody tr').filter({hasText:'Freefall'}).locator('td')).toHaveText(['248','706','2670']);
@@ -307,6 +311,8 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
   await expect(audio.locator('.score-na')).toHaveText(/No speech|未播放语音/);
   await expect(overview.locator('.audio-context')).toContainText('Skydive');
+  await expect(overview.locator('.audio-context')).toContainText('399');
+  await expect(overview.locator('.audio-context')).toContainText('248');
   const check = overview.locator('.speech-check');
   await check.locator('summary').click();
   await expect(check.locator('p').first()).toBeVisible();

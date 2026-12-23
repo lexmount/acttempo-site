@@ -30,6 +30,7 @@ export type BenchmarkInfo = {
     en:[string,string,string]; zh:[string,string,string] };
   axisLabel?: string;
   overviewLabel?: string;
+  evidenceSha256?: string;
   overview?: {id:string; name:string; count:number|null; total:number; detected?:number}[];
   id: string; trackId: string; name: string; datasetName: string; description: string;
   datasetUrl: string; reportUrl: string; providerLabel: string;

@@ -519,7 +519,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
         {error && <div className="empty-state" role="alert"><p>{t(error)}</p><button className="text-button" onClick={() => window.location.reload()}>{t("Retry")}</button></div>}
         {renderResults()}
         {benchmark && !overviewTrack && snapshot?.performance &&
-          <Timing data={snapshot.performance} language={language}/>}
+          <Timing source={snapshot.source.sha256} data={snapshot.performance} language={language}/>}
         {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} catalog={catalog} snapshots={snapshots} articles={articles} t={t} language={language} />}
         {showExample && details && <ExampleDialog key={`example:${details.id}`} title={details.name} description={details.description} benchmarks={[details]} onClose={() => setShowExample(false)} t={t} />}
       </main>

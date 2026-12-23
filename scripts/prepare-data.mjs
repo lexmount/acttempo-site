@@ -351,6 +351,7 @@ export async function prepareData({ write = true } = {}) {
     const [bench]=report.benchmarks;
     const info=catalog.benchmarks.find(item=>item.id===bench.id);
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
+    info.evidenceSha256 = report.source.sha256;
     info.overview=bench.providers.map(({id,name,counts})=>{
       if (bench.id!=="full-duplex-audio") return {id,name,...counts.overall};
       const data=report.performance[id];

@@ -8,7 +8,7 @@ import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
 import { criterion } from "../lib/criteria";
-import SpeechCheck from "./speech-check";
+import SpeechCheck, {speechStudy} from "./speech-check";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -59,7 +59,9 @@ export function OverviewBars({
   const products = new Map(benchmarks.flatMap(bench =>
     (bench.overview ?? []).map(({ id, name }) => [id, name] as const)
   ));
-  const playback = benchmarks.find(b => b.id === "full-duplex-audio")?.overview;
+  const audioStudy = benchmarks.find(b => b.id === "full-duplex-audio");
+  const playback = audioStudy?.overview;
+  const freefall = playback?.find(row => row.id === "freefall");
   const silent = playback?.filter(row => row.detected === 0) ?? [];
   const axes = sharedAxes(benchmarks);
   const [view, setView] = useState<ChartView>("radar");
@@ -139,7 +141,10 @@ export function OverviewBars({
         <p>{zh
           ? `操作题看用户插话后，代理会不会改点红色。停声题要先听到代理说话。${row.name} 的 ${row.total} 条录音均未检出语音，无法计时。`
           : `The action test checks whether the agent switches to red when interrupted. To time a speech stop, the agent must be speaking. We detected no speech from ${row.name} in any of the ${row.total} clips.`}</p>
-        {row.id === "skydive" && <SpeechCheck zh={zh} />}
+        {freefall && freefall.count !== null && freefall.detected !== undefined && <p>{zh
+          ? `Freefall 有 ${freefall.detected} 条录音检出声音。上表的停声率按全部 ${freefall.total} 条计算，其中 ${freefall.count} 条确认停声。`
+          : `We detected Freefall audio in ${freefall.detected} clips. The stop rate above counts ${freefall.count} verified stops across all ${freefall.total} clips.`}</p>}
+        {row.id === "skydive" && audioStudy?.evidenceSha256 === speechStudy && <SpeechCheck zh={zh} />}
       </aside>)}
     </section>
   );
