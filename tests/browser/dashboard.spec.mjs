@@ -10,6 +10,7 @@ test.beforeEach(async ({page},info)=>{
 });
 
 test('Open every study in the selected language', async ({page}, info)=>{
+  test.setTimeout(60_000);
   const {language} = info.project.metadata;
   const response = await page.request.get('/results/reports.json');
   expect(response.ok()).toBeTruthy();
@@ -22,34 +23,39 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang',language);
   const seen = new Set();
-  await expect(page.locator('.article-card').first()).toBeVisible();
-  const feature = page.locator('#reports .article-card');
+  const feature = page.locator('#reports .report-feature');
   await expect(feature).toHaveCount(1);
-  await expect(feature.locator('h3 a')).toHaveAttribute('href',language==='zh'?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.lexmount.cn/artifact-site/v/M0mA29yi1gesr5OCHF6n0Gi_66MZ8NwK');
-  await expect(feature.locator('.article-actions a')).toHaveCount(2);
-  await expect(feature.locator('.article-actions a').first()).toHaveAttribute('hreflang',language);
-  const studies = page.locator('#reports .article-tags a');
+  await expect(feature).toHaveAttribute('href',language==='zh'?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
+  // The site language picks the edition, so no card offers the other one.
+  await expect(page.locator(`#reports a[hreflang="${language==='zh'?'en':'zh'}"]`)).toHaveCount(0);
+  const studies = page.locator('#reports .report-card[data-report]');
   await expect(studies).toHaveCount(articles);
-  for (const link of await studies.all()) {
-      await expect(link).toHaveAttribute('hreflang',language);
-      const url=await link.getAttribute('href');
-      const source=url.split('/')[2];
-      seen.add(source);
-      expect(url).toBe(`/studies/${source}/${language}/index.html`);
-      if (url.startsWith('/studies/')) {
-        const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
-        await expect(detail.locator('html')).toHaveAttribute('lang',language);
-        await expect(detail.locator('body')).toContainText('Skydive');
-        if (source === 'game-bench') {
-          await expect(detail.locator('body')).toContainText('36/50 (72.0%)');
-          await expect(detail.locator('body')).toContainText('73.4/100');
-          for (const score of ['3/50 (6.0%)','11.2/100','14/50 (28.0%)','37.2/100']) await expect(detail.locator('body')).toContainText(score);
-        } else await expect(detail.locator('body')).toContainText('Freefall');
-        await expect(detail.locator('a[href="tasks.html"]').first()).toBeVisible();
-        await detail.locator('a[href="tasks.html"]').first().click();
-        await expect(detail.locator('tbody tr').first()).toBeAttached();
-        await detail.close();
-      }
+  const cards = await studies.evaluateAll(links=>links.map(link=>({url:link.getAttribute('href'),source:link.dataset.report,lang:link.hreflang,
+    title:link.querySelector('h3').textContent,scores:[...link.querySelectorAll('dd')].map(score=>score.textContent)})));
+  expect(new Set(cards.map(card=>card.title)).size).toBe(articles);
+  expect(cards.find(card=>card.source==='mac-desktop').scores).toEqual(['74.7%','12.0%']);
+  expect(cards.find(card=>card.source==='game-bench').scores).toHaveLength(3);
+  expect(cards.find(card=>card.source==='fdb-acoustic').scores).toEqual([language==='zh'?'不适用':'N/A','62.0%']);
+  for (const {url,source,lang} of cards) {
+    expect(lang).toBe(language);
+    seen.add(source);
+    expect(url).toBe(`/studies/${source}/${language}/index.html`);
+    await page.locator(`.report-card[data-report="${source}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/studies/${source}/${language}/index(\\.html)?$`));
+    await expect(page.locator('html')).toHaveAttribute('lang',language);
+    await expect(page.locator('body')).toContainText('Skydive');
+    await expect(page).toHaveTitle(language==='zh' ? /^概览 · / : /^Overview · /);
+    if (source === 'game-bench') {
+      await expect(page.locator('body')).toContainText('36/50 (72.0%)');
+      await expect(page.locator('body')).toContainText('73.4/100');
+      for (const score of ['3/50 (6.0%)','11.2/100','14/50 (28.0%)','37.2/100']) await expect(page.locator('body')).toContainText(score);
+    } else await expect(page.locator('body')).toContainText('Freefall');
+    await page.locator('a[href="tasks.html"]').first().click();
+    await expect(page.locator('tbody tr').first()).toBeAttached();
+    // Every report page leads back to the home page in the same language.
+    await page.locator('.shell-brand').click();
+    await expect(page.locator('#reports .report-feature')).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(language==='zh'?'/zh':'/');
   }
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
@@ -145,7 +151,7 @@ test('An update can be loaded with session storage disabled',async({page},info)=
     page.waitForResponse(releasePath),page.waitForEvent('load'),button.click()
   ]);
   expect((await checked.json()).release).toBe(current.release);
-  await expect(page.locator('.article-card').first()).toBeVisible();
+  await expect(page.locator('.report-card').first()).toBeVisible();
   await expect(button).toBeHidden();
   await page.locator('.score-row a[href*="benchmark=miniwob"]').click();
   await expect(page.locator('body')).toContainText(scores.miniwob);
@@ -219,12 +225,12 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
 test('Empty track and benchmark parameters return to the home view',async({page},info)=>{
   for(const query of ['?track=','?benchmark=']){
     await page.goto('/'+query);
-    await expect(page.locator('.article-card').first()).toBeVisible();
+    await expect(page.locator('.report-card').first()).toBeVisible();
     if(info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
     await page.locator('.nav-track a[href*="track="]').last().click();
     await expect(page.locator('.nav-track a[aria-current="page"]')).toHaveCount(1);
     await page.goBack();
-    await expect(page.locator('.article-card').first()).toBeVisible();
+    await expect(page.locator('.report-card').first()).toBeVisible();
   }
 });
 

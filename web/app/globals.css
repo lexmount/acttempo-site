@@ -780,22 +780,27 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .show-times input { accent-color:#006448; }
 .score-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; }
 .overview-chart { align-self:start; }
+#reports > p { margin:0 0 14px; color:#51665b; font-size:14px; line-height:1.6; }
+.report-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:14px; }
+.report-card { display:flex; flex-direction:column; min-width:0; padding:18px; border:1px solid #cbd9d0; border-radius:12px; background:#fff; color:#243e31; }
+.report-card:hover { border-color:#5f9479; background:#f8fbf9; }
+.report-card h3 { margin:10px 0 14px; font-size:17px; font-weight:650; line-height:1.4; }
+.report-topic { display:flex; align-items:center; gap:7px; color:#1e684c; font-size:13px; font-weight:600; }
+.report-topic svg { flex-shrink:0; }
+.report-topic svg:last-child { margin-left:auto; }
+.report-card > small { margin-top:auto; padding-top:12px; color:#56655c; font-size:12px; font-variant-numeric:tabular-nums; }
+.report-scores { display:grid; gap:6px; margin:0; font-size:13px; font-variant-numeric:tabular-nums; }
+.report-scores div { --series:var(--sky); display:flex; justify-content:space-between; }
+.report-scores [data-product=freefall] { --series:var(--free); }
+.report-scores [data-product=glide] { --series:var(--glide); }
+.report-scores dd { margin:0; font-weight:600; }
+.report-feature { grid-column:1/-1; padding:22px; background:#eef6f1; border-color:#a9cbb7; }
+.report-feature:hover { background:#e6f2eb; }
+.report-feature h3 { margin:10px 0 8px; font-size:21px; }
+.report-feature p { max-width:90ch; margin:0; color:#456052; font-size:14px; line-height:1.6; }
+.case-count { display:block; }
+.benchmark-links a > svg:first-child { width:16px; height:16px; }
 .overview-chart p { margin:0; color:#56655c; font-size:12px; line-height:1.5; text-align:center; }
-.article-card { display:flex; align-items:center; justify-content:space-between; gap:20px 32px; padding:22px; border:1px solid #cbd9d0; border-radius:12px; background:#fff; box-shadow:0 2px 6px #153c2710; }
-.article-card h3 { margin:0; font-size:19px; font-weight:650; line-height:1.45; color:#243e31; }
-.article-card h3 a:hover { text-decoration:underline; text-underline-offset:4px; }
-.article-card p { margin:8px 0 0; color:#51665b; font-size:14px; line-height:1.6; }
-.article-actions { display:flex; flex-wrap:wrap; flex-shrink:0; gap:8px; }
-.article-actions a { display:inline-flex; align-items:center; gap:5px; min-height:38px; padding:0 13px; border:1px solid #b6d0c0; border-radius:7px; color:#245b43; font-size:13px; font-weight:600; }
-.article-actions a:hover { background:#eaf4ed; }
-.article-actions a:first-child { color:#fff; background:#245b43; border-color:#245b43; }
-.article-actions a:first-child:hover { background:#1b4a36; }
-#reports > h3 { margin:24px 0 10px; font-size:16px; font-weight:650; color:#243e31; }
-.article-tags { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:8px; }
-.article-tags a { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:10px 13px; border:1px solid #d6e2d9; border-radius:8px; background:#fff; color:#23583f; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
-.article-tags a:hover { background:#f0f6f2; border-color:#8db39c; }
-.article-tags small { display:block; margin-top:2px; color:#56655c; font-size:12px; font-weight:400; }
-.article-tags svg { flex-shrink:0; }
 .time-summary span { white-space:nowrap; }
 .time-value small,.time-summary small {display:block; margin-top:4px; font-size:12px; font-weight:400; color:#426454; white-space:normal;}
 .score-overview { margin: 30px 0; color:var(--ink); }
@@ -879,8 +884,6 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
   .score-table thead th,.score-row p { font-size:11px; }
   .score-row a,.score-line { font-size:13px; }
   .score-dot { width:7px; height:7px; margin-right:3px; }
-  .article-tags { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .article-card { flex-direction:column; align-items:flex-start; padding:18px; }
   .score-row .sample-buttons a svg { display:block; }
   .score-table .sample-buttons button span,.score-table .sample-buttons a span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }

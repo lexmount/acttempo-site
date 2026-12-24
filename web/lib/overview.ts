@@ -63,12 +63,23 @@ const reports: Record<string, ReportMetadata> = reportMetadata.reports;
 // The bilingual article compares every round. Its two editions share one identity in analytics.
 export const FEATURED_REPORT_ID = "freefall-vs-skydive";
 export const featuredReport = {
-  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", read:"阅读中文版",
+  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_",
     title:"Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
     summary:"四轮对比，共 1,167 个用例：操作 Mac 应用、完成网页任务、听懂插话、做长任务。看差距有多大，两款产品各有哪些问题。" },
-  en: { url:"https://yours.lexmount.cn/artifact-site/v/M0mA29yi1gesr5OCHF6n0Gi_66MZ8NwK", read:"Read in English",
+  en: { url:"https://yours.page/s/XEw5CvmHiuOE",
     title:"Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
     summary:"Four rounds and 1,167 cases: Mac apps, web tasks, interruptions and long tasks. See how big the gap is and where each agent breaks." }
+};
+
+// Card headlines ask what the benchmark answers. Scores come from the data beside them.
+export const reportQuestions: Record<string, Record<Language, string>> = {
+  "miniwob-standalone": { en:"Does speaking work as well as typing?", zh:"开口说和打字，效果一样吗？" },
+  "mac-desktop": { en:"How well do they use real Mac apps?", zh:"真实的 Mac 应用，用得怎么样？" },
+  "osworld-v21": { en:"Can they finish long, realistic tasks?", zh:"换成真正的长任务，还能做完吗？" },
+  "game-bench": { en:"Can they beat a timed game?", zh:"限时小游戏，来得及通关吗？" },
+  "cekura-action": { en:"“Wait” or “mm-hmm”: can they tell?", zh:"“等一下”和“嗯”，分得清吗？" },
+  "fdb-action": { en:"Do they change course when you cut in?", zh:"中途改口，跟得上吗？" },
+  "fdb-acoustic": { en:"Can you interrupt the agent’s speech?", zh:"AI 正在说话，能打断吗？" },
 };
 
 export function localizedReport(id: string | undefined, fallback: string, language: Language) {
