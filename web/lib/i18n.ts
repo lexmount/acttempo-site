@@ -300,6 +300,12 @@ export function initialLanguage(saved: string | null): Language {
   return saved === "zh" ? "zh" : "en";
 }
 
+/** The language named by a link such as /?lang=zh. Other values are ignored. */
+export function linkedLanguage(search: string): Language | null {
+  const value = new URLSearchParams(search).get("lang");
+  return value === "en" || value === "zh" ? value : null;
+}
+
 export function translator(language: Language, catalog?: Catalog | null, snapshot?: Snapshot | null) {
   return (text: string): string => {
     if (language === "en") return snapshot?.translations?.en?.[text] ?? catalog?.translations?.en?.[text] ?? text;

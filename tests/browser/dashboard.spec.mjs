@@ -605,3 +605,27 @@ test('OSWorld shows mean scores including partial credit and links to the runner
   await expect(page.locator('#results')).toContainText('0.2%');
   await expect(page.locator('#results')).toContainText('3.7%');
 });
+
+test('Open a page in the language named by the link', async ({page}, info)=>{
+  // The saved choice is the project language. The link asks for the other one.
+  const linked = info.project.metadata.language === 'en' ? 'zh' : 'en';
+  const saved = () => page.evaluate(()=>localStorage.getItem('livestage-language'));
+
+  await page.goto(`/?lang=${linked}`);
+  await expect(page.locator('html')).toHaveAttribute('lang',linked);
+  await expect(page.locator('.language-control button[aria-pressed="true"]')).toHaveAttribute('lang',linked);
+  expect(new URL(page.url()).search).toBe('');
+  expect(await saved()).toBe(linked);
+
+  await page.goto(`/?benchmark=macosworld&lang=${linked}`);
+  await expect(page.locator('html')).toHaveAttribute('lang',linked);
+  await expect(page.locator('main')).toContainText('162 / 217');
+  await expect(page).toHaveURL(/benchmark=macosworld/);
+  expect(new URL(page.url()).searchParams.has('lang')).toBe(false);
+
+  await page.goto(`/versioning?lang=${linked}`);
+  await expect(page.locator('html')).toHaveAttribute('lang',linked);
+
+  await page.goto('/?lang=fr');
+  await expect(page.locator('html')).toHaveAttribute('lang',info.project.metadata.language);
+});
