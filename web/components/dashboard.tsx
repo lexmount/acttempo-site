@@ -501,9 +501,11 @@ export default function Dashboard({home}: {home?: HomeData}) {
         <a href="https://github.com/lexmount/livestage#cite-livestage" target="_blank" rel="noreferrer">
           <BookOpenText /><span>{t("Cite LiveStage")}<small>BibTeX · CITATION.cff</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
+        <a href={FEEDBACK_URL} target="_blank" rel="noreferrer">
+          <MessageSquare aria-hidden="true" /><span>{t("Feedback")}<small>GitHub Issues</small></span><ArrowUpRight size={13} aria-hidden="true" />
+        </a>
         <span className="site-updated">{t("Website updated")} <time dateTime={BUILT_AT}>{BUILT_AT.slice(0, 16).replace("T", " ")} UTC</time></span>
       </div></details>
-        <a className="sidebar-feedback" href={FEEDBACK_URL} target="_blank" rel="noreferrer"><MessageSquare size={15} aria-hidden="true"/>{t("Feedback")}<ArrowUpRight size={13} aria-hidden="true"/></a>
         <div className="language-control" role="group" aria-label="Language / 语言"><button lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>EN</button><button lang="zh" aria-pressed={language === "zh"} onClick={() => chooseLanguage("zh")}>中文</button></div>
       </div>
     </aside>

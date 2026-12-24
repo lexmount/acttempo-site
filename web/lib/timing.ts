@@ -1,8 +1,8 @@
 import type { Metric, Performance, ProductTiming } from "./results.ts";
 
 export const intervals: Record<string,string> = {
-  session:"Session", typed:"Typed session", audio:"Spoken session",
-  first:"First action frame", switch:"Cue to red click", silence:"Time to silence",
+  session:"Session length", typed:"Typed task", audio:"Spoken task",
+  first:"First action", switch:"Switch to red", silence:"Time to silence",
 };
 
 export function timingMetrics(data?: Performance): Metric[] {
@@ -22,5 +22,5 @@ export function timingValue(record:ProductTiming | undefined, id:string) {
 }
 
 export function seconds(ms:number | null) {
-  return ms === null ? "—" : Number((ms / 1000).toFixed(4)) + " s";
+  return ms === null ? "—" : (ms < 9995 ? (Math.round(ms / 10) / 100).toFixed(2) : (Math.round(ms / 100) / 10).toFixed(1)) + " s";
 }

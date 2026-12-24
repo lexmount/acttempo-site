@@ -24,6 +24,8 @@ test('Open every study in the selected language', async ({page}, info)=>{
   const feature = page.locator('#reports .article-card');
   await expect(feature).toHaveCount(1);
   await expect(feature.locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/'+(language==='zh'?'akkNHIVdQZv_':'P84-3az0gBK7'));
+  await expect(feature.locator('.article-actions a')).toHaveCount(2);
+  await expect(feature.locator('.article-actions a').first()).toHaveAttribute('hreflang',language);
   const studies = page.locator('#reports .article-tags a');
   await expect(studies).toHaveCount(articles);
   for (const link of await studies.all()) {
@@ -233,7 +235,7 @@ test('Playback coverage and interruption latency stay separate',async({page})=>{
   await expect(panel.locator('table')).toHaveCount(0);
   const latency=page.locator('[data-column="metric:time-silence"]');
   await expect(page.locator('tr[data-provider="skydive"]').locator(latency)).toContainText(/not applicable|不适用/i);
-  await expect(page.locator('tr[data-provider="freefall"]').locator(latency)).toContainText('0.706 sP95 2.67 s · n=248');
+  await expect(page.locator('tr[data-provider="freefall"]').locator(latency)).toContainText('0.71 sP95 2.67 s · n=248');
   await panel.locator('summary').click();
   await expect(panel.locator('details[open]')).toContainText('lighthouse');
   await expect(panel).toContainText('186/400 (46.5%)');
@@ -548,19 +550,20 @@ test('Score explanations start closed and project links lead to public products 
   expect(html).toContain(disclosure);
 });
 
-test('Feedback is directly accessible and the guides close on outside click and Escape', async ({page}, info)=>{
+test('Guides include feedback and close on outside click and Escape', async ({page}, info)=>{
   await page.goto('/');
   const phone=info.project.name.startsWith('phone');
   if(phone) await page.locator('.mobile-menu').click();
   const sidebar=page.locator('.sidebar');
   const feedback=sidebar.getByRole('link',{name:/Feedback|问题与建议/});
-  await expect(feedback).toBeVisible();
-  await expect(feedback).toHaveAttribute('href','https://github.com/lexmount/livestage-site/issues');
   await expect(page.locator('.overview a[href$="/issues"]')).toHaveCount(0);
   const trigger=sidebar.getByText(info.project.metadata.language==='zh'?'指南与数据':'Guides & data',{exact:true});
   const panel=sidebar.locator('.sidebar-guides');
+  await expect(feedback).toBeHidden();
   await trigger.click();
   await expect(panel).toBeVisible();
+  await expect(panel.getByRole('link',{name:/Feedback|问题与建议/})).toBeVisible();
+  await expect(feedback).toHaveAttribute('href','https://github.com/lexmount/livestage-site/issues');
   await sidebar.locator('.language-control button[aria-pressed=true]').click();
   await expect(panel).toBeHidden();
   await trigger.click();
@@ -595,14 +598,14 @@ test('OSWorld shows mean scores including partial credit and links to the runner
   await expect(page.locator('#results')).toContainText('10.7%');
   await expect(page.locator('#results')).toContainText('0.2%');
   await expect(page.locator('#results')).toContainText('3.7%');
-  await expect(page.locator('#results tr[data-provider="skydive"]')).toContainText('605.5305 s');
-  await expect(page.locator('#results tr[data-provider="freefall"]')).toContainText('5.558 sP95 60.195 s · n=85');
+  await expect(page.locator('#results tr[data-provider="skydive"]')).toContainText('605.5 s');
+  await expect(page.locator('#results tr[data-provider="freefall"]')).toContainText('5.56 sP95 60.2 s · n=85');
   await expect(page.locator('#charts .radar-axis')).toHaveCount(3);
   await expect(page.locator('.timing table')).toHaveCount(0);
   await page.goto('/');
   await page.locator('.show-times input').check();
   const row=page.locator('[data-benchmark="osworld"]');
-  await expect(row).toContainText('12.258 s');
+  await expect(row).toContainText('12.3 s');
   await row.locator('.case-link').click();
   await expect(page.locator('body')).toContainText('044');
 });
