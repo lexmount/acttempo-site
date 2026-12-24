@@ -318,6 +318,29 @@ export async function prepareData({ write = true } = {}) {
   const samples = JSON.parse(execFileSync(python, ["-I","-m","livestage.showcase",
     clipRoot,...files.map(({report})=>report.source.sha256),
     ...(write ? [] : ["--check"])],{encoding:"utf8"}));
+  // The live pilot is separate from the screenshot cohort. Bind its teaching
+  // clip only to this edition and leave the renderer and scored rows unchanged.
+  const study = "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff";
+  if (Object.hasOwn(samples, study) && !samples[study]) {
+    const raw = await readFile(path.join(root, "benchmarks/examples/osworld-044.mp4"));
+    const digest = createHash("sha256").update(raw).digest("hex");
+    if (digest !== "1c36e402fab12b226b9ece264fa4784ff6d440ee813705438ecf0384630ad8a7")
+      throw new Error("OSWorld example video failed its integrity check");
+    const file = digest + ".mp4";
+    if (write) {
+      await mkdir(clipRoot, {recursive:true});
+      await writeFile(path.join(clipRoot, file), raw);
+    }
+    samples[study] = {
+      file, bytes:raw.length, task:"OSWorld 2.1 · 044", kind:"paired", silent:true,
+      en:["Can both agents export a video in Shotcut?",
+          "Watch the same 38 seconds of both runs, starting 24 seconds after handoff.",
+          "Skydive reaches the export settings while Freefall is still looking for the project. File names and settings are masked."],
+      zh:["两款智能体都能用 Shotcut 导出视频吗？",
+          "从接手任务的第 24 秒开始，并排看两款智能体在接下来 38 秒里的操作。",
+          "Skydive 已经进入导出设置，Freefall 还在找项目文件。文件名和参数已遮挡。"]
+    };
+  }
   for (const {report} of files) {
     const sample=samples[report.source.sha256];
 
