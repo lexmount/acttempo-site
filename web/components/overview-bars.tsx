@@ -73,8 +73,8 @@ export function OverviewBars({
         <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
       </div>
       <p>{zh
-        ? "图表比较各产品的任务通过率。雷达图只画每项共同任务都有成绩的产品。语音停声单独测量，不参与排名。"
-        : "Charts compare task pass rates. The radar shows products with a score on every shared task. The audio check is separate and unranked."}</p>
+        ? "OSWorld 展示含部分得分的平均分，其他任务展示通过率。雷达图只画每项共同任务都有成绩的产品。语音停声单独测量，不参与排名。"
+        : "OSWorld shows mean scores including partial credit. Other tasks show pass rates. The radar shows products with a score on every shared task. The audio check is separate and unranked."}</p>
       <div className={radar ? "overview-radar" : undefined}>
         {radar && <ScoreRadar axes={axes} t={t} />}
         <table className="score-table" aria-labelledby="overview-title">

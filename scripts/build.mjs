@@ -555,12 +555,12 @@ export function pilotResults(
 }
 
 function isYoursReport(url) {
-  return typeof url === "string" && /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/.test(url);
+  return typeof url === "string" && /^https:\/\/yours\.lexmount\.cn\/artifact-site\/[sv]\/[A-Za-z0-9_-]+$/.test(url);
 }
 
 export function bindReports(html, metadata, study = "miniwob-standalone") {
   const { en, zh } = metadata.reports[study].urls;
-  const local = /^[a-z-]+$/.test(study) &&
+  const local = /^[a-z][a-z0-9-]*$/.test(study) &&
     en === `/studies/${study}/en/index.html` && zh === `/studies/${study}/zh/index.html`;
   if (!local && (en === zh || ![en, zh].every(isYoursReport)))
     throw Error("Invalid bilingual report links");

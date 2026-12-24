@@ -8,8 +8,8 @@ test("Publishing requires both languages for all reports and unchanged results",
   const catalog=JSON.parse(await readFile("benchmarks/catalog.json"));
   const metadata=JSON.parse(await readFile("reports/metadata.json"));
   const entries={};
-  for(const id of ["mac-desktop","fdb-action","fdb-acoustic","miniwob-standalone","cekura-action","game-bench"]){
-    const base="https://yours.lexmount.cn/artifact-site/s/"+id;
+  for(const id of ["mac-desktop","fdb-action","fdb-acoustic","miniwob-standalone","cekura-action","game-bench","osworld-v21"]){
+    const base="https://yours.lexmount.cn/artifact-site/"+(id==="osworld-v21"?"v":"s")+"/"+id;
     entries[id]={...metadata.reports[id],urls:{en:base+"en",zh:base+"zh"},versions:{en:"v1",zh:"v2"}};
   }
   for(const bad of [...[true, {}, " "].map(en=>({versions:{en,zh:"v2"}})),{urls:{en:entries["fdb-action"].urls.en}},{evidenceSha256:"bad"},{urls:entries["mac-desktop"].urls}]){
@@ -24,7 +24,7 @@ test("Publishing requires both languages for all reports and unchanged results",
   const studies=await loadStudies("results",catalog,metadata);
   const results=({report})=>({id:report.id,version:report.version,benchmarks:report.benchmarks.map(({id,providers,taskCount})=>({id,providers,taskCount}))});
   assert.deepEqual(studies.map(results),beforePublication.map(results));
-  assert.equal(studies.length,6);
+  assert.equal(studies.length,7);
   assert(studies.every(s=>s.report.source.url.startsWith("https://yours.lexmount.cn/")));
 });
 

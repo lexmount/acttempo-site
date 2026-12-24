@@ -187,7 +187,7 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
         expect(createHash('sha256').update(await evidence.body()).digest('hex')).toBe(report.source.sha256);
         continue;
       }
-      expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\//);
+      expect(url).toMatch(/^https:\/\/yours\.lexmount\.cn\/artifact-site\/[sv]\//);
       const reportFrame=page.frameLocator('iframe.fs-frame');
       // An anonymous first visit can stall in Yours' optional sign-in navigation.
       // Reopen the same public link once in that session if the frame never loads.
@@ -283,7 +283,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
   }
   await expect(chart.locator('table')).toHaveCount(1);
   await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall','Glide']);
-  await expect(chart.locator('tbody [scope=row]')).toHaveCount(6);
+  await expect(chart.locator('tbody [scope=row]')).toHaveCount(7);
   for (const button of await chart.locator("[data-sample]").all()) {
     expect(await button.evaluate(el => el.getBoundingClientRect().left >= el.closest("td").getBoundingClientRect().left)).toBe(true);
   }
@@ -293,6 +293,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
   }
   await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%','80.8%']);
   await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/No data|暂无数据/]);
+  await expect(chart.locator('[data-benchmark="osworld"] .score-line')).toHaveText(['10.7%','0.2%',/No data|暂无数据/]);
   for (const id of ['cekura','full-duplex-bench']) {
     await expect(chart.locator('[data-benchmark="'+id+'"] [data-product="glide"]')).toHaveText(/^(No data|暂无数据)$/);
   }
@@ -364,7 +365,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await controls.last().click();
   await expect(controls.last()).toHaveAttribute('aria-pressed','true');
   await expect(overview.locator('.score-radar')).toHaveCount(0);
-  await expect(overview.locator('.score-track')).toHaveCount(10);
+  await expect(overview.locator('.score-track')).toHaveCount(12);
   const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
   const silent = audio.locator('[data-product="skydive"]');
@@ -383,7 +384,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(check).toContainText('lighthouse');
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
-  await expect(overview.locator('.score-na')).toHaveCount(7);
+  await expect(overview.locator('.score-na')).toHaveCount(8);
   await expect(overview.locator('[data-sample]')).toHaveCount(5);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
@@ -412,12 +413,12 @@ test('Home radar follows setup, compares shared scores and keeps one video label
   const overview = page.locator('.getting-started:has(#run-evaluation) + .score-overview');
   const radar = overview.locator('.score-radar');
   await expect(radar).toBeVisible();
-  await expect(radar.locator('a')).toHaveCount(4);
+  await expect(radar.locator('a')).toHaveCount(5);
   await expect(radar.locator('a[href*="full-duplex-audio"]')).toHaveCount(0);
   for (const product of ['skydive','freefall']) {
     const points = radar.locator('[data-series="'+product+'"] circle');
-    await expect(points).toHaveCount(4);
-    for (const [i,id] of ['miniwob','macosworld','cekura','full-duplex-bench'].entries()) {
+    await expect(points).toHaveCount(5);
+    for (const [i,id] of ['miniwob','macosworld','osworld','cekura','full-duplex-bench'].entries()) {
       const rate = await overview.locator(`[data-benchmark="${id}"] [data-product="${product}"] b`).innerText();
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
@@ -499,7 +500,7 @@ test('Shared pages point to the public website and the project citation', async 
 test('Game Bench follows the same overview, track, scores and export routes', async ({page}, info) => {
   const zh = info.project.metadata.language === 'zh';
   await page.goto('/');
-  await expect(page.locator('.overview-stats dd')).toHaveText(['3', '6', '6']);
+  await expect(page.locator('.overview-stats dd')).toHaveText(['3', '7', '7']);
   const game = page.locator('.score-row[data-benchmark="game-bench"]');
   await expect(game.locator('.score-line')).toHaveText(['72.0%',/No data|暂无数据/,/No data|暂无数据/]);
   await expect(game.locator('a')).toHaveAttribute('href','/?benchmark=game-bench');
@@ -594,4 +595,13 @@ test('Interruption results show only measured products and collapse scoring note
   await expect(note.locator('p')).toBeHidden();
   await note.locator('summary').click();
   await expect(note.locator('p')).toBeVisible();
+});
+
+test('OSWorld shows mean scores including partial credit and links to the runner', async ({page}) => {
+  await page.goto('/?benchmark=osworld');
+  await expect(page.locator('.benchmark-heading h1')).toHaveText('OSWorld v2.1');
+  await expect(page.locator('.benchmark-links a[href$="/docs/osworld.md"]')).toBeVisible();
+  await expect(page.locator('#results')).toContainText('10.7%');
+  await expect(page.locator('#results')).toContainText('0.2%');
+  await expect(page.locator('#results')).toContainText('3.7%');
 });

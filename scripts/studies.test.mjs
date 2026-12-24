@@ -9,11 +9,11 @@ test('Every leaderboard entry retains its measured products and denominators',as
   const metadata=JSON.parse(await readFile('reports/metadata.json'));
   validateCatalog(catalog);
   const studies=await loadStudies('results',catalog,metadata);
-  assert.deepEqual(studies.map(x=>x.report.id),['miniwob-standalone','cekura-action','fdb-action','mac-desktop','fdb-acoustic','game-bench']);
+  assert.deepEqual(studies.map(x=>x.report.id),['miniwob-standalone','cekura-action','fdb-action','mac-desktop','fdb-acoustic','game-bench','osworld-v21']);
   const counts=studies.map(x=>x.report.benchmarks[0].providers.map(p=>
     Object.values(p.counts).map(c=>[c.count,c.total])));
   assert.deepEqual(counts,expected);
-  const [game] = studies.at(-1).report.benchmarks[0].providers;
+  const [game] = studies.find(s=>s.report.id==="game-bench").report.benchmarks[0].providers;
   assert.equal(game.id,"skydive");
   assert.equal(game.scores.points,73.4);
   assert.equal(game.scores.overall,72);
@@ -42,9 +42,11 @@ test("Playback data follows replacement evidence and never inherits prior observ
   const {studies} = await import("./studies.mjs");
   const dir = await mkdtemp(join(tmpdir(), "studies-"));
   t.after(() => rm(dir, {recursive:true, force:true}));
-  for (const {file} of studies) await copyFile(join("results",file), join(dir,file));
   const catalog = JSON.parse(await readFile("benchmarks/catalog.json"));
   const metadata = JSON.parse(await readFile("reports/metadata.json"));
+  for (const {source,file} of studies) {
+    if (metadata.reports[source]) await copyFile(join("results",file), join(dir,file));
+  }
   const file = join(dir,"fdb-acoustic.json");
   const input = JSON.parse(await readFile(file));
   for (const row of input.rows) {
@@ -64,4 +66,35 @@ test("Playback data follows replacement evidence and never inherits prior observ
   assert.deepEqual(report.benchmarks[0].providers[1].counts.v1_5,{count:0,total:200});
   assert.deepEqual(report.benchmarks[0].providers[1].counts.v1_0,{count:0,total:200});
   assert.doesNotMatch(JSON.stringify(report), /399 clips|248 verified|lighthouse/);
+});
+
+test("OSWorld preserves partial credit separately from full completions", async t => {
+  const {mkdtemp, rm, writeFile} = await import("node:fs/promises");
+  const {tmpdir} = await import("node:os");
+  const {join} = await import("node:path");
+  const {createHash} = await import("node:crypto");
+  const dir = await mkdtemp(join(tmpdir(), "osworld-"));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const trial = {actions:1, first_ms:400, elapsed_ms:3400, status:"finish"};
+  const rows = Array.from({length:108}, (_, i) => ({
+    id: String(i+1).padStart(3,"0"),
+    skydive: {...trial, model:"1002633", score:i<54 ? 0.25 : 1},
+    freefall: {...trial, model:"gpt-6-luna", max_tokens:16384, score:0},
+  }));
+  const raw = JSON.stringify({edition:"osworld-v2.1",rows});
+  await writeFile(join(dir,"osworld-v21.json"),raw);
+  const metadata = {reports:{"osworld-v21":{
+    version:"v1.0.0", benchmarkIds:["osworld"], urls:{en:"example"},
+    evidenceSha256:createHash("sha256").update(raw).digest("hex")
+  }}};
+  const catalog = {methods:[{id:"skydive"},{id:"freefall"}],benchmarks:[{
+    id:"osworld", reportUrl:"example",definitions:[{metrics:[{id:"overall"},{id:"full-credit"}]}]
+  }]};
+  const [{report}] = await loadStudies(dir,catalog,metadata);
+  const [sky, free] = report.benchmarks[0].providers;
+  assert.equal(sky.scores.overall,62.5);
+  assert.equal(sky.scores["full-credit"],50);
+  assert.equal(sky.passed,54);
+  assert.equal(free.scores.overall,0);
+  assert.equal(report.performance.skydive.times.session.n,108);
 });

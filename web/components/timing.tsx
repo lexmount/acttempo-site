@@ -4,6 +4,7 @@ import type {Performance} from "../lib/results";
 import type {Language} from "../lib/i18n";
 
 const intervals: Record<string,[string,string]> = {
+  session:["Session duration","会话耗时"],
   typed:["Typed session","文字会话"],
   audio:["Spoken session","语音会话"],
   first:["First action frame","首次操作回传"],
@@ -13,6 +14,7 @@ const intervals: Record<string,[string,string]> = {
 const products: Record<string,string> = {skydive:"Skydive", freefall:"Freefall", glide:"Glide"};
 const glideClock: [string,string] = ["Glide starts at the same point as Skydive but ran on a different Mac.","Glide 与 Skydive 的计时起点相同，但在另一台 Mac 上运行。"];
 const notes: Record<string,[string,string]> = {
+  session:["Session duration includes early stops and timeouts. First action time excludes sessions with no input.","会话耗时包括提前停止和超时的任务。未执行操作的会话不计入首次操作耗时。"],
   typed:["Includes failures. Skydive starts before input. Freefall starts after the first frame. The two clocks do not support a speed ranking.","含失败会话。Skydive 从输入前计时，Freefall 从首帧就绪后计时。计时起点不同，不作速度排名。"],
   first:["From runner start to the frame returned after the first action, including setup and transport. Screenshot-only sessions are excluded.","从执行器启动到首次操作后的画面返回，包含初始化和传输。不计仅截图的会话。"],
   switch:["Successful interruptions only. Timing includes listening to the cue. Backchannels require continued clicking and have no switch time.","只计成功切换的打断题，包含听指令的时间。简短附和要求保持点击，不计切换时间。"],
