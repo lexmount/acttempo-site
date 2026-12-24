@@ -380,7 +380,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
   await expect(overview.locator('.score-na')).toHaveCount(8);
-  await expect(overview.locator('[data-sample]')).toHaveCount(5);
+  await expect(overview.locator('[data-sample]')).toHaveCount(6);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
   await controls.first().click();
@@ -421,8 +421,8 @@ test('Home radar follows setup, compares shared scores and keeps one video label
   const hero = page.locator('.overview-hero');
   await expect(hero.locator('.brand-note b')).toHaveText(['Live','Stage']);
   await expect(hero.getByText(zh ? /实时操作/ : /act in real time/)).toBeVisible();
-  const label = zh ? '看示例' : 'Watch example';
-  await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(5).fill(label));
+  const label = zh ? '视频示例' : 'Video example';
+  await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(6).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
   await expect(page).toHaveURL(/benchmark=macosworld/);
   await expect(page.locator('.benchmark-links [data-sample="example"]')).toHaveText(label);
@@ -594,6 +594,31 @@ test('Interruption results show only measured products and collapse scoring note
   await expect(note.locator('p')).toBeVisible();
 });
 
+test('OSWorld video plays from home, track and benchmark without changing the study',async({page},info)=>{
+  test.setTimeout(60000);
+  const zh=info.project.metadata.language==='zh';
+  const name=zh ? /视频示例 · OSWorld/ : /Video example · OSWorld/;
+  for(const path of ['/', '/?track=browser', '/?benchmark=osworld']){
+    await page.goto(path);
+    await page.getByRole('button',{name}).click();
+    const dialog=page.locator('dialog[open]');
+    await expect(dialog.locator('.clip-id')).toContainText('044');
+    await expect(dialog.locator('.clip-note')).toContainText(zh?'无声':'silent');
+    await expect(dialog.locator('.clip-note')).toContainText(zh?'不计入':'excluded');
+    const video=dialog.locator('video');
+    await expect.poll(()=>video.evaluate(v=>v.currentTime),{timeout:15000}).toBeGreaterThan(0);
+    expect(await video.evaluate(v=>v.duration)).toBeCloseTo(38,1);
+    await video.evaluate(v=>{v.pause();v.currentTime=20});
+    await expect.poll(()=>video.evaluate(v=>!v.seeking && v.currentTime)).toBe(20);
+    for(const view of [1,2,0]){
+      await dialog.getByRole('radio').nth(view).check();
+      expect(await video.evaluate(v=>v.currentTime)).toBe(20);
+    }
+    await expect(dialog.locator('.case-link')).toHaveAttribute('href', '/studies/osworld-v21/'+(zh?'zh':'en')+'/ubuntu-044.html');
+    await page.keyboard.press('Escape');
+  }
+});
+
 test('OSWorld shows mean scores including partial credit and links to the runner', async ({page}) => {
   await page.goto('/?benchmark=osworld');
   await expect(page.locator('.benchmark-heading h1')).toHaveText('OSWorld v2.1');
@@ -609,7 +634,8 @@ test('OSWorld shows mean scores including partial credit and links to the runner
   await page.locator('.show-times input').check();
   const row=page.locator('[data-benchmark="osworld"]');
   await expect(row).toContainText('12.3 s');
-  await row.locator('.case-link').click();
+  await row.locator('[data-sample]').click();
+  await page.locator('dialog .case-link').click();
   await expect(page.locator('body')).toContainText('044');
 });
 

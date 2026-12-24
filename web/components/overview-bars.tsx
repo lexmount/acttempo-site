@@ -22,19 +22,20 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
   if (bench.id==="osworld" && !bench.sample) return <span className="sample-buttons"><a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}
     title={zh?"第 044 题":"Task 044"} aria-label={zh?"看例题 · OSWorld 第 044 题":"View task · OSWorld 044"}><FileText size={13} aria-hidden="true"/><span>{zh?"看例题":"View task"}</span></a></span>;
   if (!bench.sample) return null;
+  const label = zh ? "视频示例" : "Video example";
   return (
     <>
       <span className="sample-buttons">
         <button
           title={t(bench.name)}
-          aria-label={`${zh ? "看示例" : "Watch example"} · ${t(bench.name)}`}
+          aria-label={`${label} · ${t(bench.name)}`}
           data-sample="example"
           disabled={!ready}
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
           <Play size={13} fill="currentColor" />
-          <span>{zh ? "看示例" : "Watch example"}</span>
+          <span>{label}</span>
         </button>
       </span>
       {open && (

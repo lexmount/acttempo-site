@@ -61,7 +61,9 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       <span className="clip-id">{sample.task}</span>
       <h3>{sample[language][0]}</h3>
       <p>{sample[language][1]}</p>
-      <p className="clip-note">{zh ? "独立补录，不计入榜单。左声道为 Skydive，右声道为 Freefall。" : "Recorded separately from scored runs. Skydive is on the left channel and Freefall on the right."} · {Math.ceil(sample.bytes/1000)} KB</p>
+      <p className="clip-note">{sample.silent
+        ? (zh ? "实时画面试跑，裁剪后的无声录屏，不计入 108 题榜单。左侧为 Skydive，右侧为 Freefall。" : "Live pilot · cropped, silent recording excluded from the 108-task leaderboard. Skydive is on the left, Freefall on the right.")
+        : zh ? "独立补录，不计入榜单。左声道为 Skydive，右声道为 Freefall。" : "Recorded separately from scored runs. Skydive is on the left channel and Freefall on the right."} · {Math.ceil(sample.bytes/1000)} KB</p>
       <fieldset className="clip-views" key={sample.url}>
         <legend className="sr-only">{zh ? "画面" : "View"}</legend>
         {[zh ? "并排" : "Both", "Skydive", "Freefall"].map((view,index) =>
@@ -70,6 +72,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       </fieldset>
       <ComparisonVideo key={sample.url} url={sample.url} title={sample[language][0]} zh={zh} />
       <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>
+      {benchmark.id === "osworld" && <><a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}>{zh ? "查看榜单原测成绩 · 第 044 题" : "Original leaderboard run · Task 044"}</a> · </>}
       <a href={benchmark.datasetUrl} target="_blank" rel="noreferrer">{t("Dataset")} ↗</a>
     </div> : example && <>
       <p className="example-source"><span>{t("Task")} <code>{example.taskId}</code></span><a href={example.sourceUrl} target="_blank" rel="noopener noreferrer">{t("View source task")} <ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> ({t("opens in a new tab")})</span></a></p>
