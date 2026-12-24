@@ -14,6 +14,7 @@ export function TimingCell({value,language}:{value?:ProductTiming["times"][strin
 }
 
 const glideClock: [string,string] = ["Glide starts at the same point as Skydive but ran on a different Mac.","Glide 与 Skydive 的计时起点相同，但在另一台 Mac 上运行。"];
+const glideSwitch: [string,string] = ["Glide ran on a different Mac.","Glide 在另一台 Mac 上运行。"];
 const notes: Record<string,[string,string]> = {
   session:["Session duration includes early stops and timeouts. First action time excludes sessions with no input.","会话耗时包括提前停止和超时的任务。未执行操作的会话不计入首次操作耗时。"],
   typed:["Includes failures. Skydive starts before input. Freefall starts after the first frame. The two clocks do not support a speed ranking.","含失败会话。Skydive 从输入前计时，Freefall 从首帧就绪后计时。计时起点不同，不作速度排名。"],
@@ -40,7 +41,7 @@ export default function Timing({data,language,observation}:{observation?:Observa
     {key==="session" && <p>{zh
       ? "两款产品在 Mac 浏览器里操作远程 Ubuntu。每次操作或请求截图后，页面才更新桌面画面。等待期间，应用即使加载完毕，旧画面仍会保留。雷达图用最快的首次操作中位耗时除以各自的中位耗时。会话时长受提前退出和超时影响，不参与雷达图比较。"
       : "Both agents controlled Ubuntu through a Mac browser. The desktop image refreshed after a command or screenshot request. An app could finish loading while the panel still showed the old screen. The first-action axis divides the fastest median by each agent’s median. Session length includes early exits and timeouts, so it stays off the radar."} <a href="https://openai.com/index/meet-skydive/">{zh?"Skydive 的实时视频输入":"How Skydive uses live video"} ↗</a></p>}
-    <p>{notes[key][lang]}{data.glide && " " + glideClock[lang]}</p>
+    <p>{notes[key][lang]}{data.glide && " " + (key==="switch" ? glideSwitch : glideClock)[lang]}</p>
     {observation && <EvidenceNote lines={observation[language]} />}
     {usage.audio_s!==undefined && usage.frames!==undefined && usage.tools!==undefined &&
       <p>Freefall · {usage.audio_s} {zh?"秒输入音频":"s of input audio"} · {usage.frames} {zh?"帧":"frames"} · {usage.tools} {zh?"次工具调用":"tool calls"}</p>}

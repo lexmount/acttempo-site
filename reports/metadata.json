@@ -44,13 +44,9 @@
         "en": "/studies/cekura-action/en/index.html",
         "zh": "/studies/cekura-action/zh/index.html"
       },
-      "versions": {
-        "en": "ver_017569d725204a6298cdd5c2e7fbdb05",
-        "zh": "ver_818c363a74e54a3ba72c4cbf6c8cfc8f"
-      },
-      "evidenceSha256": "fae07405dff5a330765bf34671718489b925b617c7f92f1649d4f50b137fe4c0",
-      "publishedAt": "2026-12-18T19:22:05+07:00",
-      "version": "v1.0.0"
+      "evidenceSha256": "10b6241efa4c665f9982e81ffa83fa0310749305fd8172b3e4f7632589872de1",
+      "publishedAt": "2026-12-24T20:10:00+08:00",
+      "version": "v1.1.0"
     },
     "macosworld-navigation": {
       "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveStage",
