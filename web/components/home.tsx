@@ -13,11 +13,11 @@ export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointe
 
 const feature = {
   zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", read:"阅读中文版",
-    title:"OpenAI Skydive 对战 4 万星开源对手 Freefall：差距有多大，它们又有哪些问题？",
-    summary:"四轮对比，共 1,167 个用例。看它们怎么操作 Mac 和网页、听懂插话，以及能不能做完长任务。" },
+    title:"Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
+    summary:"四轮对比，共 1,167 个用例：操作 Mac 应用、完成网页任务、听懂插话、做长任务。看差距有多大，两款产品各有哪些问题。" },
   en: { url:"https://yours.lexmount.cn/artifact-site/s/P84-3az0gBK7", read:"Read in English",
-    title:"Skydive vs. 40K-Star Freefall: How Big Is the Gap, and Where Does Each Break?",
-    summary:"Four rounds and 1,167 cases, covering Mac apps, web pages, interruptions and long tasks." }
+    title:"Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
+    summary:"Four rounds and 1,167 cases: Mac apps, web tasks, interruptions and long tasks. See how big the gap is and where each agent breaks." }
 };
 
 export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
