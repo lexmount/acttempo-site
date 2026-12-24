@@ -49,10 +49,10 @@ export default function Timing({data,language,observation}:{observation?:Observa
   </section>;
 }
 
-export function TimingSummary({data,product,t}:{data?:Performance;product:string;t:(key:string)=>string}) {
+export function TimingSummary({data,product,t,median=true}:{data?:Performance;product:string;t:(key:string)=>string;median?:boolean}) {
   const record = data?.[product as keyof Performance];
   if (!record) return null;
   return <span className="time-summary">{Object.entries(record.times).map(([key,value])=>
-    value.n>0 && <small key={key}>{t(intervals[key])} · P50 {seconds(value.medianMs)}</small>
+    value.n>0 && <small key={key}>{t(intervals[key])}{median && " · P50"} <span>{seconds(value.medianMs)}</span></small>
   )}</span>;
 }

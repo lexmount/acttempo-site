@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, FileText, Play } from "lucide-react";
 import type { Language } from "../lib/i18n";
 import type { BenchmarkInfo, Catalog } from "../lib/results";
 import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
@@ -19,7 +19,8 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const zh = language === "zh";
-  if (bench.id==="osworld" && !bench.sample) return <a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}>{zh?"第 044 题":"Case 044"} →</a>;
+  if (bench.id==="osworld" && !bench.sample) return <span className="sample-buttons"><a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}
+    title={zh?"第 044 题":"Task 044"} aria-label={zh?"看例题 · OSWorld 第 044 题":"View task · OSWorld 044"}><FileText size={13} aria-hidden="true"/><span>{zh?"看例题":"View task"}</span></a></span>;
   if (!bench.sample) return null;
   return (
     <>
@@ -75,14 +76,21 @@ export function OverviewBars({
     <section className="score-overview" aria-labelledby="overview-title">
       <div className="score-heading">
         <h2 id="overview-title" tabIndex={-1}>{zh ? "评测总览" : "Benchmark overview"}</h2>
-        <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
+        <div className="score-controls">
+          <label className="show-times"><input type="checkbox" checked={showTimes} onChange={e=>setShowTimes(e.target.checked)}/>{zh?"显示用时":"Show times"}</label>
+          <ChartSwitch view={radar ? "radar" : "bars"} canRadar={canRadar} t={t} onChange={setView} />
+        </div>
       </div>
       <p>{zh
-        ? "OSWorld 展示含部分得分的平均分，其他任务展示通过率。雷达图只画每项共同任务都有成绩的产品。语音停声单独测量，不参与排名。"
-        : "OSWorld shows mean scores including partial credit. Other tasks show pass rates. The radar shows products with a score on every shared task. The audio check is separate and unranked."}</p>
-      <label className="show-times"><input type="checkbox" checked={showTimes} onChange={e=>setShowTimes(e.target.checked)}/>{zh?"显示中位耗时（各项计时口径见详情）":"Show median times (see each benchmark for timing rules)"}</label>
+        ? "分数越高越好。OSWorld 是平均得分，做对一部分也计分。其他项目是通过率。"
+        : "Higher is better. OSWorld shows the average score, with credit for partly finished tasks. Every other row shows a pass rate."}</p>
+      {showTimes && <p role="note">{zh
+        ? "用时取中位数，单位为秒。各项目的计时起点不同，有的还包含提前停下的任务，所以用时短不一定代表更快。"
+        : "Times are medians in seconds. Benchmarks start the clock at different points, and some include runs that stopped early, so a shorter time doesn’t always mean a faster agent."}</p>}
       <div className={radar ? "overview-radar" : undefined}>
-        {radar && <ScoreRadar axes={axes} t={t} />}
+        {radar && <div className="overview-chart"><ScoreRadar axes={axes} t={t} /><p>{zh
+          ? "只画各项都有成绩的产品，不含停止说话的测试。"
+          : "Only products with a score on every axis appear. The speech stop test isn’t included."}</p></div>}
         <table className="score-table" aria-labelledby="overview-title">
           <thead>
             <tr>
@@ -131,7 +139,7 @@ export function OverviewBars({
                             </span>}
                           </>
                         )}
-                        {showTimes && <TimingSummary data={times.get(bench.id)} product={id} t={t}/>}
+                        {showTimes && <TimingSummary data={times.get(bench.id)} product={id} t={t} median={false}/>}
                       </td>
                     );
                   })}

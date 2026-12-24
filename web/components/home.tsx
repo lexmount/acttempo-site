@@ -12,8 +12,12 @@ type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Langua
 export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
 
 const feature = {
-  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", title:"Skydive 和 Freefall 的差距有多大？" },
-  en: { url:"https://yours.lexmount.cn/artifact-site/s/P84-3az0gBK7", title:"Skydive vs. Freefall: Where does each agent struggle?" }
+  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", read:"阅读中文版",
+    title:"OpenAI Skydive 对战 4 万星开源对手 Freefall：差距有多大，它们又有哪些问题？",
+    summary:"四轮对比，共 1,167 个用例。看它们怎么操作 Mac 和网页、听懂插话，以及能不能做完长任务。" },
+  en: { url:"https://yours.lexmount.cn/artifact-site/s/P84-3az0gBK7", read:"Read in English",
+    title:"Skydive vs. 40K-Star Freefall: How Big Is the Gap, and Where Does Each Break?",
+    summary:"Four rounds and 1,167 cases, covering Mac apps, web pages, interruptions and long tasks." }
 };
 
 export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
@@ -24,15 +28,22 @@ export function EvaluationReports({catalog,snapshots,t,language="en",articles}:P
     <h2 id="reports-heading">{t("Reports")}</h2>
     {studies.some(item=>["miniwob-standalone","mac-desktop","osworld-v21","cekura-action","fdb-action"].includes(item.source)) &&
       <article className="article-card">
-        <h3><a href={feature[language].url} hrefLang={language} target="_blank" rel="noreferrer">{feature[language].title} <ArrowUpRight size={15}/></a></h3>
-        <p>{zh?"网页操作、Mac 和 Ubuntu 桌面任务，以及用户插话时的反应。":"Browser tasks, Mac and Ubuntu workflows, and how each agent responds to interruptions."}</p>
-        <a href={feature[other].url} hrefLang={other} target="_blank" rel="noreferrer">{zh?"English":"中文"} ↗</a>
+        <div>
+          <h3><a href={feature[language].url} hrefLang={language} target="_blank" rel="noreferrer">{feature[language].title}</a></h3>
+          <p>{feature[language].summary}</p>
+        </div>
+        <div className="article-actions">
+          {([language,other] as const).map(code=><a key={code} href={feature[code].url} hrefLang={code} lang={code} target="_blank" rel="noreferrer">{feature[code].read}<ArrowUpRight size={14} aria-hidden="true"/></a>)}
+        </div>
       </article>}
-    <h3>{zh?"逐题结果与评分依据":"Task results and scoring"}</h3>
-    <div className="article-tags">{studies.map(item=>
-      <a key={item.source} href={item.href} hrefLang={item.language} target="_blank" rel="noreferrer">
-        {t(item.benchmarks[0].name)} ↗
-      </a>)}</div>
+    <h3>{zh?"每道题的成绩与判分":"Scores for every task"}</h3>
+    <div className="article-tags">{studies.map(item=>{
+      const [bench] = item.benchmarks;
+      const total = bench.overview?.[0]?.total;
+      return <a key={item.source} href={item.href} hrefLang={item.language} target="_blank" rel="noreferrer">
+        <span>{t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")}{total && <small>{zh?`${total} 个用例`:`${total} cases`}</small>}</span>
+        <ArrowUpRight size={14} aria-hidden="true"/>
+      </a>;})}</div>
   </section>;
 }
 
