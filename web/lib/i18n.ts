@@ -304,8 +304,11 @@ const chinese: Record<string, string> = {
   "L3 · Generated answers": "L3 生成答案"
 };
 
-export function initialLanguage(saved: string | null): Language {
-  return saved === "zh" ? "zh" : "en";
+/** English pages live at the root. Chinese copies live under /zh, so their HTML is Chinese before any script runs. */
+export function localizedPath(pathname: string, language: Language) {
+  const base = pathname.replace(/^\/zh(?=\/|$)/, "") || "/";
+  if (language === "en") return base;
+  return base === "/" ? "/zh" : "/zh" + base;
 }
 
 /** The language named by a link such as /?lang=zh. Other values are ignored. */

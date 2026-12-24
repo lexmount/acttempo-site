@@ -13,14 +13,15 @@ export async function verify(origin, expected, request = fetch) {
     assert.equal(response.status, 200, path);
     return response;
   }
-  const [manifest, page, dashboard] = await Promise.all([
-    get("/release.json"), get("/"), get("/results/dashboard.json"),
+  const [manifest, page, chinese, dashboard] = await Promise.all([
+    get("/release.json"), get("/"), get("/zh"), get("/results/dashboard.json"),
   ]);
   const live = await manifest.json();
   assert.equal(live.release, expected.release);
   assert.equal(live.builtAt, expected.builtAt);
   assert.equal((await dashboard.json()).release, expected.release);
   assert((await page.text()).includes(expected.builtAt), "Stale homepage");
+  assert((await chinese.text()).includes(expected.builtAt), "Stale Chinese homepage");
   assert.match(page.headers.get("cache-control") ?? "", /no-store/);
   assert.equal(page.headers.get("x-content-type-options"), "nosniff");
   assert.match(page.headers.get("content-security-policy") ?? "", /script-src 'self' 'sha256-/);
