@@ -11,11 +11,13 @@ import type { Catalog } from "../lib/results";
 type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Language; t: (value: string) => string };
 export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
 
+// One report holds both languages. It opens in the reader’s language and switches in place.
+const reportUrl = "https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_";
 const feature = {
-  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", read:"阅读中文版",
+  zh: { read:"阅读报告",
     title:"Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
     summary:"四轮对比，共 1,167 个用例：操作 Mac 应用、完成网页任务、听懂插话、做长任务。看差距有多大，两款产品各有哪些问题。" },
-  en: { url:"https://yours.lexmount.cn/artifact-site/s/P84-3az0gBK7", read:"Read in English",
+  en: { read:"Read the report",
     title:"Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
     summary:"Four rounds and 1,167 cases: Mac apps, web tasks, interruptions and long tasks. See how big the gap is and where each agent breaks." }
 };
@@ -23,17 +25,16 @@ const feature = {
 export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
   const studies = articles ?? evaluationReports(catalog,snapshots,undefined,language);
   const zh = language==="zh";
-  const other = zh?"en":"zh";
   return <section className="evaluation-articles" id="reports" aria-labelledby="reports-heading">
     <h2 id="reports-heading">{t("Reports")}</h2>
     {studies.some(item=>["miniwob-standalone","mac-desktop","osworld-v21","cekura-action","fdb-action"].includes(item.source)) &&
       <article className="article-card">
         <div>
-          <h3><a href={feature[language].url} hrefLang={language} target="_blank" rel="noreferrer">{feature[language].title}</a></h3>
+          <h3><a href={reportUrl} target="_blank" rel="noreferrer">{feature[language].title}</a></h3>
           <p>{feature[language].summary}</p>
         </div>
         <div className="article-actions">
-          {([language,other] as const).map(code=><a key={code} href={feature[code].url} hrefLang={code} lang={code} target="_blank" rel="noreferrer">{feature[code].read}<ArrowUpRight size={14} aria-hidden="true"/></a>)}
+          <a href={reportUrl} target="_blank" rel="noreferrer">{feature[language].read}<ArrowUpRight size={14} aria-hidden="true"/></a>
         </div>
       </article>}
     <h3>{zh?"每道题的成绩与判分":"Scores for every task"}</h3>

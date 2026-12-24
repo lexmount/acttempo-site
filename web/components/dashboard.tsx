@@ -22,7 +22,7 @@ import ResultsTable, {type TableColumn} from "./results-table";
 import ReleaseCheck from "./release-check";
 import Analytics from "./analytics";
 import { RELEASE, BUILT_AT } from "../lib/release.generated";
-import { translator } from "../lib/i18n";
+import { localizedPath, translator, type Language } from "../lib/i18n";
 import { useLanguage } from "../lib/use-language";
 import { evaluationScopeCopy, taskSetVersions } from "../lib/result-copy";
 import { decisionMetrics, hasPricingInformation } from "../lib/comparisons";
@@ -33,7 +33,7 @@ type Selection = { benchmark: string; version: string; metric: string };
 
 type HomeData = {catalog: Catalog; reports: ReportReference[]};
 
-export default function Dashboard({home}: {home?: HomeData}) {
+export default function Dashboard({home, initialLanguage}: {home?: HomeData; initialLanguage: Language}) {
   const cache = useRef<{catalog: Catalog; files: ReportFile[]} | null>(null);
   const normalizing = useRef(true);
   const [destination, setDestination] = useState<URLSearchParams | null>(null);
@@ -86,7 +86,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
       trigger?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
-  const [language, chooseLanguage] = useLanguage();
+  const [language, chooseLanguage] = useLanguage(initialLanguage);
   const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
   const [showCategories, setShowCategories] = useState(true);
   const [showExample, setShowExample] = useState(false);
@@ -460,7 +460,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
     <a inert={menuOpen} className="skip-link" href="#main">{t("Skip to results")}</a>
     {menuOpen && <button className="sidebar-scrim" tabIndex={-1} aria-hidden="true" onClick={() => setMenuOpen(false)} />}
     <aside className={`sidebar ${menuOpen ? "is-open" : ""}`}>
-      <a href="/" className="brand" aria-label={t("LiveStage home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/livestage.svg" alt="" width={34} height={34} /></span><span>LiveStage</span></span></a>
+      <a href={localizedPath("/", language)} className="brand" aria-label={t("LiveStage home")}><span className="brand-heading"><span className="brand-mark" aria-hidden="true"><img src="/brand/livestage.svg" alt="" width={34} height={34} /></span><span>LiveStage</span></span></a>
       {menuOpen && <button className="menu-close" aria-label={t("Close navigation")} onClick={() => setMenuOpen(false)}><X size={18} /></button>}
       <nav className="grouped-navigation" aria-label={t("Benchmark navigation")}>{groups.map(group => <section key={group.id} className="nav-group" aria-labelledby={`navigation-${group.id}`}><h2 id={`navigation-${group.id}`}>{t(group.name)}</h2>{group.tracks.map(item => {
         const Icon = TRACK_ICONS[item.id] ?? Layers3;

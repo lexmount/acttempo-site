@@ -23,9 +23,9 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await expect(page.locator('.article-card').first()).toBeVisible();
   const feature = page.locator('#reports .article-card');
   await expect(feature).toHaveCount(1);
-  await expect(feature.locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/'+(language==='zh'?'akkNHIVdQZv_':'P84-3az0gBK7'));
-  await expect(feature.locator('.article-actions a')).toHaveCount(2);
-  await expect(feature.locator('.article-actions a').first()).toHaveAttribute('hreflang',language);
+  await expect(feature.locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_');
+  await expect(feature.locator('.article-actions a')).toHaveCount(1);
+  await expect(feature.locator('.article-actions a')).toHaveAttribute('href',await feature.locator('h3 a').getAttribute('href'));
   const studies = page.locator('#reports .article-tags a');
   await expect(studies).toHaveCount(articles);
   for (const link of await studies.all()) {
@@ -157,12 +157,12 @@ test('Back and Forward restore the selected benchmark and track',async({page},in
   const target=new URL(await link.getAttribute('href'),page.url());
   await link.click();
   const active=page.locator('.nav-track a[aria-current="page"]');
-  await expect(active).toHaveAttribute('href',target.pathname+target.search);
+  await expect(active).toHaveAttribute('href',target.search);
   await page.goBack();
   await expect(page).toHaveURL(/benchmark=miniwob/);
   await expect(page.locator('body')).toContainText(scores.miniwob);
   await page.goForward();
-  await expect(active).toHaveAttribute('href',target.pathname+target.search);
+  await expect(active).toHaveAttribute('href',target.search);
 });
 
 // Run against the receipt-bound release checkout, before and after Pages deployment.
@@ -479,7 +479,8 @@ test('Shared pages point to the public website and the project citation', async 
   const zh = info.project.metadata.language === 'zh';
   for (const path of ['/archive', '/']) {
     await page.goto(path);
-    const url = 'https://livestage.lexmount.io' + path;
+    // The Chinese home page is its own copy, so it names its own address.
+    const url = 'https://livestage.lexmount.io' + (zh && path === '/' ? '/zh' : path);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);
   }
@@ -496,12 +497,12 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   await expect(page.locator('.overview-stats dd')).toHaveText(['3', '7', '3']);
   const game = page.locator('.score-row[data-benchmark="game-bench"]');
   await expect(game.locator('.score-line')).toHaveText(['72.0%',/No data|暂无数据/,/No data|暂无数据/]);
-  await expect(game.locator('a')).toHaveAttribute('href','/?benchmark=game-bench');
+  await expect(game.locator('a')).toHaveAttribute('href','?benchmark=game-bench');
   if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
   const group = page.getByRole('region', {name: zh ? '电脑操作' : 'Computer use', exact: true});
   await expect(group.locator('.nav-track a')).toHaveCount(2);
-  await expect(group.locator('a[href="/?track=browser"]')).toBeVisible();
-  const track = group.locator('a[href="/?track=games"]');
+  await expect(group.locator('a[href="?track=browser"]')).toBeVisible();
+  const track = group.locator('a[href="?track=games"]');
   await expect(track).toContainText(zh ? '玩游戏' : 'Play Games');
   await track.click();
   await expect(page.locator('.track-results')).toContainText('72.0%');
@@ -632,6 +633,56 @@ test('Open a page in the language named by the link', async ({page}, info)=>{
 
   await page.goto('/?lang=fr');
   await expect(page.locator('html')).toHaveAttribute('lang',info.project.metadata.language);
+});
+
+test('Chinese pages arrive in Chinese and never show English first', async ({browser,baseURL}, info)=>{
+  test.skip(info.project.metadata.language !== 'zh');
+  // With scripts off, only the built HTML is visible.
+  const plain = await browser.newContext({baseURL,javaScriptEnabled:false});
+  const still = await plain.newPage();
+  await still.goto('/zh');
+  await expect(still.locator('html')).toHaveAttribute('lang','zh');
+  await expect(still.locator('#overview-title')).toHaveText('评测总览');
+  await still.goto('/zh/versioning');
+  await expect(still.locator('h1')).toHaveText('结果版本规范');
+  await plain.close();
+
+  // Hold back the app bundle, as on a slow connection. The right language must already be there.
+  for (const [saved,path,target] of [[null,'/?lang=zh','/zh'],['zh','/','/zh'],['zh','/?track=browser','/zh'],['zh','/versioning','/zh/versioning'],[null,'/zh','/zh']]) {
+    const context = await browser.newContext({baseURL});
+    if (saved) await context.addInitScript(value=>localStorage.setItem('livestage-language',value),saved);
+    const page = await context.newPage();
+    await page.route('**/_next/static/**/*.js',()=>{});
+    await page.goto(path,{waitUntil:'commit'});
+    await expect(page.locator('html')).toHaveAttribute('lang','zh');
+    await expect(page.locator('body')).toContainText(/[一-龥]/,{useInnerText:true});
+    await expect(page.locator('body')).not.toContainText(/Benchmark overview|Result versioning/,{useInnerText:true});
+    expect(new URL(page.url()).pathname).toBe(target);
+    await context.close();
+  }
+});
+
+test('The address follows the language and survives reload and Back', async ({browser,baseURL})=>{
+  const context = await browser.newContext({baseURL});
+  const page = await context.newPage();
+  const path = () => new URL(page.url()).pathname;
+  await page.goto('/zh?lang=en');
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect.poll(()=>new URL(page.url()).pathname+new URL(page.url()).search).toBe('/');
+  await page.goto('/zh?benchmark=macosworld');
+  await expect(page.locator('main')).toContainText('162 / 217');
+  expect(path()).toBe('/zh');
+  await page.locator('.brand').first().evaluate(link=>link.click());
+  await expect(page.locator('#overview-title')).toHaveText('评测总览');
+  expect(path()).toBe('/zh');
+  await page.locator('.language-control button[lang=en]').evaluate(button=>button.click());
+  await expect(page.locator('#overview-title')).toHaveText('Benchmark overview');
+  await expect.poll(path).toBe('/');
+  await page.reload();
+  await expect(page.locator('#overview-title')).toHaveText('Benchmark overview');
+  await page.goBack();
+  await expect(page.locator('main')).toContainText('162 / 217');
+  await context.close();
 });
 
 test('Only comparable timing columns assign ranks after sorting', async ({page}) => {

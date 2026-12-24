@@ -13,9 +13,10 @@ test("A current manifest cannot hide a stale dashboard or cached HTML",async()=>
     "content-security-policy":"script-src 'self' 'sha256-test'",
     "cache-control":"no-store", "x-content-type-options":"nosniff",
   }});
-  const run = (html, data) => verify("https://site.example", release, async url =>
-    url.pathname === "/" ? page(html) : Response.json(url.pathname === "/release.json" ? release : data));
+  const run = (html, data, zh = html) => verify("https://site.example", release, async url =>
+    url.pathname === "/" ? page(html) : url.pathname === "/zh" ? page(zh) : Response.json(url.pathname === "/release.json" ? release : data));
   await run("today", release);
   await assert.rejects(run("today", {release:"yesterday"}));
   await assert.rejects(run("yesterday", release));
+  await assert.rejects(run("today", release, "yesterday"));
 });

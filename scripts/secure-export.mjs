@@ -42,6 +42,12 @@ async function main() {
     const python = process.env.LIVESTAGE_PYTHON ?? fileURLToPath(new URL("../../livestage/.venv/controller/bin/python", import.meta.url));
     execFileSync(python, ["-I", "-m", "livestage.cli", "report", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
   }
+  // The root layout serves both languages. Name the right one in the Chinese copies.
+  for (const file of ["zh.html", "zh/versioning.html"]) {
+    const html = await readFile(new URL(file, root), "utf8");
+    assert(html.includes('<html lang="en"'), file);
+    await writeFile(new URL(file, root), html.replace('<html lang="en"', '<html lang="zh"'));
+  }
   const files = await readdir(root, { recursive: true });
   const hashes = new Set();
   for (const file of files.filter(file => file.endsWith(".html"))) {

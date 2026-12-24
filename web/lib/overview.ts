@@ -12,12 +12,13 @@ export const EVALUATION_SKILL = "https://github.com/lexmount/livestage/blob/main
 export const SUBMISSION_URL = "https://github.com/lexmount/livestage-site#for-agents";
 export const SUBMISSION_SKILL = "https://github.com/lexmount/livestage-site/blob/main/.agents/skills/submit-livestage-result/SKILL.md";
 
+// Relative links keep the reader on the English or Chinese copy of the page.
 export function trackHref(id: string) {
-  return `/?${new URLSearchParams({track: id})}`;
+  return `?${new URLSearchParams({track: id})}`;
 }
 
 export function benchmarkHref(id: string) {
-  return `/?${new URLSearchParams({ benchmark: id })}`;
+  return `?${new URLSearchParams({ benchmark: id })}`;
 }
 
 export function navigationGroups(catalog: Catalog) {
