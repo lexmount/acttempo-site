@@ -302,7 +302,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
     if (!benchmark) return [];
     const metricColumn = (item: Metric): TableColumn<Provider> => ({
       id: `metric:${item.id}`, label: item.label.split(" · ").map(t).join(" · "), direction: item.direction,
-      value: provider => provider.scores[item.id], rankable: rankableMetric(benchmark),
+      value: provider => provider.scores[item.id], rankable: rankableMetric(benchmark) && item.highlightBest !== false,
       highlight: rankableMetric(benchmark) && item.highlightBest !== false,
       winnerLabel: t(bestValueLabel(benchmark, item.direction, item)),
       details: item.description && <InfoTooltip label={t(item.label)} description={metricDescription(item)} detailsLabel={t("details")} />,

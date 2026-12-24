@@ -630,3 +630,17 @@ test('Open a page in the language named by the link', async ({page}, info)=>{
   await page.goto('/?lang=fr');
   await expect(page.locator('html')).toHaveAttribute('lang',info.project.metadata.language);
 });
+
+test('Only comparable timing columns assign ranks after sorting', async ({page}) => {
+  for (const [benchmark, clocks] of [['osworld',['session','first']],['miniwob',['typed','audio']]]) {
+    await page.goto('/?benchmark='+benchmark);
+    for (const clock of clocks) {
+      const header = page.locator(`#results th[data-column="metric:time-${clock}"]`);
+      await header.getByRole('button').first().click();
+      await expect(header).toHaveAttribute('aria-sort','ascending');
+      const ranks = page.locator('#results tbody .rank-cell');
+      if (clock==='first') await expect(ranks).toHaveText(['1','2']);
+      else await expect(ranks).toHaveCount(0);
+    }
+  }
+});
