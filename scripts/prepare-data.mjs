@@ -318,28 +318,43 @@ export async function prepareData({ write = true } = {}) {
   const samples = JSON.parse(execFileSync(python, ["-I","-m","livestage.showcase",
     clipRoot,...files.map(({report})=>report.source.sha256),
     ...(write ? [] : ["--check"])],{encoding:"utf8"}));
-  // The live pilot is separate from the screenshot cohort. Bind its teaching
-  // clip only to this edition and leave the renderer and scored rows unchanged.
-  const study = "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff";
-  if (Object.hasOwn(samples, study) && !samples[study]) {
-    const raw = await readFile(path.join(root, "benchmarks/examples/osworld-044.mp4"));
+  // These clips are separate from the scored rows. Bind each one only to this
+  // edition of its study and leave the renderer and scored rows unchanged.
+  const clips = [{
+    study:"2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff",
+    source:"osworld-044.mp4", sha256:"1c36e402fab12b226b9ece264fa4784ff6d440ee813705438ecf0384630ad8a7",
+    task:"OSWorld 2.1 · 044",
+    en:["Can both agents export a video in Shotcut?",
+        "Watch the same 38 seconds of both runs, starting 24 seconds after handoff.",
+        "Skydive reaches the export settings while Freefall is still looking for the project. File names and settings are masked."],
+    zh:["两款智能体都能用 Shotcut 导出视频吗？",
+        "从接手任务的第 24 秒开始，并排看两款智能体在接下来 38 秒里的操作。",
+        "Skydive 已经进入导出设置，Freefall 还在找项目文件。文件名和参数已遮挡。"]
+  }, {
+    study:"075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2",
+    source:"game-bench-slalom.mp4", sha256:"67aded77dfb0ecd40547d90a13f2b49c577b7ef425e766ce97b48d37037d6986",
+    task:"Game Bench · Slalom",
+    en:["Can both agents ski through all 12 gates?",
+        "Both agents get the same course. Watch the first 26 seconds at real speed.",
+        "Skydive clears all 12 gates in 24.4 seconds. Freefall keeps missing the first gate and has cleared none."],
+    zh:["两款智能体都能滑过全部 12 道旗门吗？",
+        "赛道完全相同，按真实速度并排看开局后的 26 秒。",
+        "Skydive 用 24.4 秒穿过全部 12 道旗门，Freefall 一直错过第一道，一道都没过。"],
+    note:{
+      en:"Silent recordings, excluded from the leaderboard. Skydive is on the left in a replay made after its scored run. Freefall is on the right in a separate run with gpt-6-luna.",
+      zh:"无声录屏，不计入榜单。左侧为 Skydive，是正式测试后的重玩；右侧为 Freefall，来自另一场使用 gpt-6-luna 的测试。"}
+  }];
+  for (const {study, source, sha256, ...clip} of clips) {
+    if (!Object.hasOwn(samples, study) || samples[study]) continue;
+    const raw = await readFile(path.join(root, "benchmarks/examples", source));
     const digest = createHash("sha256").update(raw).digest("hex");
-    if (digest !== "1c36e402fab12b226b9ece264fa4784ff6d440ee813705438ecf0384630ad8a7")
-      throw new Error("OSWorld example video failed its integrity check");
+    if (digest !== sha256) throw new Error(`Example video ${source} failed its integrity check`);
     const file = digest + ".mp4";
     if (write) {
       await mkdir(clipRoot, {recursive:true});
       await writeFile(path.join(clipRoot, file), raw);
     }
-    samples[study] = {
-      file, bytes:raw.length, task:"OSWorld 2.1 · 044", kind:"paired", silent:true,
-      en:["Can both agents export a video in Shotcut?",
-          "Watch the same 38 seconds of both runs, starting 24 seconds after handoff.",
-          "Skydive reaches the export settings while Freefall is still looking for the project. File names and settings are masked."],
-      zh:["两款智能体都能用 Shotcut 导出视频吗？",
-          "从接手任务的第 24 秒开始，并排看两款智能体在接下来 38 秒里的操作。",
-          "Skydive 已经进入导出设置，Freefall 还在找项目文件。文件名和参数已遮挡。"]
-    };
+    samples[study] = {file, bytes:raw.length, kind:"paired", silent:true, ...clip};
   }
   for (const {report} of files) {
     const sample=samples[report.source.sha256];

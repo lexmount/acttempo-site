@@ -30,7 +30,7 @@ export type BenchmarkInfo = {
   criterion?: Record<"en"|"zh", string>;
   recordings?: { url: string; count: number };
   example?: BenchmarkExample;
-  sample?: { task:string; url:string; kind:"paired"; bytes:number; silent?:boolean;
+  sample?: { task:string; url:string; kind:"paired"; bytes:number; silent?:boolean; note?:Record<"en"|"zh", string>;
     en:[string,string,string]; zh:[string,string,string] };
   axisLabel?: string;
   overviewLabel?: string;

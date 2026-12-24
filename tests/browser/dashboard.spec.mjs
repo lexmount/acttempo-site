@@ -380,7 +380,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
   await expect(overview.locator('.score-na')).toHaveCount(8);
-  await expect(overview.locator('[data-sample]')).toHaveCount(6);
+  await expect(overview.locator('[data-sample]')).toHaveCount(7);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
   await controls.first().click();
@@ -422,7 +422,7 @@ test('Home radar follows setup, compares shared scores and keeps one video label
   await expect(hero.locator('.brand-note b')).toHaveText(['Live','Stage']);
   await expect(hero.getByText(zh ? /实时操作/ : /act in real time/)).toBeVisible();
   const label = zh ? '视频示例' : 'Video example';
-  await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(6).fill(label));
+  await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(7).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
   await expect(page).toHaveURL(/benchmark=macosworld/);
   await expect(page.locator('.benchmark-links [data-sample="example"]')).toHaveText(label);
@@ -617,6 +617,31 @@ test('OSWorld video plays from home, track and benchmark without changing the st
     await expect(dialog.locator('.case-link')).toHaveAttribute('href', '/studies/osworld-v21/'+(zh?'zh':'en')+'/ubuntu-044.html');
     await page.keyboard.press('Escape');
   }
+});
+
+test('Game Bench video plays from home, track and benchmark without changing the study',async({page},info)=>{
+  test.setTimeout(60000);
+  const zh=info.project.metadata.language==='zh';
+  const name=zh ? /视频示例 · Game Bench/ : /Video example · Game Bench/;
+  for(const path of ['/', '/?track=games', '/?benchmark=game-bench']){
+    await page.goto(path);
+    await page.getByRole('button',{name}).click();
+    const dialog=page.locator('dialog[open]');
+    await expect(dialog.locator('.clip-id')).toContainText('Slalom');
+    await expect(dialog.locator('.clip-note')).toContainText(zh?'不计入榜单':'excluded from the leaderboard');
+    await expect(dialog.locator('.clip-note')).not.toContainText('108');
+    const video=dialog.locator('video');
+    await expect.poll(()=>video.evaluate(v=>v.currentTime),{timeout:15000}).toBeGreaterThan(0);
+    expect(await video.evaluate(v=>v.duration)).toBeCloseTo(26,1);
+    await video.evaluate(v=>{v.pause();v.currentTime=20});
+    await expect.poll(()=>video.evaluate(v=>!v.seeking && v.currentTime)).toBe(20);
+    for(const view of [1,2,0]){
+      await dialog.getByRole('radio').nth(view).check();
+      expect(await video.evaluate(v=>v.currentTime)).toBe(20);
+    }
+    await page.keyboard.press('Escape');
+  }
+  await expect(page.locator('tr[data-provider="skydive"] [data-column="metric:overall"]')).toContainText('72.0%');
 });
 
 test('OSWorld shows mean scores including partial credit and links to the runner', async ({page}) => {
