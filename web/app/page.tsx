@@ -19,7 +19,7 @@ export default function Page() {
     benchmarks: source.benchmarks.map(bench => ({...bench, definitions: []})),
   };
   const reports = files.filter(({report})=>Object.hasOwn(reportMetadata.reports,report.id)).map(({report}) => ({
-    id: report.id, benchmarks: report.benchmarks.map(({reportUrl}) => ({reportUrl})),
+    id: report.id, performance: report.performance, benchmarks: report.benchmarks.map(({id,reportUrl}) => ({id,reportUrl})),
   }));
   return <>
     <script dangerouslySetInnerHTML={{__html: `{

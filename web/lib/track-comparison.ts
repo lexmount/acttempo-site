@@ -17,7 +17,7 @@ export function comparisonColumns(catalog: Catalog, snapshots: Snapshot[], track
   const columns: ComparisonColumn[] = catalog.benchmarks.filter(bench => bench.trackId === trackId && (!bench.outputLayer || bench.outputLayer === layer)).map(info => {
     const snapshot = snapshots.filter(s => s.benchmarks.some(b => b.id === info.id)).sort((a,b) => compareVersions(a.version,b.version)).at(-1) ?? null;
     const result = snapshot?.benchmarks.find(b => b.id === info.id);
-    const benchmark = result ? resolveBenchmark(catalog,result) : null;
+    const benchmark = result ? resolveBenchmark(catalog,result,snapshot?.performance) : null;
     const definition = benchmark ?? info.definitions.at(-1)!;
     const metric = definition.metrics.find(m => m.id === definition.primaryMetric)!;
     return {info,benchmark,metric,snapshot};

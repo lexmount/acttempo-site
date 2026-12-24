@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, BookOpenText, ChevronUp, CircleDashed, Database, Layers3, Menu, MessageSquare, X } from "lucide-react";
 import { rankableMetric, canonicalVersion, benchmarkEntries, bestValueLabel, formatMetric, formatPricing, latestEntry, reportEntries, resolveBenchmark, selectEntry, type Catalog, type Entry, type Metric, type Provider, type ReportFile, type Snapshot } from "../lib/results";
-import Timing from "./timing";
+import Timing, {TimingCell} from "./timing";
+import type {Performance} from "../lib/results";
+import {timingValue} from "../lib/timing";
 import DatasetStats from "./dataset-stats";
 import ExampleDialog from "./example-dialog";
 import { SampleButtons } from "./overview-bars";
@@ -164,8 +166,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
           ? selectEntry(resultEntries, requestedVersion, benchmark)
           : latestEntry(resultEntries, benchmark);
         const version = selectedEntry ? canonicalVersion(selectedEntry.version) : requestedVersion ?? "";
-        const selectedResult = records.find(record => record.id === selectedEntry?.id)?.benchmarks.find(item => item.id === benchmark);
-        const selectedBenchmark = selectedResult ? resolveBenchmark(benchmarkCatalog, selectedResult) : null;
+        const selectedSnapshot = records.find(record => record.id === selectedEntry?.id);
+        const selectedResult = selectedSnapshot?.benchmarks.find(item => item.id === benchmark);
+        const selectedBenchmark = selectedResult ? resolveBenchmark(benchmarkCatalog, selectedResult, selectedSnapshot?.performance) : null;
         const selectedMetric = (selectedBenchmark ? decisionMetrics(selectedBenchmark, true, selectedBenchmark.primaryMetric) : []).find(item => item.id === params.get("metric")) ?? selectedBenchmark?.metrics.find(item => item.id === selectedBenchmark.primaryMetric);
         setSelection({
           benchmark,
@@ -213,7 +216,7 @@ export default function Dashboard({home}: {home?: HomeData}) {
   const showHome = home && !entries && !loading && !error;
   const t = translator(language, navigation, snapshot);
   const result = snapshot?.benchmarks.find(item => item.id === selection.benchmark);
-  const benchmark = catalog && result ? resolveBenchmark(catalog, result) : null;
+  const benchmark = catalog && result ? resolveBenchmark(catalog, result, snapshot?.performance) : null;
   const evaluationScope = snapshot ? evaluationScopeCopy(snapshot, language, snapshots) : null;
   const taskSet = snapshot && taskSetVersions[snapshot.id];
   const details = catalog?.benchmarks.find(item => item.id === selection.benchmark);
@@ -263,8 +266,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
     setMoreMetrics(false);
     const latest = entries ? latestEntry(entries, id) : null;
     const version = latest ? canonicalVersion(latest.version) : "";
-    const selectedResult = snapshots.find(record => record.id === latest?.id)?.benchmarks.find(item => item.id === id);
-    const selected = catalog && selectedResult ? resolveBenchmark(catalog, selectedResult) : null;
+    const selectedSnapshot = snapshots.find(record => record.id === latest?.id);
+    const selectedResult = selectedSnapshot?.benchmarks.find(item => item.id === id);
+    const selected = catalog && selectedResult ? resolveBenchmark(catalog, selectedResult, selectedSnapshot?.performance) : null;
     const primary = selected?.metrics.find(item => item.id === selected.primaryMetric);
     setSelection({ benchmark: id, version, metric: primary?.id ?? "passRate" });
     setDirection(primary?.direction ?? "desc");
@@ -279,8 +283,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
     setSelectedProvider(null);
     setShowExample(false);
     const selectedEntry = entries ? selectEntry(entries, version, selection.benchmark) : null;
-    const selectedResult = snapshots.find(record => record.id === selectedEntry?.id)?.benchmarks.find(item => item.id === selection.benchmark);
-    const selected = catalog && selectedResult ? resolveBenchmark(catalog, selectedResult) : null;
+    const selectedSnapshot = snapshots.find(record => record.id === selectedEntry?.id);
+    const selectedResult = selectedSnapshot?.benchmarks.find(item => item.id === selection.benchmark);
+    const selected = catalog && selectedResult ? resolveBenchmark(catalog, selectedResult, selectedSnapshot?.performance) : null;
     const selectedMetric = (selected ? decisionMetrics(selected, true, selected.primaryMetric) : []).find(item => item.id === selection.metric) ?? selected?.metrics.find(item => item.id === selected.primaryMetric);
     setSelection(current => ({ ...current, version, metric: selectedMetric?.id ?? current.metric }));
     if (selectedMetric && selectedMetric.id !== selection.metric) setDirection(selectedMetric.direction);
@@ -296,8 +301,8 @@ export default function Dashboard({home}: {home?: HomeData}) {
   function tableColumns(): TableColumn<Provider>[] {
     if (!benchmark) return [];
     const metricColumn = (item: Metric): TableColumn<Provider> => ({
-      id: `metric:${item.id}`, label: t(item.label), direction: item.direction,
-      value: provider => provider.scores[item.id], rankable: rankableMetric(benchmark),
+      id: `metric:${item.id}`, label: item.label.split(" · ").map(t).join(" · "), direction: item.direction,
+      value: provider => provider.scores[item.id], rankable: rankableMetric(benchmark) && item.highlightBest !== false,
       highlight: rankableMetric(benchmark) && item.highlightBest !== false,
       winnerLabel: t(bestValueLabel(benchmark, item.direction, item)),
       details: item.description && <InfoTooltip label={t(item.label)} description={metricDescription(item)} detailsLabel={t("details")} />,
@@ -308,7 +313,9 @@ export default function Dashboard({home}: {home?: HomeData}) {
         if (counts) details.push(`${counts.count} / ${counts.total}`);
         return details.join(" · ") || undefined;
       },
-      render: provider => item.unit === "usd" && catalog?.pricingSources?.[provider.id]?.length ? <div className="metric-heading"><span>{formatMetric(provider.scores[item.id], item.unit, item.decimals, item.signed)}</span><InfoTooltip label={`${provider.name} · ${t("Billing basis")}`} description={t(provider.billingDescription ?? "The table retains the evaluation report’s quoted price. Official rates may change.")} sources={catalog.pricingSources[provider.id]} sourcesLabel={t("Official pricing")} detailsLabel={t("details")} /></div> : formatMetric(provider.scores[item.id], item.unit, item.decimals, item.signed, provider.counts?.[item.id]),
+      render: provider => item.id.startsWith("time-")
+        ? <TimingCell value={timingValue(snapshot?.performance?.[provider.id as keyof Performance],item.id)} language={language} />
+        : item.unit === "usd" && catalog?.pricingSources?.[provider.id]?.length ? <div className="metric-heading"><span>{formatMetric(provider.scores[item.id], item.unit, item.decimals, item.signed)}</span><InfoTooltip label={`${provider.name} · ${t("Billing basis")}`} description={t(provider.billingDescription ?? "The table retains the evaluation report’s quoted price. Official rates may change.")} sources={catalog.pricingSources[provider.id]} sourcesLabel={t("Official pricing")} detailsLabel={t("details")} /></div> : formatMetric(provider.scores[item.id], item.unit, item.decimals, item.signed, provider.counts?.[item.id]),
     });
     return [
       ...leadingMetrics.map(metricColumn),

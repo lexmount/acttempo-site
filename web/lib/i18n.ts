@@ -4,6 +4,12 @@ export type Language = "en" | "zh";
 export const LANGUAGE_KEY = "livestage-language";
 
 const chinese: Record<string, string> = {
+  "Session": "会话耗时",
+  "Typed session": "文字会话",
+  "Spoken session": "语音会话",
+  "First action frame": "首次操作回传",
+  "Cue to red click": "切换到红色",
+  "Time to silence": "停声延迟",
   "Dataset statistics": "数据集统计",
   "Close statistics": "关闭统计",
   "Samples": "样本数",

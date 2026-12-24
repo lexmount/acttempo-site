@@ -1,3 +1,4 @@
+import {timingMetrics, timingValue} from "./timing.ts";
 import { methodTags, tagsForMethod } from "./method-tags.mjs";
 import { canonicalVersion, compareVersions, releaseDate } from "./result-version.mjs";
 export { canonicalVersion, compareVersions } from "./result-version.mjs";
@@ -94,7 +95,8 @@ export function reportEntries(files: ReportFile[]): Entry[] {
   }));
 }
 
-export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult): Benchmark {
+export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult, performance?: Performance): Benchmark {
+  const timing = timingMetrics(performance);
   const info = catalog.benchmarks.find(item => item.id === result.id);
   const definition = info?.definitions.find(item => item.id === result.definitionId);
   if (!info || !definition) throw new Error("Unknown benchmark or evaluation definition");
@@ -102,7 +104,8 @@ export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult): Ben
   return {
     ...details, ...definition, ...result,
     reportUrl: result.reportUrl ?? info.reportUrl,
-    metrics: definition.metrics.map(metric => {
+    keyMetricIds: [...(definition.keyMetricIds ?? [definition.primaryMetric]), ...timing.map(metric=>metric.id)],
+    metrics: [...definition.metrics,...timing].map(metric => {
       const sample = result.metricSamples?.[metric.id];
       const context = [sample?.sampleCount === null || sample?.sampleCount === undefined ? "" : `${sample.sampleCount} samples.`,
         sample?.scope === "all-search-calls" ? "Shared across both query sets." : "", sample?.note].filter(Boolean).join(" ");
@@ -114,7 +117,9 @@ export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult): Ben
     }),
     providers: result.providers.map(provider => {
       const method = catalog.methods.find(item => item.providerIds.includes(provider.id));
-      return {...provider, tags: tagsForMethod(provider.mode, method?.tags)};
+      const record = performance?.[provider.id as keyof Performance];
+      const times = Object.fromEntries(timing.map(({id})=>[id,timingValue(record,id)?.medianMs ?? null]));
+      return {...provider, scores:{...provider.scores,...times}, tags: tagsForMethod(provider.mode, method?.tags)};
     }),
     providerCount: result.providers.length,
   };
