@@ -72,8 +72,8 @@ export function reportDestination(metadata: Pick<ReportMetadata, "urls" | "origi
   return { href: fallback, language: undefined };
 }
 
-export type ReportReference = Pick<Snapshot, "id"> & {
-  benchmarks: Pick<Snapshot["benchmarks"][number], "reportUrl">[];
+export type ReportReference = Pick<Snapshot, "id" | "performance"> & {
+  benchmarks: Pick<Snapshot["benchmarks"][number], "reportUrl" | "id">[];
 };
 
 export function evaluationReports(catalog: Catalog, snapshots: ReportReference[], current?: BenchmarkInfo, language: Language = "en") {

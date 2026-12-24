@@ -21,19 +21,16 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await expect(page.locator('html')).toHaveAttribute('lang',language);
   const seen = new Set();
   await expect(page.locator('.article-card').first()).toBeVisible();
-  if (info.project.name.startsWith('phone')) await expect(page.locator('.article-grid')).toHaveAttribute('data-page-size','2');
-  while (seen.size < articles) {
-    const before = seen.size;
-    for (const card of await page.locator('.article-card').all()) {
-      const link=card.locator('h3 a');
+  const feature = page.locator('#reports .article-card');
+  await expect(feature).toHaveCount(1);
+  await expect(feature.locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/'+(language==='zh'?'akkNHIVdQZv_':'P84-3az0gBK7'));
+  const studies = page.locator('#reports .article-tags a');
+  await expect(studies).toHaveCount(articles);
+  for (const link of await studies.all()) {
       await expect(link).toHaveAttribute('hreflang',language);
-      const source=await card.getAttribute('data-report');
-      seen.add(source);
       const url=await link.getAttribute('href');
-      const external = metadata.reports[source].urls[language];
-      if (external.startsWith("https://")) {
-        await expect(card.getByRole("link",{name:/Yours/})).toHaveAttribute("href",external);
-      }
+      const source=url.split('/')[2];
+      seen.add(source);
       expect(url).toBe(`/studies/${source}/${language}/index.html`);
       if (url.startsWith('/studies/')) {
         const [detail]=await Promise.all([page.waitForEvent('popup'),link.click()]);
@@ -49,9 +46,6 @@ test('Open every study in the selected language', async ({page}, info)=>{
         await expect(detail.locator('tbody tr').first()).toBeAttached();
         await detail.close();
       }
-    }
-    expect(seen.size).toBeGreaterThan(before);
-    if (seen.size < articles) await page.locator('.report-pagination button').last().click();
   }
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
@@ -235,17 +229,14 @@ test('Playback coverage and interruption latency stay separate',async({page})=>{
   const panel=page.locator('.timing');
   await expect(panel).toContainText('248/400 (62.0%)');
   await expect(panel).toContainText('377/400');
-  const silent = panel.locator('tbody tr').filter({hasText:'Skydive'});
-  await expect(silent).toContainText(/not applicable|不适用/i);
-  await expect(silent).toContainText('0/400');
-  for (const cell of await panel.locator('tbody th').all()) {
-    expect(await cell.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  }
+  await expect(panel).toContainText('0/400');
+  await expect(panel.locator('table')).toHaveCount(0);
+  const latency=page.locator('[data-column="metric:time-silence"]');
+  await expect(page.locator('tr[data-provider="skydive"]').locator(latency)).toContainText(/not applicable|不适用/i);
+  await expect(page.locator('tr[data-provider="freefall"]').locator(latency)).toContainText('0.706 sP95 2.67 s · n=248');
   await panel.locator('summary').click();
   await expect(panel.locator('details[open]')).toContainText('lighthouse');
   await expect(panel).toContainText('186/400 (46.5%)');
-  await expect(panel.locator('tbody tr').filter({hasText:'Skydive'}).locator('td')).toHaveText(['0','—','—']);
-  await expect(panel.locator('tbody tr').filter({hasText:'Freefall'}).locator('td')).toHaveText(['248','706','2670']);
 });
 
 test('Audio-only reference prices appear only with measured input',async({page})=>{
@@ -500,7 +491,7 @@ test('Shared pages point to the public website and the project citation', async 
 test('Game Bench follows the same overview, track, scores and export routes', async ({page}, info) => {
   const zh = info.project.metadata.language === 'zh';
   await page.goto('/');
-  await expect(page.locator('.overview-stats dd')).toHaveText(['3', '7', '7']);
+  await expect(page.locator('.overview-stats dd')).toHaveText(['3', '7', '3']);
   const game = page.locator('.score-row[data-benchmark="game-bench"]');
   await expect(game.locator('.score-line')).toHaveText(['72.0%',/No data|暂无数据/,/No data|暂无数据/]);
   await expect(game.locator('a')).toHaveAttribute('href','/?benchmark=game-bench');
@@ -604,6 +595,16 @@ test('OSWorld shows mean scores including partial credit and links to the runner
   await expect(page.locator('#results')).toContainText('10.7%');
   await expect(page.locator('#results')).toContainText('0.2%');
   await expect(page.locator('#results')).toContainText('3.7%');
+  await expect(page.locator('#results tr[data-provider="skydive"]')).toContainText('605.5305 s');
+  await expect(page.locator('#results tr[data-provider="freefall"]')).toContainText('5.558 sP95 60.195 s · n=85');
+  await expect(page.locator('#charts .radar-axis')).toHaveCount(3);
+  await expect(page.locator('.timing table')).toHaveCount(0);
+  await page.goto('/');
+  await page.locator('.show-times input').check();
+  const row=page.locator('[data-benchmark="osworld"]');
+  await expect(row).toContainText('12.258 s');
+  await row.locator('.case-link').click();
+  await expect(page.locator('body')).toContainText('044');
 });
 
 test('Open a page in the language named by the link', async ({page}, info)=>{

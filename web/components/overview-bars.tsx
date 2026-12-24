@@ -8,6 +8,8 @@ import { benchmarkHref, trackHref, trackOverview } from "../lib/overview";
 import { ScoreRadar, rate, sharedAxes } from "./score-radar";
 import ChartSwitch, { type ChartView } from "./chart-switch";
 import EvidenceNote from "./evidence-note";
+import {TimingSummary} from "./timing";
+import type {ReportReference} from "../lib/overview";
 import ExampleDialog from "./example-dialog";
 
 type Local = { language: Language; t: (text: string) => string };
@@ -17,6 +19,7 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const zh = language === "zh";
+  if (bench.id==="osworld" && !bench.sample) return <a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}>{zh?"第 044 题":"Case 044"} →</a>;
   if (!bench.sample) return null;
   return (
     <>
@@ -48,11 +51,13 @@ export function SampleButtons({ bench, language, t }: Local & { bench: Benchmark
 }
 
 export function OverviewBars({
-  catalog,
+  catalog, snapshots,
   language,
   t,
-}: Local & { catalog: Catalog }) {
+}: Local & { catalog: Catalog; snapshots: ReportReference[] }) {
   const zh = language === "zh";
+  const [showTimes,setShowTimes] = useState(false);
+  const times = new Map(snapshots.flatMap(s=>s.benchmarks.map(b=>[b.id,s.performance] as const)));
   const groups = trackOverview(catalog);
   const benchmarks = groups.flatMap(group => group.benchmarks);
   const products = new Map(benchmarks.flatMap(bench =>
@@ -75,6 +80,7 @@ export function OverviewBars({
       <p>{zh
         ? "OSWorld 展示含部分得分的平均分，其他任务展示通过率。雷达图只画每项共同任务都有成绩的产品。语音停声单独测量，不参与排名。"
         : "OSWorld shows mean scores including partial credit. Other tasks show pass rates. The radar shows products with a score on every shared task. The audio check is separate and unranked."}</p>
+      <label className="show-times"><input type="checkbox" checked={showTimes} onChange={e=>setShowTimes(e.target.checked)}/>{zh?"显示中位耗时（各项计时口径见详情）":"Show median times (see each benchmark for timing rules)"}</label>
       <div className={radar ? "overview-radar" : undefined}>
         {radar && <ScoreRadar axes={axes} t={t} />}
         <table className="score-table" aria-labelledby="overview-title">
@@ -125,6 +131,7 @@ export function OverviewBars({
                             </span>}
                           </>
                         )}
+                        {showTimes && <TimingSummary data={times.get(bench.id)} product={id} t={t}/>}
                       </td>
                     );
                   })}

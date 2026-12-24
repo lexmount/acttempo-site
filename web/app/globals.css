@@ -815,15 +815,12 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .timing { margin: 32px 0; color: #243d2c; }
 .timing h2 { font-size: 21px; }
 .timing p { color: #526258; font-size: 14px; line-height: 1.6; margin: 12px 0; }
-.timing-scroll { overflow-x: auto; border: 1px solid #e1e6e2; border-radius: 12px; margin-top: 16px; }
-.timing table { table-layout: auto; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
-.timing th, .timing td { text-align: right; padding: 12px; white-space: nowrap; }
-.timing th:first-child { text-align: left; white-space: normal; }
-.timing th div { margin-top: 4px; color: #425a4c; }
-@media(max-width: 600px) { .timing th, .timing td { padding: 9px 5px; white-space: normal; } }
-.timing thead { background: #f4f7f4; }
-.timing tbody tr { border-top: 1px solid #e6ebe7; }
-
+.show-times {display:flex; align-items:center; gap:7px; font-size:14px; margin:0 0 12px; cursor:pointer;}
+.show-times input {accent-color:#006448;}
+.time-value small,.time-summary small {display:block; margin-top:4px; font-size:12px; font-weight:400; color:#426454; white-space:normal;}
+.case-link {display:inline-block; padding:8px; color:#006448; font-size:14px;}
+#reports > h3 {font-size:16px; margin:20px 0 8px;}
+#reports .article-card {align-items:flex-start; padding:20px; min-height:0;}
 .score-overview { margin: 30px 0; color:var(--ink); }
 .score-heading,.sample-buttons,.sample-buttons button { display:flex; align-items:center; gap:10px; }
 .score-heading { justify-content:space-between; flex-wrap:wrap; }
