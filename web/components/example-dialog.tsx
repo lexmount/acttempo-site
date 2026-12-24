@@ -61,7 +61,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       <span className="clip-id">{sample.task}</span>
       <h3>{sample[language][0]}</h3>
       <p>{sample[language][1]}</p>
-      <p className="clip-note">{sample.silent
+      <p className="clip-note">{sample.note ? sample.note[language] : sample.silent
         ? (zh ? "实时画面试跑，裁剪后的无声录屏，不计入 108 题榜单。左侧为 Skydive，右侧为 Freefall。" : "Live pilot · cropped, silent recording excluded from the 108-task leaderboard. Skydive is on the left, Freefall on the right.")
         : zh ? "独立补录，不计入榜单。左声道为 Skydive，右声道为 Freefall。" : "Recorded separately from scored runs. Skydive is on the left channel and Freefall on the right."} · {Math.ceil(sample.bytes/1000)} KB</p>
       <fieldset className="clip-views" key={sample.url}>
