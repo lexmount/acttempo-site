@@ -13,13 +13,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 7,
-        "elapsed_ms": 64038,
-        "first_ms": 7632,
+        "actions": 6,
+        "elapsed_ms": 44697,
+        "first_ms": 4891,
         "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 11
+        "guest_confirmations": 0
       }
     },
     {
@@ -34,12 +36,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 68,
-        "elapsed_ms": 605118,
-        "first_ms": 11346,
-        "status": "timeout",
+        "actions": 114,
+        "elapsed_ms": 479325,
+        "first_ms": 4623,
+        "status": "finish",
         "model": "gpt-6-luna",
-        "max_tokens": 4096
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 2
       }
     },
     {
@@ -54,12 +59,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 2600,
-        "first_ms": null,
-        "status": "asked",
+        "actions": 65,
+        "elapsed_ms": 311068,
+        "first_ms": 4774,
+        "status": "finish",
         "model": "gpt-6-luna",
-        "max_tokens": 4096
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 2
       }
     },
     {
@@ -94,13 +102,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 22,
-        "elapsed_ms": 108492,
-        "first_ms": 8308,
-        "status": "asked",
+        "actions": 135,
+        "elapsed_ms": 605069,
+        "first_ms": 4137,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 23
+        "guest_confirmations": 1
       }
     },
     {
@@ -116,12 +126,14 @@
       "freefall": {
         "score": 0.0,
         "actions": 2,
-        "elapsed_ms": 69514,
-        "first_ms": 4833,
-        "status": "asked",
+        "elapsed_ms": 15828,
+        "first_ms": 7506,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 4
+        "guest_confirmations": 0
       }
     },
     {
@@ -178,13 +190,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 40,
-        "elapsed_ms": 241700,
-        "first_ms": 3216,
-        "status": "asked",
+        "actions": 160,
+        "elapsed_ms": 602265,
+        "first_ms": 4957,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 1
+        "guest_confirmations": 3
       }
     },
     {
@@ -239,12 +253,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 15,
-        "elapsed_ms": 124324,
-        "first_ms": 8029,
-        "status": "message_limit",
+        "actions": 190,
+        "elapsed_ms": 600752,
+        "first_ms": 5339,
+        "status": "timeout",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 1
       }
     },
     {
@@ -279,13 +296,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 11,
-        "elapsed_ms": 241134,
-        "first_ms": 19233,
-        "status": "message_limit",
+        "actions": 147,
+        "elapsed_ms": 605136,
+        "first_ms": 10587,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 20
+        "guest_confirmations": 53
       }
     },
     {
@@ -361,13 +380,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 48,
-        "elapsed_ms": 285520,
-        "first_ms": 4435,
-        "status": "message_limit",
+        "actions": 81,
+        "elapsed_ms": 605099,
+        "first_ms": 10855,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 96
+        "guest_confirmations": 12
       }
     },
     {
@@ -382,13 +403,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 6,
-        "elapsed_ms": 75373,
-        "first_ms": 10911,
+        "actions": 4,
+        "elapsed_ms": 26524,
+        "first_ms": 7874,
         "status": "asked",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 17
+        "guest_confirmations": 0
       }
     },
     {
@@ -402,14 +425,16 @@
         "model": "1002633"
       },
       "freefall": {
-        "score": 0.0,
-        "actions": 34,
-        "elapsed_ms": 190136,
-        "first_ms": 5299,
-        "status": "message_limit",
+        "score": 0.1,
+        "actions": 146,
+        "elapsed_ms": 588828,
+        "first_ms": 6004,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 1,
         "max_tokens": 16384,
-        "guest_confirmations": 10
+        "guest_confirmations": 0
       }
     },
     {
@@ -466,13 +491,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 24846,
-        "first_ms": null,
-        "status": "asked",
+        "actions": 8,
+        "elapsed_ms": 221192,
+        "first_ms": 64903,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 5
+        "guest_confirmations": 22
       }
     },
     {
@@ -487,13 +514,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 5,
-        "elapsed_ms": 25877,
-        "first_ms": 4342,
-        "status": "asked",
+        "actions": 109,
+        "elapsed_ms": 602308,
+        "first_ms": 5522,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 6
+        "guest_confirmations": 13
       }
     },
     {
@@ -529,13 +558,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 25,
-        "elapsed_ms": 224662,
-        "first_ms": 3520,
-        "status": "message_limit",
+        "actions": 68,
+        "elapsed_ms": 508485,
+        "first_ms": 4627,
+        "status": "asked",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 28
+        "guest_confirmations": 11
       }
     },
     {
@@ -611,13 +642,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 83,
-        "elapsed_ms": 505827,
-        "first_ms": 3363,
-        "status": "message_limit",
+        "actions": 79,
+        "elapsed_ms": 289599,
+        "first_ms": 7061,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 25
+        "guest_confirmations": 16
       }
     },
     {
@@ -632,13 +665,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 6,
-        "elapsed_ms": 43369,
-        "first_ms": 7883,
-        "status": "asked",
+        "actions": 119,
+        "elapsed_ms": 605132,
+        "first_ms": 4664,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 8
+        "guest_confirmations": 5
       }
     },
     {
@@ -673,13 +708,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 1,
-        "elapsed_ms": 66187,
-        "first_ms": 16231,
-        "status": "message_limit",
+        "actions": 185,
+        "elapsed_ms": 605133,
+        "first_ms": 9360,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 10
+        "guest_confirmations": 147
       }
     },
     {
@@ -694,13 +731,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 4881,
-        "first_ms": null,
-        "status": "done",
+        "actions": 51,
+        "elapsed_ms": 313373,
+        "first_ms": 14397,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 1
+        "guest_confirmations": 7
       }
     },
     {
@@ -757,12 +796,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 2,
-        "elapsed_ms": 55892,
-        "first_ms": 8954,
-        "status": "message_limit",
+        "actions": 133,
+        "elapsed_ms": 605136,
+        "first_ms": 5154,
+        "status": "timeout",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 7
       }
     },
     {
@@ -796,14 +838,16 @@
         "model": "1002633"
       },
       "freefall": {
-        "score": 0.0,
-        "actions": 20,
-        "elapsed_ms": 67254,
-        "first_ms": 4226,
-        "status": "asked",
+        "score": 0.1,
+        "actions": 140,
+        "elapsed_ms": 600840,
+        "first_ms": 4392,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 23
+        "guest_confirmations": 11
       }
     },
     {
@@ -839,13 +883,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 6,
-        "elapsed_ms": 31368,
-        "first_ms": 5993,
+        "actions": 20,
+        "elapsed_ms": 117287,
+        "first_ms": 5953,
         "status": "asked",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 9
+        "guest_confirmations": 0
       }
     },
     {
@@ -881,13 +927,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 66,
-        "elapsed_ms": 261288,
-        "first_ms": 6383,
-        "status": "asked",
+        "actions": 36,
+        "elapsed_ms": 121683,
+        "first_ms": 4836,
+        "status": "done",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 32
+        "guest_confirmations": 0
       }
     },
     {
@@ -902,13 +950,14 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 45,
-        "elapsed_ms": 227744,
-        "first_ms": 44477,
+        "actions": 60,
+        "elapsed_ms": 311530,
+        "first_ms": 5112,
         "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
         "max_tokens": 16384,
-        "guest_confirmations": 3
+        "guest_confirmations": 2
       }
     },
     {
@@ -1006,12 +1055,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 7,
-        "elapsed_ms": 186434,
-        "first_ms": 39088,
-        "status": "asked",
+        "actions": 5,
+        "elapsed_ms": 68200,
+        "first_ms": 4900,
+        "status": "done",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 0
       }
     },
     {
@@ -1047,13 +1099,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 32868,
-        "first_ms": null,
+        "actions": 68,
+        "elapsed_ms": 379313,
+        "first_ms": 10291,
         "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 8
+        "guest_confirmations": 2
       }
     },
     {
@@ -1068,13 +1122,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 134,
-        "elapsed_ms": 605044,
-        "first_ms": 5686,
+        "actions": 39,
+        "elapsed_ms": 605121,
+        "first_ms": 5170,
         "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 4
+        "guest_confirmations": 7
       }
     },
     {
@@ -1131,13 +1187,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 1,
-        "elapsed_ms": 28264,
-        "first_ms": 9418,
-        "status": "asked",
+        "actions": 115,
+        "elapsed_ms": 480249,
+        "first_ms": 4517,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 1,
         "max_tokens": 16384,
-        "guest_confirmations": 3
+        "guest_confirmations": 18
       }
     },
     {
@@ -1172,13 +1230,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 94,
-        "elapsed_ms": 605038,
-        "first_ms": 4788,
-        "status": "timeout",
+        "actions": 17,
+        "elapsed_ms": 156773,
+        "first_ms": 4631,
+        "status": "message_limit",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 190
+        "guest_confirmations": 1
       }
     },
     {
@@ -1193,13 +1253,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 9,
-        "elapsed_ms": 147185,
-        "first_ms": 4899,
-        "status": "message_limit",
+        "actions": 7,
+        "elapsed_ms": 122113,
+        "first_ms": 8445,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 4
+        "guest_confirmations": 1
       }
     },
     {
@@ -1214,12 +1276,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 1,
-        "elapsed_ms": 45826,
-        "first_ms": 5994,
-        "status": "message_limit",
+        "actions": 158,
+        "elapsed_ms": 605131,
+        "first_ms": 4281,
+        "status": "timeout",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 1
       }
     },
     {
@@ -1254,13 +1319,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 16150,
-        "first_ms": null,
-        "status": "asked",
+        "actions": 123,
+        "elapsed_ms": 491469,
+        "first_ms": 5625,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 1
+        "guest_confirmations": 11
       }
     },
     {
@@ -1275,12 +1342,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 9,
-        "elapsed_ms": 540497,
-        "first_ms": 474357,
-        "status": "asked",
+        "actions": 43,
+        "elapsed_ms": 352658,
+        "first_ms": 4235,
+        "status": "finish",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 0
       }
     },
     {
@@ -1295,12 +1365,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 4425,
-        "first_ms": null,
-        "status": "done",
+        "actions": 77,
+        "elapsed_ms": 601571,
+        "first_ms": 4659,
+        "status": "timeout",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 0
       }
     },
     {
@@ -1315,12 +1388,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 44279,
-        "first_ms": null,
-        "status": "message_limit",
+        "actions": 197,
+        "elapsed_ms": 588643,
+        "first_ms": 5516,
+        "status": "step_limit",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 103
       }
     },
     {
@@ -1335,13 +1411,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 13,
-        "elapsed_ms": 64896,
-        "first_ms": 5194,
+        "actions": 50,
+        "elapsed_ms": 259585,
+        "first_ms": 7104,
         "status": "asked",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 22
+        "guest_confirmations": 12
       }
     },
     {
@@ -1396,14 +1474,16 @@
         "model": "1002633"
       },
       "freefall": {
-        "score": 0.0,
-        "actions": 6,
-        "elapsed_ms": 601134,
-        "first_ms": 5558,
-        "status": "timeout",
+        "score": 0.04,
+        "actions": 185,
+        "elapsed_ms": 539430,
+        "first_ms": 4527,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 249
+        "guest_confirmations": 173
       }
     },
     {
@@ -1584,13 +1664,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 27,
-        "elapsed_ms": 145939,
-        "first_ms": 3930,
-        "status": "message_limit",
+        "actions": 145,
+        "elapsed_ms": 601637,
+        "first_ms": 10417,
+        "status": "timeout",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 1,
         "max_tokens": 16384,
-        "guest_confirmations": 18
+        "guest_confirmations": 11
       }
     },
     {
@@ -1605,12 +1687,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 10,
-        "elapsed_ms": 92645,
-        "first_ms": 7410,
-        "status": "message_limit",
+        "actions": 115,
+        "elapsed_ms": 605127,
+        "first_ms": 7650,
+        "status": "timeout",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 1,
+        "max_tokens": 16384,
+        "guest_confirmations": 12
       }
     },
     {
@@ -1625,13 +1710,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 3,
-        "elapsed_ms": 48023,
-        "first_ms": 4998,
-        "status": "asked",
+        "actions": 29,
+        "elapsed_ms": 130819,
+        "first_ms": 7408,
+        "status": "done",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 13
+        "guest_confirmations": 1
       }
     },
     {
@@ -1646,13 +1733,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 6,
-        "elapsed_ms": 30098,
-        "first_ms": 3167,
-        "status": "asked",
+        "actions": 30,
+        "elapsed_ms": 182786,
+        "first_ms": 5609,
+        "status": "message_limit",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 16
+        "guest_confirmations": 2
       }
     },
     {
@@ -1810,14 +1899,16 @@
         "model": "1002633"
       },
       "freefall": {
-        "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 271029,
-        "first_ms": null,
-        "status": "asked",
+        "score": 0.22999999999999998,
+        "actions": 55,
+        "elapsed_ms": 192651,
+        "first_ms": 5431,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 10
+        "guest_confirmations": 7
       }
     },
     {
@@ -1873,13 +1964,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 4,
-        "elapsed_ms": 59099,
-        "first_ms": 9370,
-        "status": "message_limit",
+        "actions": 6,
+        "elapsed_ms": 38323,
+        "first_ms": 4110,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 8
+        "guest_confirmations": 0
       }
     },
     {
@@ -1893,14 +1986,16 @@
         "model": "1002633"
       },
       "freefall": {
-        "score": 0.05,
-        "actions": 4,
-        "elapsed_ms": 44375,
-        "first_ms": 4705,
-        "status": "asked",
+        "score": 0.2,
+        "actions": 152,
+        "elapsed_ms": 440007,
+        "first_ms": 4643,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 24
+        "guest_confirmations": 41
       }
     },
     {
@@ -1914,14 +2009,16 @@
         "model": "1002633"
       },
       "freefall": {
-        "score": 0.0,
-        "actions": 39,
-        "elapsed_ms": 289932,
-        "first_ms": 4968,
-        "status": "message_limit",
+        "score": 0.47500000000000003,
+        "actions": 145,
+        "elapsed_ms": 469672,
+        "first_ms": 5138,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 101
+        "guest_confirmations": 21
       }
     },
     {
@@ -1936,13 +2033,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 42,
-        "elapsed_ms": 568887,
-        "first_ms": 60195,
-        "status": "message_limit",
+        "actions": 22,
+        "elapsed_ms": 225811,
+        "first_ms": 5929,
+        "status": "policy_refusal",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 62
+        "guest_confirmations": 10
       }
     },
     {
@@ -1999,13 +2098,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 1,
-        "elapsed_ms": 80300,
-        "first_ms": 9607,
-        "status": "message_limit",
+        "actions": 200,
+        "elapsed_ms": 469517,
+        "first_ms": 5956,
+        "status": "step_limit",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 1
+        "guest_confirmations": 23
       }
     },
     {
@@ -2102,13 +2203,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 46,
-        "elapsed_ms": 220033,
-        "first_ms": 4304,
-        "status": "done",
+        "actions": 39,
+        "elapsed_ms": 284505,
+        "first_ms": 4235,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 50
+        "guest_confirmations": 0
       }
     },
     {
@@ -2144,12 +2247,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 0,
-        "elapsed_ms": 173571,
-        "first_ms": null,
-        "status": "finish",
+        "actions": 168,
+        "elapsed_ms": 600523,
+        "first_ms": 4707,
+        "status": "timeout",
         "model": "gpt-6-luna",
-        "max_tokens": 16384
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
+        "max_tokens": 16384,
+        "guest_confirmations": 18
       }
     },
     {
@@ -2164,13 +2270,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 51,
-        "elapsed_ms": 412245,
-        "first_ms": 8732,
+        "actions": 59,
+        "elapsed_ms": 303689,
+        "first_ms": 4696,
         "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 1,
         "max_tokens": 16384,
-        "guest_confirmations": 77
+        "guest_confirmations": 6
       }
     },
     {
@@ -2185,13 +2293,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 20,
-        "elapsed_ms": 115282,
-        "first_ms": 3800,
+        "actions": 30,
+        "elapsed_ms": 104323,
+        "first_ms": 4538,
         "status": "done",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 3
+        "guest_confirmations": 6
       }
     },
     {
@@ -2206,13 +2316,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 18,
-        "elapsed_ms": 219642,
-        "first_ms": 6422,
-        "status": "message_limit",
+        "actions": 97,
+        "elapsed_ms": 470554,
+        "first_ms": 4101,
+        "status": "asked",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 24
+        "guest_confirmations": 2
       }
     },
     {
@@ -2227,13 +2339,15 @@
       },
       "freefall": {
         "score": 0.0,
-        "actions": 44,
-        "elapsed_ms": 397332,
-        "first_ms": 5128,
-        "status": "asked",
+        "actions": 38,
+        "elapsed_ms": 178087,
+        "first_ms": 4037,
+        "status": "finish",
         "model": "gpt-6-luna",
+        "input_mode": "live-guest-v1",
+        "decision_errors": 0,
         "max_tokens": 16384,
-        "guest_confirmations": 1
+        "guest_confirmations": 2
       }
     }
   ]

@@ -25,7 +25,7 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await expect(page.locator('.article-card').first()).toBeVisible();
   const feature = page.locator('#reports .article-card');
   await expect(feature).toHaveCount(1);
-  await expect(feature.locator('h3 a')).toHaveAttribute('href',language==='zh'?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
+  await expect(feature.locator('h3 a')).toHaveAttribute('href',language==='zh'?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.lexmount.cn/artifact-site/v/M0mA29yi1gesr5OCHF6n0Gi_66MZ8NwK');
   await expect(feature.locator('.article-actions a')).toHaveCount(2);
   await expect(feature.locator('.article-actions a').first()).toHaveAttribute('hreflang',language);
   const studies = page.locator('#reports .article-tags a');
@@ -288,7 +288,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
   }
   await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','63.1%','80.8%']);
   await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/No data|暂无数据/]);
-  await expect(chart.locator('[data-benchmark="osworld"] .score-line')).toHaveText(['10.7%','0.2%',/No data|暂无数据/]);
+  await expect(chart.locator('[data-benchmark="osworld"] .score-line')).toHaveText(['10.7%','1.2%',/No data|暂无数据/]);
   await expect(chart.locator('[data-benchmark="cekura"] .score-line')).toHaveText(['88.1%','67.9%','94.0%']);
   await expect(chart.locator('[data-benchmark="full-duplex-bench"] [data-product="glide"]')).toHaveText(/^(No data|暂无数据)$/);
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
@@ -654,10 +654,10 @@ test('OSWorld shows mean scores including partial credit and links to the runner
   await expect(page.locator('.benchmark-heading h1')).toHaveText('OSWorld v2.1');
   await expect(page.locator('.benchmark-links a[href$="/docs/osworld.md"]')).toBeVisible();
   await expect(page.locator('#results')).toContainText('10.7%');
-  await expect(page.locator('#results')).toContainText('0.2%');
+  await expect(page.locator('#results')).toContainText('1.2%');
   await expect(page.locator('#results')).toContainText('3.7%');
   await expect(page.locator('#results tr[data-provider="skydive"]')).toContainText('605.5 s');
-  await expect(page.locator('#results tr[data-provider="freefall"]')).toContainText('5.56 sP95 60.2 s · n=85');
+  await expect(page.locator('#results tr[data-provider="freefall"]')).toContainText('5.15 sP95 34.1 s · n=94');
   await expect(page.locator('#charts .radar-axis')).toHaveCount(3);
   await expect(page.locator('.timing table')).toHaveCount(0);
   await page.goto('/');
@@ -757,4 +757,27 @@ test('Only comparable timing columns assign ranks after sorting', async ({page})
       else await expect(ranks).toHaveCount(0);
     }
   }
+});
+
+test('OSWorld retains the previous evidence and ranks only the revised cohort', async ({request}, info) => {
+  const language = info.project.metadata.language;
+  const index = await (await request.get('/results/reports.json')).json();
+  const current = index.filter(item => item.report.id === 'osworld-v21');
+  expect(current).toHaveLength(1);
+  const previous = await (await request.get('/results/osworld/osworld-v1.0.0-report.json')).json();
+  const read = async (path, report) => {
+    const response = await request.get(path);
+    expect(response.ok()).toBeTruthy();
+    const bytes = await response.body();
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(report.source.sha256);
+    return JSON.parse(bytes).rows;
+  };
+  const before = await read('/results/osworld/osworld-v1.0.0-paired.json', previous);
+  const after = await read(`/studies/osworld-v21/${language}/paired.json`, current[0].report);
+  expect(after).toHaveLength(108);
+  expect(after.map(({id,skydive}) => ({id,skydive}))).toEqual(before.map(({id,skydive}) => ({id,skydive})));
+  const changed = after.filter(row => row.freefall.input_mode);
+  expect(changed).toHaveLength(52);
+  expect(after.filter(row => !row.freefall.input_mode)).toEqual(before.filter(row => !changed.some(r => r.id === row.id)));
+  expect(changed.reduce((n,row) => n + row.freefall.guest_confirmations, 0)).toBe(806);
 });

@@ -69,6 +69,7 @@ const scopes: Record<string, Copy> = {
   "lexbench-swde-v1.0.1": swde,
   "lexbench-zyte-product-extraction-v1": zyte,
   "lexbench-zyte-product-extraction-v1.0.1": zyte,
+  "osworld-v1.1.0": ["On 52 of 108 tasks, Freefall used live video, direct keyboard input and OpenAI Decisions. The other 56 results and all Skydive scores are unchanged.", "Freefall 有 52 题采用实时画面、直达虚拟机的键盘输入和 OpenAI Decisions。其余 56 题和 Skydive 全部成绩沿用原测。"],
   "osworld-v1.0.0": ["108 OSWorld v2.1 tasks on a remote Ubuntu desktop.", "在远程 Ubuntu 桌面上完成 108 道 OSWorld v2.1 任务。"],
 };
 
