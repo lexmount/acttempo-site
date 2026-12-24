@@ -23,9 +23,9 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await expect(page.locator('.article-card').first()).toBeVisible();
   const feature = page.locator('#reports .article-card');
   await expect(feature).toHaveCount(1);
-  await expect(feature.locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_');
-  await expect(feature.locator('.article-actions a')).toHaveCount(1);
-  await expect(feature.locator('.article-actions a')).toHaveAttribute('href',await feature.locator('h3 a').getAttribute('href'));
+  await expect(feature.locator('h3 a')).toHaveAttribute('href',language==='zh'?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.lexmount.com/artifact-site/s/XEw5CvmHiuOE');
+  await expect(feature.locator('.article-actions a')).toHaveCount(2);
+  await expect(feature.locator('.article-actions a').first()).toHaveAttribute('hreflang',language);
   const studies = page.locator('#reports .article-tags a');
   await expect(studies).toHaveCount(articles);
   for (const link of await studies.all()) {
