@@ -145,12 +145,12 @@
         "en": "https://yours.lexmount.cn/artifact-site/v/VLrkAPHNo-uNA1ypVd-e2OqKMxKj0j1O",
         "zh": "https://yours.lexmount.cn/artifact-site/v/jrgHZLVonI4WHxxwR3XG24d317UGYPHp"
       },
-      "evidenceSha256": "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff",
+      "evidenceSha256": "95556ed0c60202915095c173b4f556065e84e7bf8576e4f9e35e4e9a34ca68a0",
       "publishedAt": "2026-12-24",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "versions": {
-        "en": "ver_77ca1a168bea4b849187a1b26d7f542d",
-        "zh": "ver_13316616885249649122bb7a3f870627"
+        "en": "ver_5f7ad118ae9f4071a38e5d88d5f3ce8d",
+        "zh": "ver_1fc7104704f34060b3c3d85a6b440347"
       }
     }
   },

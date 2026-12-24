@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { studies } from "./studies.mjs";
 import { tagsForMethod } from "../web/lib/method-tags.mjs";
-import { readFile, readdir, mkdir, writeFile, lstat, rm } from "node:fs/promises";
+import { copyFile, readFile, readdir, mkdir, writeFile, lstat, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -321,7 +321,7 @@ export async function prepareData({ write = true } = {}) {
   // These clips are separate from the scored rows. Bind each one only to this
   // edition of its study and leave the renderer and scored rows unchanged.
   const clips = [{
-    study:"2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff",
+    study:"95556ed0c60202915095c173b4f556065e84e7bf8576e4f9e35e4e9a34ca68a0",
     source:"osworld-044.mp4", sha256:"1c36e402fab12b226b9ece264fa4784ff6d440ee813705438ecf0384630ad8a7",
     task:"OSWorld 2.1 · 044",
     en:["Can both agents export a video in Shotcut?",
@@ -382,6 +382,11 @@ export async function prepareData({ write = true } = {}) {
     await writeFile(path.join(root, "web/public/benchmarks/catalog.json"), JSON.stringify(catalog) + "\n");
     await writeFile(path.join(outputRoot, "reports.json"), JSON.stringify(files) + "\n");
     await writeFile(path.join(outputRoot, "dashboard.json"), JSON.stringify({release,catalog,files}));
+    // Keep the previous version reachable without ranking its rows twice.
+    const previous = "osworld-v1.0.0-report.json";
+    await mkdir(path.join(outputRoot, "osworld"), {recursive:true});
+    await copyFile(path.join(resultRoot, "history/osworld", previous), path.join(outputRoot, "osworld", previous));
+    await copyFile(path.join(resultRoot, "history/osworld/paired.json"), path.join(outputRoot, "osworld/osworld-v1.0.0-paired.json"));
     for (const file of files) {
       const target = path.join(outputRoot, file.file);
       await mkdir(path.dirname(target), { recursive: true });

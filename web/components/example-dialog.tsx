@@ -72,7 +72,7 @@ export default function ExampleDialog({ title, description, benchmarks, onClose,
       </fieldset>
       <ComparisonVideo key={sample.url} url={sample.url} title={sample[language][0]} zh={zh} />
       <p><strong>{zh?"看点":"What to look for"}</strong>　{sample[language][2]}</p>
-      {benchmark.id === "osworld" && <><a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}>{zh ? "查看榜单原测成绩 · 第 044 题" : "Original leaderboard run · Task 044"}</a> · </>}
+      {benchmark.id === "osworld" && <><a className="case-link" href={`/studies/osworld-v21/${language}/ubuntu-044.html`}>{zh ? "查看榜单成绩 · 第 044 题" : "Leaderboard result · Task 044"}</a> · </>}
       <a href={benchmark.datasetUrl} target="_blank" rel="noreferrer">{t("Dataset")} ↗</a>
     </div> : example && <>
       <p className="example-source"><span>{t("Task")} <code>{example.taskId}</code></span><a href={example.sourceUrl} target="_blank" rel="noopener noreferrer">{t("View source task")} <ArrowUpRight size={13} aria-hidden="true" /><span className="sr-only"> ({t("opens in a new tab")})</span></a></p>
