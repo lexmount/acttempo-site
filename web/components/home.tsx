@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
-import { evaluationReports, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
+import { evaluationReports, featuredReport as feature, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
@@ -10,15 +10,6 @@ import type { Catalog } from "../lib/results";
 
 type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Language; t: (value: string) => string };
 export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
-
-const feature = {
-  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", read:"阅读中文版",
-    title:"Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
-    summary:"四轮对比，共 1,167 个用例：操作 Mac 应用、完成网页任务、听懂插话、做长任务。看差距有多大，两款产品各有哪些问题。" },
-  en: { url:"https://yours.lexmount.com/artifact-site/s/XEw5CvmHiuOE", read:"Read in English",
-    title:"Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
-    summary:"Four rounds and 1,167 cases: Mac apps, web tasks, interruptions and long tasks. See how big the gap is and where each agent breaks." }
-};
 
 export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
   const studies = articles ?? evaluationReports(catalog,snapshots,undefined,language);

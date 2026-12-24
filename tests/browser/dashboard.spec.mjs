@@ -5,6 +5,8 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({page},info)=>{
   await page.addInitScript(lang=>localStorage.setItem('livestage-language',lang),info.project.metadata.language);
+  // The same tests run on the public site after a release. Keep them out of the visitor counts.
+  await page.context().route(/^https:\/\/(?:cloud|gateway)\.umami\.is\//,route=>route.abort());
 });
 
 test('Open every study in the selected language', async ({page}, info)=>{
@@ -650,6 +652,7 @@ test('Chinese pages arrive in Chinese and never show English first', async ({bro
   // Hold back the app bundle, as on a slow connection. The right language must already be there.
   for (const [saved,path,target] of [[null,'/?lang=zh','/zh'],['zh','/','/zh'],['zh','/?track=browser','/zh'],['zh','/versioning','/zh/versioning'],[null,'/zh','/zh']]) {
     const context = await browser.newContext({baseURL});
+    await context.route(/^https:\/\/(?:cloud|gateway)\.umami\.is\//,route=>route.abort());
     if (saved) await context.addInitScript(value=>localStorage.setItem('livestage-language',value),saved);
     const page = await context.newPage();
     await page.route('**/_next/static/**/*.js',()=>{});
@@ -664,6 +667,7 @@ test('Chinese pages arrive in Chinese and never show English first', async ({bro
 
 test('The address follows the language and survives reload and Back', async ({browser,baseURL})=>{
   const context = await browser.newContext({baseURL});
+  await context.route(/^https:\/\/(?:cloud|gateway)\.umami\.is\//,route=>route.abort());
   const page = await context.newPage();
   const path = () => new URL(page.url()).pathname;
   await page.goto('/zh?lang=en');

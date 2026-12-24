@@ -60,6 +60,17 @@ type ReportMetadata = {
 };
 const reports: Record<string, ReportMetadata> = reportMetadata.reports;
 
+// The bilingual article compares every round. Its two editions share one identity in analytics.
+export const FEATURED_REPORT_ID = "freefall-vs-skydive";
+export const featuredReport = {
+  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_", read:"阅读中文版",
+    title:"Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
+    summary:"四轮对比，共 1,167 个用例：操作 Mac 应用、完成网页任务、听懂插话、做长任务。看差距有多大，两款产品各有哪些问题。" },
+  en: { url:"https://yours.lexmount.com/artifact-site/s/XEw5CvmHiuOE", read:"Read in English",
+    title:"Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
+    summary:"Four rounds and 1,167 cases: Mac apps, web tasks, interruptions and long tasks. See how big the gap is and where each agent breaks." }
+};
+
 export function localizedReport(id: string | undefined, fallback: string, language: Language) {
   if (id && reports[id]?.version) return `/studies/${id}/${language}/index.html`;
   return reportDestination(reports[id ?? ""] ?? {}, fallback, language).href;
