@@ -69,7 +69,7 @@ const scopes: Record<string, Copy> = {
   "lexbench-swde-v1.0.1": swde,
   "lexbench-zyte-product-extraction-v1": zyte,
   "lexbench-zyte-product-extraction-v1.0.1": zyte,
-  "osworld-v1.0.0": ["75 OSWorld browser and web-to-document tasks.", "75 道 OSWorld 浏览器及网页与文档联动任务。"],
+  "osworld-v1.0.0": ["108 OSWorld v2.1 tasks on a remote Ubuntu desktop.", "在远程 Ubuntu 桌面上完成 108 道 OSWorld v2.1 任务。"],
 };
 
 export type ScopeSnapshot = {

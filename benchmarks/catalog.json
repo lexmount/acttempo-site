@@ -49,7 +49,7 @@
     {
       "id": "browser",
       "name": "Computer use",
-      "description": "Browser and Mac desktop",
+      "description": "Browser, Mac and Ubuntu",
       "upcoming": []
     },
     {
@@ -63,7 +63,7 @@
     {
       "id": "browser",
       "name": "Computer tasks",
-      "description": "Browser and Mac desktop",
+      "description": "Browser, Mac and Ubuntu",
       "groupId": "browser",
       "overview": {}
     },
@@ -612,6 +612,55 @@
         "en": "Clear each game before time runs out",
         "zh": "在规定时间内通关"
       }
+    },
+    {
+      "id": "osworld",
+      "overviewLabel": "Mean score · 108 Ubuntu tasks",
+      "name": "OSWorld v2.1",
+      "trackId": "browser",
+      "datasetName": "osworld_v2_tasks",
+      "description": "Complete Ubuntu tasks using desktop apps and websites. Partial credit counts toward the mean.",
+      "datasetUrl": "https://huggingface.co/datasets/xlangai/osworld_v2_tasks",
+      "reportUrl": "https://yours.lexmount.cn/artifact-site/v/VLrkAPHNo-uNA1ypVd-e2OqKMxKj0j1O",
+      "providerLabel": "Agent",
+      "definitions": [
+        {
+          "id": "paired",
+          "primaryMetric": "overall",
+          "keyMetricIds": [
+            "overall",
+            "full-credit"
+          ],
+          "metrics": [
+            {
+              "id": "overall",
+              "label": "Mean score",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            },
+            {
+              "id": "full-credit",
+              "label": "Full credit",
+              "unit": "percent",
+              "direction": "desc",
+              "decimals": 1,
+              "chartRange": [
+                0,
+                100
+              ]
+            }
+          ]
+        }
+      ],
+      "criterion": {
+        "en": "Complete Ubuntu tasks using desktop apps and websites. Partial credit counts toward the mean.",
+        "zh": "在 Ubuntu 上操作应用和网站。每题按完成程度评分，均分计入部分得分。"
+      }
     }
   ],
   "translations": {
@@ -680,7 +729,11 @@
       "Results comparison": "成绩对比",
       "Quality score (% of maximum)": "得分占满分的比例",
       "Source-reported protocols": "原站实测",
-      "Only products with scores for all selected benchmarks appear.": "仅展示所有所选项目都有成绩的产品。"
+      "Only products with scores for all selected benchmarks appear.": "仅展示所有所选项目都有成绩的产品。",
+      "Browser, Mac and Ubuntu": "浏览器、Mac 与 Ubuntu",
+      "Mean score": "平均得分",
+      "Complete Ubuntu tasks using desktop apps and websites. Partial credit counts toward the mean.": "在 Ubuntu 上操作应用和网站。每题按完成程度评分，均分计入部分得分。",
+      "Mean score · 108 Ubuntu tasks": "108 道 Ubuntu 任务的平均得分"
     }
   }
 }

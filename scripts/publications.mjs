@@ -16,7 +16,7 @@ export function applyPublications(catalog, metadata, publications) {
     assert.equal(info.reportUrl, current.urls.en);
     for (const lang of ["en", "zh"]) {
       const url = next.urls[lang];
-      assert.match(url, /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/);
+      assert.match(url, /^https:\/\/yours\.lexmount\.cn\/artifact-site\/[sv]\/[A-Za-z0-9_-]+$/);
       assert(typeof next.versions?.[lang] === "string" && next.versions[lang].trim() && !urls.has(url));
       urls.add(url);
     }

@@ -29,11 +29,11 @@ async function main() {
   const metadata = JSON.parse(await readFile(new URL("../reports/metadata.json", import.meta.url), "utf8"));
   for (const [id, report] of Object.entries(metadata.reports)) {
     if (!report.version) continue;
-    assert.match(id, /^[a-z-]+$/);
+    assert.match(id, /^[a-z][a-z0-9-]*$/);
     for (const lang of ["en", "zh"]) {
       const url = report.urls[lang];
       if (url !== `/studies/${id}/${lang}/index.html`)
-        assert.match(url, /^https:\/\/yours\.lexmount\.cn\/artifact-site\/s\/[A-Za-z0-9_-]+$/);
+        assert.match(url, /^https:\/\/yours\.lexmount\.cn\/artifact-site\/[sv]\/[A-Za-z0-9_-]+$/);
     }
     const study = studies.find(item=>item.source===id);
     assert(study);

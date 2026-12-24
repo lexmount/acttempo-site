@@ -35,7 +35,7 @@ export type BenchmarkInfo = {
   overviewLabel?: string;
   evidenceSha256?: string;
   pending?: string[];
-  overview?: {id:string; name:string; count:number|null; total:number; detected?:number}[];
+  overview?: {id:string; name:string; count:number|null; total:number; mean?:number; detected?:number}[];
   id: string; trackId: string; name: string; datasetName: string; description: string;
   datasetUrl: string; reportUrl: string; providerLabel: string;
   searchGroup?: "scenarios" | "facts"; outputLayer?: "L1" | "L2" | "L3";

@@ -1,0 +1,2240 @@
+{
+  "edition": "osworld-v2.1",
+  "rows": [
+    {
+      "id": "001",
+      "skydive": {
+        "score": 0.5555555555555556,
+        "actions": 197,
+        "elapsed_ms": 530280,
+        "first_ms": 23208,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 7,
+        "elapsed_ms": 64038,
+        "first_ms": 7632,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 11
+      }
+    },
+    {
+      "id": "002",
+      "skydive": {
+        "score": 0.0,
+        "actions": 164,
+        "elapsed_ms": 605365,
+        "first_ms": 12979,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 68,
+        "elapsed_ms": 605118,
+        "first_ms": 11346,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 4096
+      }
+    },
+    {
+      "id": "003",
+      "skydive": {
+        "score": 0.0,
+        "actions": 123,
+        "elapsed_ms": 605661,
+        "first_ms": 13751,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 2600,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 4096
+      }
+    },
+    {
+      "id": "004",
+      "skydive": {
+        "score": 0.3785,
+        "actions": 199,
+        "elapsed_ms": 489246,
+        "first_ms": 13209,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 10,
+        "elapsed_ms": 69462,
+        "first_ms": 4138,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 4096
+      }
+    },
+    {
+      "id": "005",
+      "skydive": {
+        "score": 0.0,
+        "actions": 64,
+        "elapsed_ms": 605561,
+        "first_ms": 12849,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 22,
+        "elapsed_ms": 108492,
+        "first_ms": 8308,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 23
+      }
+    },
+    {
+      "id": "006",
+      "skydive": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 605447,
+        "first_ms": 17647,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 69514,
+        "first_ms": 4833,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 4
+      }
+    },
+    {
+      "id": "007",
+      "skydive": {
+        "score": 0.0,
+        "actions": 32,
+        "elapsed_ms": 605498,
+        "first_ms": 12672,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 74603,
+        "first_ms": 5711,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 5
+      }
+    },
+    {
+      "id": "008",
+      "skydive": {
+        "score": 0.05,
+        "actions": 61,
+        "elapsed_ms": 605582,
+        "first_ms": 22111,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 2674,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "009",
+      "skydive": {
+        "score": 0.0,
+        "actions": 33,
+        "elapsed_ms": 605531,
+        "first_ms": 12319,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 40,
+        "elapsed_ms": 241700,
+        "first_ms": 3216,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "010",
+      "skydive": {
+        "score": 0.0,
+        "actions": 118,
+        "elapsed_ms": 354756,
+        "first_ms": 12258,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 4,
+        "elapsed_ms": 67867,
+        "first_ms": 3647,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 4096
+      }
+    },
+    {
+      "id": "011",
+      "skydive": {
+        "score": 0.0,
+        "actions": 135,
+        "elapsed_ms": 605597,
+        "first_ms": 15928,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 207091,
+        "first_ms": 114046,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 4096
+      }
+    },
+    {
+      "id": "012",
+      "skydive": {
+        "score": 0.2,
+        "actions": 86,
+        "elapsed_ms": 353806,
+        "first_ms": 12860,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 15,
+        "elapsed_ms": 124324,
+        "first_ms": 8029,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "013",
+      "skydive": {
+        "score": 1.0,
+        "actions": 36,
+        "elapsed_ms": 92948,
+        "first_ms": 7700,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 41,
+        "elapsed_ms": 160398,
+        "first_ms": 6059,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 4096
+      }
+    },
+    {
+      "id": "014",
+      "skydive": {
+        "score": 0.1,
+        "actions": 19,
+        "elapsed_ms": 191346,
+        "first_ms": 13914,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 11,
+        "elapsed_ms": 241134,
+        "first_ms": 19233,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 20
+      }
+    },
+    {
+      "id": "015",
+      "skydive": {
+        "score": 0.42717948717948717,
+        "actions": 177,
+        "elapsed_ms": 460336,
+        "first_ms": 6464,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.05,
+        "actions": 3,
+        "elapsed_ms": 34341,
+        "first_ms": 4967,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "016",
+      "skydive": {
+        "score": 0.0,
+        "actions": 12,
+        "elapsed_ms": 605789,
+        "first_ms": 8649,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 33579,
+        "first_ms": 8002,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 5
+      }
+    },
+    {
+      "id": "017",
+      "skydive": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 605863,
+        "first_ms": null,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 4112,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "018",
+      "skydive": {
+        "score": 0.0,
+        "actions": 69,
+        "elapsed_ms": 605672,
+        "first_ms": 10193,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 48,
+        "elapsed_ms": 285520,
+        "first_ms": 4435,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 96
+      }
+    },
+    {
+      "id": "019",
+      "skydive": {
+        "score": 0.0,
+        "actions": 174,
+        "elapsed_ms": 605676,
+        "first_ms": 13954,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 75373,
+        "first_ms": 10911,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 17
+      }
+    },
+    {
+      "id": "020",
+      "skydive": {
+        "score": 0.1,
+        "actions": 39,
+        "elapsed_ms": 120014,
+        "first_ms": 12009,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 34,
+        "elapsed_ms": 190136,
+        "first_ms": 5299,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 10
+      }
+    },
+    {
+      "id": "021",
+      "skydive": {
+        "score": 0.0,
+        "actions": 74,
+        "elapsed_ms": 605767,
+        "first_ms": 10486,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 27,
+        "elapsed_ms": 104613,
+        "first_ms": 5824,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 10
+      }
+    },
+    {
+      "id": "022",
+      "skydive": {
+        "score": 0.0,
+        "actions": 129,
+        "elapsed_ms": 605666,
+        "first_ms": 13168,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 46137,
+        "first_ms": 5150,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 7
+      }
+    },
+    {
+      "id": "023",
+      "skydive": {
+        "score": 0.0,
+        "actions": 34,
+        "elapsed_ms": 605727,
+        "first_ms": 11429,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 24846,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 5
+      }
+    },
+    {
+      "id": "024",
+      "skydive": {
+        "score": 0.0,
+        "actions": 136,
+        "elapsed_ms": 392113,
+        "first_ms": 11334,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 25877,
+        "first_ms": 4342,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 6
+      }
+    },
+    {
+      "id": "025",
+      "skydive": {
+        "score": 0.0,
+        "actions": 188,
+        "elapsed_ms": 605962,
+        "first_ms": 14649,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 44601,
+        "first_ms": 6142,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "026",
+      "skydive": {
+        "score": 0.0,
+        "actions": 21,
+        "elapsed_ms": 605609,
+        "first_ms": 11144,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 25,
+        "elapsed_ms": 224662,
+        "first_ms": 3520,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 28
+      }
+    },
+    {
+      "id": "027",
+      "skydive": {
+        "score": 0.0,
+        "actions": 22,
+        "elapsed_ms": 605643,
+        "first_ms": 13614,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 5292,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "028",
+      "skydive": {
+        "score": 0.0,
+        "actions": 3,
+        "elapsed_ms": 605591,
+        "first_ms": 12015,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 29,
+        "elapsed_ms": 145308,
+        "first_ms": 3790,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "029",
+      "skydive": {
+        "score": 0.050505050505050504,
+        "actions": 57,
+        "elapsed_ms": 605656,
+        "first_ms": 11017,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 62,
+        "elapsed_ms": 489807,
+        "first_ms": 34136,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "030",
+      "skydive": {
+        "score": 0.0,
+        "actions": 17,
+        "elapsed_ms": 605788,
+        "first_ms": 10718,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 83,
+        "elapsed_ms": 505827,
+        "first_ms": 3363,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 25
+      }
+    },
+    {
+      "id": "031",
+      "skydive": {
+        "score": 0.0,
+        "actions": 14,
+        "elapsed_ms": 605494,
+        "first_ms": 8096,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 43369,
+        "first_ms": 7883,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 8
+      }
+    },
+    {
+      "id": "032",
+      "skydive": {
+        "score": 0.0,
+        "actions": 40,
+        "elapsed_ms": 605819,
+        "first_ms": 15310,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 13285,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "033",
+      "skydive": {
+        "score": 0.0,
+        "actions": 22,
+        "elapsed_ms": 605218,
+        "first_ms": 13921,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 66187,
+        "first_ms": 16231,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 10
+      }
+    },
+    {
+      "id": "034",
+      "skydive": {
+        "score": 0.0,
+        "actions": 112,
+        "elapsed_ms": 318655,
+        "first_ms": 8546,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 4881,
+        "first_ms": null,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "035",
+      "skydive": {
+        "score": 0.0,
+        "actions": 16,
+        "elapsed_ms": 605198,
+        "first_ms": 10611,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 23633,
+        "first_ms": 3341,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 5
+      }
+    },
+    {
+      "id": "036",
+      "skydive": {
+        "score": 0.0,
+        "actions": 43,
+        "elapsed_ms": 605891,
+        "first_ms": 9295,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 48965,
+        "first_ms": 3115,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "037",
+      "skydive": {
+        "score": 0.0,
+        "actions": 20,
+        "elapsed_ms": 605892,
+        "first_ms": 13623,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 55892,
+        "first_ms": 8954,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "038",
+      "skydive": {
+        "score": 0.2655,
+        "actions": 198,
+        "elapsed_ms": 399938,
+        "first_ms": 20511,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 35,
+        "elapsed_ms": 224224,
+        "first_ms": 4856,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "039",
+      "skydive": {
+        "score": 0.1,
+        "actions": 90,
+        "elapsed_ms": 605651,
+        "first_ms": 11021,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 20,
+        "elapsed_ms": 67254,
+        "first_ms": 4226,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 23
+      }
+    },
+    {
+      "id": "040",
+      "skydive": {
+        "score": 0.0,
+        "actions": 137,
+        "elapsed_ms": 417067,
+        "first_ms": 10048,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 1988,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "041",
+      "skydive": {
+        "score": 0.0,
+        "actions": 4,
+        "elapsed_ms": 605697,
+        "first_ms": 11717,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 31368,
+        "first_ms": 5993,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 9
+      }
+    },
+    {
+      "id": "042",
+      "skydive": {
+        "score": 0.0,
+        "actions": 19,
+        "elapsed_ms": 605639,
+        "first_ms": 18074,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 605029,
+        "first_ms": null,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "043",
+      "skydive": {
+        "score": 0.0,
+        "actions": 181,
+        "elapsed_ms": 605627,
+        "first_ms": 10201,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 66,
+        "elapsed_ms": 261288,
+        "first_ms": 6383,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 32
+      }
+    },
+    {
+      "id": "044",
+      "skydive": {
+        "score": 1.0,
+        "actions": 103,
+        "elapsed_ms": 386905,
+        "first_ms": 20856,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 45,
+        "elapsed_ms": 227744,
+        "first_ms": 44477,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 3
+      }
+    },
+    {
+      "id": "045",
+      "skydive": {
+        "score": 0.0,
+        "actions": 13,
+        "elapsed_ms": 605717,
+        "first_ms": 12076,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 50060,
+        "first_ms": 4084,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "046",
+      "skydive": {
+        "score": 0.0,
+        "actions": 98,
+        "elapsed_ms": 605550,
+        "first_ms": 9272,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 35270,
+        "first_ms": 3716,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "047",
+      "skydive": {
+        "score": 0.2,
+        "actions": 112,
+        "elapsed_ms": 605065,
+        "first_ms": 10335,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 57,
+        "elapsed_ms": 602639,
+        "first_ms": 5729,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "048",
+      "skydive": {
+        "score": 0.0,
+        "actions": 11,
+        "elapsed_ms": 605738,
+        "first_ms": 8993,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 16,
+        "elapsed_ms": 85980,
+        "first_ms": 4244,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 16
+      }
+    },
+    {
+      "id": "049",
+      "skydive": {
+        "score": 0.2,
+        "actions": 64,
+        "elapsed_ms": 605613,
+        "first_ms": 13788,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 7,
+        "elapsed_ms": 186434,
+        "first_ms": 39088,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "050",
+      "skydive": {
+        "score": 0.0,
+        "actions": 27,
+        "elapsed_ms": 605725,
+        "first_ms": 18818,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 47076,
+        "first_ms": null,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "051",
+      "skydive": {
+        "score": 0.0,
+        "actions": 22,
+        "elapsed_ms": 605537,
+        "first_ms": 11572,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 32868,
+        "first_ms": null,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 8
+      }
+    },
+    {
+      "id": "052",
+      "skydive": {
+        "score": 1.0,
+        "actions": 19,
+        "elapsed_ms": 59880,
+        "first_ms": 10030,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 134,
+        "elapsed_ms": 605044,
+        "first_ms": 5686,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 4
+      }
+    },
+    {
+      "id": "053",
+      "skydive": {
+        "score": 0.0,
+        "actions": 67,
+        "elapsed_ms": 605355,
+        "first_ms": 13659,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 605034,
+        "first_ms": null,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "054",
+      "skydive": {
+        "score": 0.0,
+        "actions": 64,
+        "elapsed_ms": 605441,
+        "first_ms": 10974,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 4,
+        "elapsed_ms": 53468,
+        "first_ms": 5563,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "055",
+      "skydive": {
+        "score": 0.0,
+        "actions": 52,
+        "elapsed_ms": 605585,
+        "first_ms": 19387,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 28264,
+        "first_ms": 9418,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 3
+      }
+    },
+    {
+      "id": "056",
+      "skydive": {
+        "score": 0.0,
+        "actions": 37,
+        "elapsed_ms": 605605,
+        "first_ms": 10667,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 8439,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "057",
+      "skydive": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 605530,
+        "first_ms": 13844,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 94,
+        "elapsed_ms": 605038,
+        "first_ms": 4788,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 190
+      }
+    },
+    {
+      "id": "058",
+      "skydive": {
+        "score": 0.0,
+        "actions": 160,
+        "elapsed_ms": 505195,
+        "first_ms": 9553,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 9,
+        "elapsed_ms": 147185,
+        "first_ms": 4899,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 4
+      }
+    },
+    {
+      "id": "059",
+      "skydive": {
+        "score": 0.0,
+        "actions": 26,
+        "elapsed_ms": 605250,
+        "first_ms": 11965,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 45826,
+        "first_ms": 5994,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "060",
+      "skydive": {
+        "score": 0.0,
+        "actions": 172,
+        "elapsed_ms": 605599,
+        "first_ms": 12373,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 3,
+        "elapsed_ms": 14828,
+        "first_ms": 5290,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "061",
+      "skydive": {
+        "score": 0.9221998748709258,
+        "actions": 55,
+        "elapsed_ms": 194445,
+        "first_ms": 10222,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 16150,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "062",
+      "skydive": {
+        "score": 0.07364341085271318,
+        "actions": 188,
+        "elapsed_ms": 474059,
+        "first_ms": 12267,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 9,
+        "elapsed_ms": 540497,
+        "first_ms": 474357,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "063",
+      "skydive": {
+        "score": 0.0,
+        "actions": 31,
+        "elapsed_ms": 605525,
+        "first_ms": 15173,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 4425,
+        "first_ms": null,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "064",
+      "skydive": {
+        "score": 0.0,
+        "actions": 46,
+        "elapsed_ms": 605016,
+        "first_ms": 14285,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 44279,
+        "first_ms": null,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "065",
+      "skydive": {
+        "score": 0.0,
+        "actions": 55,
+        "elapsed_ms": 605521,
+        "first_ms": 13274,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 13,
+        "elapsed_ms": 64896,
+        "first_ms": 5194,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 22
+      }
+    },
+    {
+      "id": "066",
+      "skydive": {
+        "score": 0.2,
+        "actions": 16,
+        "elapsed_ms": 606003,
+        "first_ms": 14722,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 17,
+        "elapsed_ms": 429922,
+        "first_ms": 216612,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 17
+      }
+    },
+    {
+      "id": "067",
+      "skydive": {
+        "score": 0.0,
+        "actions": 14,
+        "elapsed_ms": 605304,
+        "first_ms": 9429,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 4,
+        "elapsed_ms": 391459,
+        "first_ms": 329719,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "068",
+      "skydive": {
+        "score": 0.04,
+        "actions": 15,
+        "elapsed_ms": 605494,
+        "first_ms": 10360,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 601134,
+        "first_ms": 5558,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 249
+      }
+    },
+    {
+      "id": "069",
+      "skydive": {
+        "score": 0.0,
+        "actions": 93,
+        "elapsed_ms": 605195,
+        "first_ms": 14132,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 42,
+        "elapsed_ms": 245243,
+        "first_ms": 3724,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 42
+      }
+    },
+    {
+      "id": "070",
+      "skydive": {
+        "score": 0.15,
+        "actions": 76,
+        "elapsed_ms": 605733,
+        "first_ms": 19999,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 44,
+        "elapsed_ms": 250879,
+        "first_ms": 3117,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 44
+      }
+    },
+    {
+      "id": "071",
+      "skydive": {
+        "score": 0.0,
+        "actions": 8,
+        "elapsed_ms": 605863,
+        "first_ms": 14358,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 3,
+        "elapsed_ms": 45740,
+        "first_ms": 4452,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "072",
+      "skydive": {
+        "score": 0.0,
+        "actions": 3,
+        "elapsed_ms": 605428,
+        "first_ms": 14529,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 36446,
+        "first_ms": null,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "073",
+      "skydive": {
+        "score": 0.125,
+        "actions": 42,
+        "elapsed_ms": 605985,
+        "first_ms": 15138,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 82,
+        "elapsed_ms": 399360,
+        "first_ms": 3295,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "074",
+      "skydive": {
+        "score": 0.0,
+        "actions": 60,
+        "elapsed_ms": 605042,
+        "first_ms": 20984,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 43,
+        "elapsed_ms": 188272,
+        "first_ms": 3942,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "075",
+      "skydive": {
+        "score": 0.0,
+        "actions": 123,
+        "elapsed_ms": 605435,
+        "first_ms": 13903,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 9289,
+        "first_ms": 4503,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "076",
+      "skydive": {
+        "score": 0.85,
+        "actions": 106,
+        "elapsed_ms": 358295,
+        "first_ms": 11109,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.05,
+        "actions": 0,
+        "elapsed_ms": 605041,
+        "first_ms": null,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "077",
+      "skydive": {
+        "score": 0.0,
+        "actions": 200,
+        "elapsed_ms": 594715,
+        "first_ms": 8499,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 27,
+        "elapsed_ms": 145939,
+        "first_ms": 3930,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 18
+      }
+    },
+    {
+      "id": "078",
+      "skydive": {
+        "score": 0.0,
+        "actions": 43,
+        "elapsed_ms": 605964,
+        "first_ms": 19217,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 10,
+        "elapsed_ms": 92645,
+        "first_ms": 7410,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "079",
+      "skydive": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 605826,
+        "first_ms": 7109,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 3,
+        "elapsed_ms": 48023,
+        "first_ms": 4998,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 13
+      }
+    },
+    {
+      "id": "080",
+      "skydive": {
+        "score": 0.8178136318433011,
+        "actions": 198,
+        "elapsed_ms": 547979,
+        "first_ms": 8281,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 30098,
+        "first_ms": 3167,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 16
+      }
+    },
+    {
+      "id": "081",
+      "skydive": {
+        "score": 0.0,
+        "actions": 35,
+        "elapsed_ms": 605510,
+        "first_ms": 8008,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 30,
+        "elapsed_ms": 182196,
+        "first_ms": 4689,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "082",
+      "skydive": {
+        "score": 0.0,
+        "actions": 22,
+        "elapsed_ms": 605924,
+        "first_ms": 13371,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 11,
+        "elapsed_ms": 58924,
+        "first_ms": 2865,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 11
+      }
+    },
+    {
+      "id": "083",
+      "skydive": {
+        "score": 0.06,
+        "actions": 184,
+        "elapsed_ms": 588211,
+        "first_ms": 11953,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 54054,
+        "first_ms": 3677,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "084",
+      "skydive": {
+        "score": 0.0,
+        "actions": 170,
+        "elapsed_ms": 605392,
+        "first_ms": 11155,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 8,
+        "elapsed_ms": 88892,
+        "first_ms": 4487,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "085",
+      "skydive": {
+        "score": 0.0,
+        "actions": 31,
+        "elapsed_ms": 605778,
+        "first_ms": 9732,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 21429,
+        "first_ms": 6684,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "086",
+      "skydive": {
+        "score": 0.0,
+        "actions": 39,
+        "elapsed_ms": 605479,
+        "first_ms": 17184,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 10,
+        "elapsed_ms": 56313,
+        "first_ms": 7899,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 9
+      }
+    },
+    {
+      "id": "087",
+      "skydive": {
+        "score": 0.06,
+        "actions": 114,
+        "elapsed_ms": 605330,
+        "first_ms": 14596,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 605068,
+        "first_ms": 6695,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "088",
+      "skydive": {
+        "score": 0.0,
+        "actions": 11,
+        "elapsed_ms": 605609,
+        "first_ms": 12109,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 271029,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 10
+      }
+    },
+    {
+      "id": "089",
+      "skydive": {
+        "score": 0.0,
+        "actions": 71,
+        "elapsed_ms": 213748,
+        "first_ms": 9790,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 21950,
+        "first_ms": 12757,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "090",
+      "skydive": {
+        "score": 0.0175,
+        "actions": 21,
+        "elapsed_ms": 605407,
+        "first_ms": 14401,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0175,
+        "actions": 1,
+        "elapsed_ms": 17913,
+        "first_ms": 5281,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "091",
+      "skydive": {
+        "score": 0.0,
+        "actions": 199,
+        "elapsed_ms": 517008,
+        "first_ms": 8133,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 4,
+        "elapsed_ms": 59099,
+        "first_ms": 9370,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 8
+      }
+    },
+    {
+      "id": "092",
+      "skydive": {
+        "score": 0.2,
+        "actions": 140,
+        "elapsed_ms": 606018,
+        "first_ms": 12826,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.05,
+        "actions": 4,
+        "elapsed_ms": 44375,
+        "first_ms": 4705,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 24
+      }
+    },
+    {
+      "id": "093",
+      "skydive": {
+        "score": 0.6458333333333334,
+        "actions": 161,
+        "elapsed_ms": 605659,
+        "first_ms": 12745,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 39,
+        "elapsed_ms": 289932,
+        "first_ms": 4968,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 101
+      }
+    },
+    {
+      "id": "094",
+      "skydive": {
+        "score": 0.75,
+        "actions": 197,
+        "elapsed_ms": 574879,
+        "first_ms": 11187,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 42,
+        "elapsed_ms": 568887,
+        "first_ms": 60195,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 62
+      }
+    },
+    {
+      "id": "095",
+      "skydive": {
+        "score": 0.0,
+        "actions": 12,
+        "elapsed_ms": 605679,
+        "first_ms": 16083,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 2536,
+        "first_ms": null,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "096",
+      "skydive": {
+        "score": 0.0,
+        "actions": 37,
+        "elapsed_ms": 605689,
+        "first_ms": 22053,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 57455,
+        "first_ms": null,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "097",
+      "skydive": {
+        "score": 0.0,
+        "actions": 186,
+        "elapsed_ms": 605653,
+        "first_ms": 11757,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 1,
+        "elapsed_ms": 80300,
+        "first_ms": 9607,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    },
+    {
+      "id": "098",
+      "skydive": {
+        "score": 0.0,
+        "actions": 34,
+        "elapsed_ms": 605643,
+        "first_ms": 16456,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 2,
+        "elapsed_ms": 16903,
+        "first_ms": 8724,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "099",
+      "skydive": {
+        "score": 0.0,
+        "actions": 10,
+        "elapsed_ms": 605061,
+        "first_ms": 10348,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 12,
+        "elapsed_ms": 110370,
+        "first_ms": 6066,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 12
+      }
+    },
+    {
+      "id": "100",
+      "skydive": {
+        "score": 1.0,
+        "actions": 48,
+        "elapsed_ms": 272032,
+        "first_ms": 19758,
+        "status": "finish",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.06666666666666667,
+        "actions": 19,
+        "elapsed_ms": 607138,
+        "first_ms": 10501,
+        "status": "timeout",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "101",
+      "skydive": {
+        "score": 0.0,
+        "actions": 38,
+        "elapsed_ms": 605137,
+        "first_ms": 9114,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 12393,
+        "first_ms": null,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "102",
+      "skydive": {
+        "score": 0.0,
+        "actions": 118,
+        "elapsed_ms": 605566,
+        "first_ms": 10198,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 46,
+        "elapsed_ms": 220033,
+        "first_ms": 4304,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 50
+      }
+    },
+    {
+      "id": "103",
+      "skydive": {
+        "score": 0.0,
+        "actions": 5,
+        "elapsed_ms": 605310,
+        "first_ms": 13580,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 12,
+        "elapsed_ms": 67517,
+        "first_ms": 6628,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 0
+      }
+    },
+    {
+      "id": "104",
+      "skydive": {
+        "score": 0.0,
+        "actions": 200,
+        "elapsed_ms": 603529,
+        "first_ms": 13910,
+        "status": "step_limit",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 0,
+        "elapsed_ms": 173571,
+        "first_ms": null,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384
+      }
+    },
+    {
+      "id": "105",
+      "skydive": {
+        "score": 0.0,
+        "actions": 72,
+        "elapsed_ms": 605719,
+        "first_ms": 11025,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 51,
+        "elapsed_ms": 412245,
+        "first_ms": 8732,
+        "status": "finish",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 77
+      }
+    },
+    {
+      "id": "106",
+      "skydive": {
+        "score": 0.0,
+        "actions": 6,
+        "elapsed_ms": 605964,
+        "first_ms": 11428,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 20,
+        "elapsed_ms": 115282,
+        "first_ms": 3800,
+        "status": "done",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 3
+      }
+    },
+    {
+      "id": "107",
+      "skydive": {
+        "score": 0.0,
+        "actions": 163,
+        "elapsed_ms": 605727,
+        "first_ms": 11987,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 18,
+        "elapsed_ms": 219642,
+        "first_ms": 6422,
+        "status": "message_limit",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 24
+      }
+    },
+    {
+      "id": "108",
+      "skydive": {
+        "score": 0.0,
+        "actions": 168,
+        "elapsed_ms": 605728,
+        "first_ms": 11346,
+        "status": "timeout",
+        "model": "1002633"
+      },
+      "freefall": {
+        "score": 0.0,
+        "actions": 44,
+        "elapsed_ms": 397332,
+        "first_ms": 5128,
+        "status": "asked",
+        "model": "gpt-6-luna",
+        "max_tokens": 16384,
+        "guest_confirmations": 1
+      }
+    }
+  ]
+}

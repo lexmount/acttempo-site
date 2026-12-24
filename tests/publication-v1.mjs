@@ -6,6 +6,7 @@ export const counts = [
      [[26,217],[5,37],[5,29],[5,29],[1,35],[0,27],[2,12],[7,29],[1,19]]],
     [[[0,400],[0,200],[0,200]],[[399,400],[199,200],[200,200]]],
     [[[36,50],[4,10],[7,10],[7,8],[9,12],[9,10]]],
+    [[[4,108]],[[0,108]]],
   ];
 export const scores = {miniwob:"86.9%",cekura:"88.1%","full-duplex-bench":"95.4%",macosworld:"74.7%","full-duplex-audio":"99.75%"};
 export const recordings = {cekura:45,fullDuplex:890};

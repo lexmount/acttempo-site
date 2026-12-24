@@ -137,6 +137,25 @@
       "evidenceSha256": "075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2",
       "publishedAt": "2026-12-23",
       "version": "v1.0.0"
+    },
+    "osworld-v21": {
+      "title": "Skydive and Freefall on 108 Ubuntu tasks · LiveStage",
+      "summary": "Compare partial credit and full task completion on 108 Ubuntu tasks.",
+      "benchmarkIds": [
+        "osworld"
+      ],
+      "originalLanguage": "en",
+      "urls": {
+        "en": "https://yours.lexmount.cn/artifact-site/v/VLrkAPHNo-uNA1ypVd-e2OqKMxKj0j1O",
+        "zh": "https://yours.lexmount.cn/artifact-site/v/jrgHZLVonI4WHxxwR3XG24d317UGYPHp"
+      },
+      "evidenceSha256": "2627b369cdb10a58987b4f0e5830432679c6411d039f6cd0f320162142dac1ff",
+      "publishedAt": "2026-12-24",
+      "version": "v1.0.0",
+      "versions": {
+        "en": "ver_77ca1a168bea4b849187a1b26d7f542d",
+        "zh": "ver_13316616885249649122bb7a3f870627"
+      }
     }
   },
   "evaluations": {

@@ -8,7 +8,7 @@ const products = ["skydive", "freefall"];
 export function rate(bench: BenchmarkInfo, product: string) {
   const row = bench.overview?.find(item => item.id === product);
   if (!row || row.count === null || row.total <= 0) return null;
-  return row.count / row.total;
+  return row.mean ?? row.count / row.total;
 }
 
 export function sharedAxes(benchmarks: BenchmarkInfo[]) {
@@ -26,7 +26,7 @@ export function ScoreRadar({axes, t}: {axes: BenchmarkInfo[]; t: (key: string) =
       return x + "," + y;
     }).join(" ");
   }
-  return <svg className="score-radar" viewBox="-220 -168 440 336" aria-label={t("Pass rates on shared tasks")}>
+  return <svg className="score-radar" viewBox="-220 -168 440 336" aria-label={t("Scores on shared tasks")}>
     {rings.map(value => <polygon key={value} points={polygon(axes.map(() => radius * value / 100))}
       fill="none" stroke="#cddbd3" />)}
     {axes.map((bench,i) => {

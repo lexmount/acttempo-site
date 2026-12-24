@@ -139,7 +139,7 @@ export function validateCatalog(catalog) {
   for (const benchmark of catalog.benchmarks) {
     if (!catalog.tracks.some(track => track.id === benchmark.trackId)) throw new Error("Unknown benchmark track");
     if (![benchmark.name, benchmark.datasetName, benchmark.description, benchmark.providerLabel].every(value => typeof value === "string" && value)) throw new Error("Missing benchmark information");
-    const preview = /^\/studies\/[a-z-]+\/en\/index\.html$/.test(benchmark.reportUrl);
+    const preview = /^\/studies\/[a-z][a-z0-9-]*\/en\/index\.html$/.test(benchmark.reportUrl);
     if (!httpsUrl(benchmark.datasetUrl) || (!preview && !httpsUrl(benchmark.reportUrl))) throw new Error("Missing or invalid benchmark resource URL");
     if (benchmark.datasetUrl === benchmark.reportUrl) throw new Error("Dataset and report must have separate URLs");
     if (new URL(benchmark.datasetUrl).pathname.split("/").filter(Boolean).at(-1) !== benchmark.datasetName) throw new Error("Dataset name must match its URL");
@@ -255,7 +255,7 @@ export async function loadStudies(directory, catalog, metadata) {
     assert.equal(samples.length,config.count);
     const [definition] = info.definitions;
     const metrics = definition.metrics.map(metric => metric.id);
-    assert.deepEqual(new Set(metrics), new Set(["overall", ...samples.map(s => s.group), ...(points ? ["points"] : [])]));
+    assert.deepEqual(new Set(metrics), new Set(config.partialCredit ? ["overall","full-credit"] : ["overall", ...samples.map(s => s.group), ...(points ? ["points"] : [])]));
     // A product joins a benchmark once its evidence has a graded sample for every task.
     const measured = catalog.methods.filter(({id}) => samples.some(row => id in row));
     assert.deepEqual(new Set(measured.map(({id}) => id)), new Set(Object.keys(performance ?? points)));
@@ -264,6 +264,15 @@ export async function loadStudies(directory, catalog, metadata) {
       && !measured.some(({id}) => id === item)), "A pending product must be known and have no results");
     const providers = measured.map(({ id, name }) => {
       const scores = {}, counts = {};
+      if (config.partialCredit) {
+        const values = samples.map(row => row[id]);
+        assert(values.every(v => Number.isFinite(v) && v >= 0 && v <= 1));
+        const count = values.filter(v => v === 1).length;
+        scores.overall = values.reduce((sum,v) => sum + v, 0) * 100 / values.length;
+        scores["full-credit"] = count * 100 / values.length;
+        counts["full-credit"] = {count, total:values.length};
+        return {id, name, mode:"Agent", description:name, scores, counts, passed:count};
+      }
       for (const { id: metric } of definition.metrics) {
         if (metric === "points") {
           assert(Number.isFinite(points[id]) && points[id] >= 0 && points[id] <= 100);
@@ -317,7 +326,8 @@ export async function prepareData({ write = true } = {}) {
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
     info.evidenceSha256 = report.source.sha256;
     info.observation = report.observation;
-    info.overview=bench.providers.map(({id,name,counts})=>{
+    info.overview=bench.providers.map(({id,name,counts,scores})=>{
+      if (counts["full-credit"]) return {id,name,mean:scores.overall/100,...counts["full-credit"]};
       if (!report.performance?.[id].times.silence) return {id,name,...counts.overall};
       const data=report.performance[id];
       return {id,name,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};

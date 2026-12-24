@@ -239,6 +239,8 @@ const chinese: Record<string, string> = {
   "LiveStage home": "LiveStage 首页",
   "Tracks": "评测方向",
   "Download results (JSON)": "下载成绩（JSON）",
+  "Run OSWorld": "运行 OSWorld",
+  "Full credit": "满分率",
   "Run Game Bench": "运行 Game Bench",
   "View website source on GitHub": "在 GitHub 查看网站源码",
   "Local": "本地",
