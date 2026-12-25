@@ -42,6 +42,19 @@ async function main() {
     const python = process.env.LIVESTAGE_PYTHON ?? fileURLToPath(new URL("../../livestage/.venv/controller/bin/python", import.meta.url));
     execFileSync(python, ["-I", "-m", "livestage.cli", "report", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
   }
+  // On Yours the report's LiveStage link opens its own overview. Here it leads back to this site.
+  const sections = {Overview:"概览", "Task explorer":"逐题对比", Findings:"结果分析", Dataset:"题库", Methods:"方法", Audit:"评分核查", Reproduce:"复算", Editions:"版本"};
+  for (const study of studies) for (const lang of ["en", "zh"]) {
+    const folder = new URL(`studies/${study.source}/${lang}/`, root);
+    for (const file of (await readdir(folder)).filter(name => name.endsWith(".html"))) {
+      const html = await readFile(new URL(file, folder), "utf8");
+      const brand = '<a class="shell-brand" href="index.html">LiveStage</a>';
+      assert(html.includes(brand), `${study.source}/${lang}/${file}`);
+      let page = html.replace(brand, `<a class="shell-brand" href="${lang === "zh" ? "/zh" : "/"}">← LiveStage</a>`);
+      if (lang === "zh") page = page.replace(/<title>([^<·]+?) · /, (title, name) => sections[name] ? `<title>${sections[name]} · ` : title);
+      await writeFile(new URL(file, folder), page);
+    }
+  }
   // The root layout serves both languages. Name the right one in the Chinese copies.
   for (const file of ["zh.html", "zh/versioning.html"]) {
     const html = await readFile(new URL(file, root), "utf8");

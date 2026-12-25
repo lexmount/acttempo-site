@@ -27,7 +27,7 @@ async function preview(page,baseURL,{language,blocked=false}) {
       if (blocked) return route.abort();
       return route.fulfill({contentType:'application/javascript',body:`
         const {websiteId,autoTrack}=document.currentScript.dataset;
-        window.umami={track:build=>fetch('https://gateway.umami.is/api/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'event',payload:build({website:websiteId})})})};
+        window.umami={track:build=>fetch('https://gateway.umami.is/api/send',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'event',payload:build({website:websiteId})})})};
         if(autoTrack!=='false')window.umami.track(defaults=>({...defaults,url:location.pathname}));`});
     }
     if (url.hostname==='gateway.umami.is') {
@@ -57,10 +57,8 @@ test('Visits and report clicks are counted once, and controls add nothing',async
   expect(views()[0]).toMatchObject({website:config.websiteId,url:'/',title:'LiveStage'});
   expect(config.websiteId).toMatch(/^[0-9a-f-]{36}$/);
 
-  await openAndClose(page,page.locator('.article-card h3 a'));
-  await openAndClose(page,page.locator('.article-actions a').last());
-  await openAndClose(page,page.locator('.article-tags a[href*="osworld-v21"]'));
-  await expect.poll(()=>clicks().map(event=>event.data.report_id)).toEqual(['freefall-vs-skydive','freefall-vs-skydive','osworld-v21']);
+  await openAndClose(page,page.locator('.report-feature'));
+  await expect.poll(()=>clicks().map(event=>event.data.report_id)).toEqual(['freefall-vs-skydive']);
   expect(clicks().every(event=>event.data.report)).toBe(true);
 
   await page.locator('.show-times input').check();
@@ -71,7 +69,17 @@ test('Visits and report clicks are counted once, and controls add nothing',async
 
   await page.locator('.nav-track a[href*="track=browser"]').click();
   await expect.poll(()=>views().map(event=>event.url)).toEqual(['/','/?track=browser']);
-  await stays(()=>events.length,5);
+  await stays(()=>events.length,3);
+});
+
+test('Opening a benchmark report in the same tab still counts the click',async({page,baseURL},info)=>{
+  const {language}=info.project.metadata;
+  const events=await preview(page,baseURL,{language});
+  await page.goto(origin+'/');
+  await expect.poll(()=>events.length).toBe(1);
+  await page.locator('.report-card[data-report="osworld-v21"]').click();
+  await expect(page).toHaveURL(new RegExp(`/studies/osworld-v21/${language}/`));
+  await expect.poll(()=>events.filter(event=>event.name==='report_click').map(event=>event.data.report_id)).toEqual(['osworld-v21']);
 });
 
 test('A blocked tracker does not get in the way of the results',async({page,baseURL},info)=>{
@@ -79,7 +87,7 @@ test('A blocked tracker does not get in the way of the results',async({page,base
   await page.goto(origin+'/?benchmark=osworld');
   await expect(page.locator('#results')).toContainText('10.7%');
   await page.goto(origin+'/');
-  await openAndClose(page,page.locator('.article-card h3 a'));
+  await openAndClose(page,page.locator('.report-feature'));
   await stays(()=>events.length,0);
 });
 
@@ -88,6 +96,6 @@ test('Preview addresses never load the tracker',async({page,baseURL})=>{
   const requests=[];
   page.on('request',request=>{if(/umami\.is/.test(request.url()))requests.push(request.url());});
   await page.goto('/');
-  await expect(page.locator('.article-card')).toBeVisible();
+  await expect(page.locator('.report-feature')).toBeVisible();
   await stays(()=>requests,[]);
 });

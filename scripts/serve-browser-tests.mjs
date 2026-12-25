@@ -15,6 +15,8 @@ const types={'.mp4':'video/mp4','.html':'text/html','.js':'text/javascript','.cs
 const server=createServer(async(request,response)=>{
   try {
     const pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
+    // Cloudflare Pages drops index.html from page addresses. Do the same, so tests see production URLs.
+    if(pathname.endsWith('/index.html')){response.writeHead(308,{location:pathname.slice(0,-'index.html'.length)+new URL(request.url,'http://localhost').search}).end();return;}
     let file=resolve(root,`.${pathname}`);
     if(file!==root&&!file.startsWith(root+sep)){response.writeHead(404).end();return;}
     let target;

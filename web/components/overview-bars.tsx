@@ -113,7 +113,7 @@ export function OverviewBars({
                     <a href={benchmarkHref(bench.id)}>
                       {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowRight size={14} aria-hidden="true" />
                     </a>
-                    <p>{bench.criterion?.[language] ?? t(bench.overviewLabel || "Pass rate")}</p>
+                    <p>{bench.criterion?.[language] ?? t(bench.overviewLabel || "Pass rate")}{bench.overview?.[0]?.total && <span className="case-count">{zh ? `${bench.overview[0].total} 个用例` : `${bench.overview[0].total} cases`}</span>}</p>
                   </th>
                   {Array.from(products.keys(), id => {
                     const value = rate(bench, id);

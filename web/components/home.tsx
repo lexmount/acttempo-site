@@ -2,39 +2,50 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
-import { evaluationReports, featuredReport as feature, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
+import { evaluationReports, featuredReport as feature, reportQuestions, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
+import { rate } from "./score-radar";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
-import type { Catalog } from "../lib/results";
+import type { BenchmarkInfo, Catalog } from "../lib/results";
 
 type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Language; t: (value: string) => string };
 export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
 
+function ReportScores({bench,zh}: {bench: BenchmarkInfo; zh: boolean}) {
+  return <dl className="report-scores">{(bench.overview ?? []).map(row=>{
+    const value = rate(bench,row.id);
+    return <div key={row.id} data-product={row.id}><dt><span className="score-dot" />{row.name}</dt>
+      <dd>{value===null ? (zh?"不适用":"N/A") : (value*100).toFixed(1)+"%"}</dd></div>;
+  })}</dl>;
+}
+
 export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
   const studies = articles ?? evaluationReports(catalog,snapshots,undefined,language);
   const zh = language==="zh";
-  const other = zh?"en":"zh";
+  // Follow the order of the score table, so a reader can go from a row to its report.
+  const order = trackOverview(catalog).flatMap(track=>track.benchmarks.map(bench=>bench.id));
+  const ordered = [...studies].sort((a,b)=>order.indexOf(a.benchmarks[0].id)-order.indexOf(b.benchmarks[0].id));
   return <section className="evaluation-articles" id="reports" aria-labelledby="reports-heading">
     <h2 id="reports-heading">{t("Reports")}</h2>
-    {studies.some(item=>["miniwob-standalone","mac-desktop","osworld-v21","cekura-action","fdb-action"].includes(item.source)) &&
-      <article className="article-card">
-        <div>
-          <h3><a href={feature[language].url} hrefLang={language} target="_blank" rel="noreferrer">{feature[language].title}</a></h3>
+    <p>{zh?"综合报告讲整体差距和原因。各项评测报告可以逐题查看得分和判分依据。":"The full comparison explains the overall gap. Each benchmark report shows how every task was scored."}</p>
+    <div className="report-grid">
+      {studies.some(item=>["miniwob-standalone","mac-desktop","osworld-v21","cekura-action","fdb-action"].includes(item.source)) &&
+        <a className="report-card report-feature" href={feature[language].url} hrefLang={language} target="_blank" rel="noreferrer">
+          <span className="report-topic">{zh?"综合报告":"Full comparison"}<ArrowUpRight size={15} aria-hidden="true"/></span>
+          <h3>{feature[language].title}</h3>
           <p>{feature[language].summary}</p>
-        </div>
-        <div className="article-actions">
-          {([language,other] as const).map(code=><a key={code} href={feature[code].url} hrefLang={code} lang={code} target="_blank" rel="noreferrer">{feature[code].read}<ArrowUpRight size={14} aria-hidden="true"/></a>)}
-        </div>
-      </article>}
-    <h3>{zh?"每道题的成绩与判分":"Scores for every task"}</h3>
-    <div className="article-tags">{studies.map(item=>{
-      const [bench] = item.benchmarks;
-      const total = bench.overview?.[0]?.total;
-      return <a key={item.source} href={item.href} hrefLang={item.language} target="_blank" rel="noreferrer">
-        <span>{t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")}{total && <small>{zh?`${total} 个用例`:`${total} cases`}</small>}</span>
-        <ArrowUpRight size={14} aria-hidden="true"/>
-      </a>;})}</div>
+        </a>}
+      {ordered.map(item=>{
+        const [bench] = item.benchmarks;
+        const Icon = TRACK_ICONS[bench.trackId] ?? Globe2;
+        return <a className="report-card" key={item.source} data-report={item.source} href={item.href} hrefLang={item.language}>
+          <span className="report-topic"><Icon size={15} aria-hidden="true"/>{t(bench.name)}<ArrowRight size={15} aria-hidden="true"/></span>
+          <h3>{reportQuestions[item.source]?.[language] ?? t(item.title)}</h3>
+          <ReportScores bench={bench} zh={zh}/>
+          <small>{zh?"发布于":"Published"} <time dateTime={item.date}>{item.date}</time></small>
+        </a>;})}
+    </div>
   </section>;
 }
 
