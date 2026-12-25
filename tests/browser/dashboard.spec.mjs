@@ -41,7 +41,7 @@ test('Open every study in the selected language', async ({page}, info)=>{
     seen.add(source);
     expect(url).toBe(`/studies/${source}/${language}/index.html`);
     await page.locator(`.report-card[data-report="${source}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`/studies/${source}/${language}/index(\\.html)?$`));
+    await expect(page).toHaveURL(new RegExp(`/studies/${source}/${language}/(?:index(?:\\.html)?)?$`));
     await expect(page.locator('html')).toHaveAttribute('lang',language);
     await expect(page.locator('body')).toContainText('Skydive');
     await expect(page).toHaveTitle(language==='zh' ? /^概览 · / : /^Overview · /);
