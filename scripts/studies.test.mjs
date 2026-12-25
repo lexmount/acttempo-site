@@ -19,14 +19,16 @@ test('Every leaderboard entry retains its measured products and denominators',as
   assert.equal(game.scores.overall,72);
   assert.equal(catalog.benchmarks.find(item=>item.id==='cekura').pending,undefined);
   assert.equal(studies[1].report.performance.glide.times.switch.n,35);
-  const fdb=catalog.benchmarks.find(item=>item.id==='full-duplex-bench');
-  assert.deepEqual(fdb.pending,['glide']);
-  assert(!studies[2].report.benchmarks[0].providers.some(p=>p.id==='glide'));
+  assert.equal(studies[2].report.performance.glide.times.switch.n,326);
+  assert(catalog.benchmarks.every(item=>item.pending===undefined));
+  const audio=catalog.benchmarks.find(item=>item.id==='full-duplex-audio');
   for(const pending of [['skydive'],['unknown'],'glide']) {
-    fdb.pending=pending;
+    audio.pending=pending;
     await assert.rejects(loadStudies('results',catalog,metadata),/pending product/);
   }
-  fdb.pending=['glide'];
+  audio.pending=['glide'];
+  await loadStudies('results',catalog,metadata);
+  delete audio.pending;
   metadata.reports['cekura-action'].evidenceSha256='0'.repeat(64);
   await assert.rejects(loadStudies('results',catalog,metadata));
 });

@@ -235,9 +235,6 @@
     },
     {
       "id": "full-duplex-bench",
-      "pending": [
-        "glide"
-      ],
       "axisLabel": "FDB · Actions",
       "overviewLabel": "Interruptions and backchannels",
       "name": "Full-Duplex-Bench · Actions",
