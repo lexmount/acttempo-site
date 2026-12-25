@@ -1,51 +1,60 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
-import { evaluationReports, featuredReport as feature, reportQuestions, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
+import { evaluationReports, reportCards, trackHref, benchmarkHref, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
-import { rate } from "./score-radar";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
-import type { BenchmarkInfo, Catalog } from "../lib/results";
+import type { Catalog } from "../lib/results";
 
 type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Language; t: (value: string) => string };
 export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
 
-function ReportScores({bench,zh}: {bench: BenchmarkInfo; zh: boolean}) {
-  return <dl className="report-scores">{(bench.overview ?? []).map(row=>{
-    const value = rate(bench,row.id);
-    return <div key={row.id} data-product={row.id}><dt><span className="score-dot" />{row.name}</dt>
-      <dd>{value===null ? (zh?"不适用":"N/A") : (value*100).toFixed(1)+"%"}</dd></div>;
-  })}</dl>;
-}
-
+// Same card grid as the reports on Webstone: two rows a page, with aligned titles, dates and tags.
 export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
-  const studies = articles ?? evaluationReports(catalog,snapshots,undefined,language);
-  const zh = language==="zh";
-  // Follow the order of the score table, so a reader can go from a row to its report.
-  const order = trackOverview(catalog).flatMap(track=>track.benchmarks.map(bench=>bench.id));
-  const ordered = [...studies].sort((a,b)=>order.indexOf(a.benchmarks[0].id)-order.indexOf(b.benchmarks[0].id));
+  const reports = reportCards(catalog, articles ?? evaluationReports(catalog,snapshots,undefined,language), language);
+  const [page, setPage] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(3);
+  useEffect(() => {
+    const node = grid.current;
+    if (!node) return;
+    const measure = () => setColumns(Math.max(1, window.getComputedStyle(node).gridTemplateColumns.split(" ").filter(Boolean).length));
+    measure();
+    const observer = new window.ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const pageCount = Math.ceil(reports.length / (columns * 2));
+  const selectedPage = Math.min(page, pageCount - 1);
+  const visible = reports.slice(selectedPage * columns * 2, (selectedPage + 1) * columns * 2);
+  const rows = [visible.slice(0,columns), visible.slice(columns)].filter(row=>row.length);
   return <section className="evaluation-articles" id="reports" aria-labelledby="reports-heading">
     <h2 id="reports-heading">{t("Reports")}</h2>
-    <p>{zh?"综合报告讲整体差距和原因。各项评测报告可以逐题查看得分和判分依据。":"The full comparison explains the overall gap. Each benchmark report shows how every task was scored."}</p>
-    <div className="report-grid">
-      {studies.some(item=>["miniwob-standalone","mac-desktop","osworld-v21","cekura-action","fdb-action"].includes(item.source)) &&
-        <a className="report-card report-feature" href={feature[language].url} hrefLang={language} target="_blank" rel="noreferrer">
-          <span className="report-topic">{zh?"综合报告":"Full comparison"}<ArrowUpRight size={15} aria-hidden="true"/></span>
-          <h3>{feature[language].title}</h3>
-          <p>{feature[language].summary}</p>
-        </a>}
-      {ordered.map(item=>{
-        const [bench] = item.benchmarks;
-        const Icon = TRACK_ICONS[bench.trackId] ?? Globe2;
-        return <a className="report-card" key={item.source} data-report={item.source} href={item.href} hrefLang={item.language}>
-          <span className="report-topic"><Icon size={15} aria-hidden="true"/>{t(bench.name)}<ArrowRight size={15} aria-hidden="true"/></span>
-          <h3>{reportQuestions[item.source]?.[language] ?? t(item.title)}</h3>
-          <ReportScores bench={bench} zh={zh}/>
-          <small>{zh?"发布于":"Published"} <time dateTime={item.date}>{item.date}</time></small>
-        </a>;})}
+    <div className="article-grid" ref={grid}>
+      {rows.map(row=><div key={row[0].id} className="article-row">{row.map(report=>{
+        const Icon = report.tracks.length>1 ? BookOpenText : TRACK_ICONS[report.tracks[0].id] ?? BookOpenText;
+        // The last word stays with the arrow, so the arrow never wraps onto a line of its own.
+        const end = report.title.match(/(?:[!-~]+|.)$/u)?.[0] ?? "";
+        return <article key={report.id} className="article-card" data-report={report.id}>
+          <div className="article-topic"><Icon size={18} aria-hidden="true"/><span>{report.tracks.map(track=>t(track.name)).join(" · ")}</span></div>
+          <h3><a href={report.href} hrefLang={language} target="_blank" rel="noreferrer">{report.title.slice(0,report.title.length-end.length)}<span className="article-title-end">{end}{"\u00a0"}<ArrowUpRight size={15} aria-hidden="true"/></span><span className="sr-only"> ({t("opens in a new tab")})</span></a></h3>
+          <p>{report.summary}</p>
+          <div className="article-date">{t("Published")} <time dateTime={report.date}>{report.date}</time></div>
+          <div className="article-related"><span>{t("Track")}</span>{report.tracks.map(track=><a key={track.id} href={track.overview ? trackHref(track.id) : benchmarkHref(report.benchmarks[0].id)}>{t(track.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}</div>
+          <div className="article-tags">
+            <span className="article-related-label">{t("Benchmarks")}</span>
+            {report.benchmarks.map(bench=><a key={bench.id} href={benchmarkHref(bench.id)}>{t(bench.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}
+          </div>
+        </article>;
+      })}</div>)}
     </div>
+    {pageCount>1 && <nav className="report-pagination" aria-label={t("Report pages")}>
+      <button disabled={selectedPage===0} onClick={()=>setPage(selectedPage-1)}>{t("Previous")}</button>
+      <span role="status">{selectedPage+1} / {pageCount}</span>
+      <button disabled={selectedPage+1===pageCount} onClick={()=>setPage(selectedPage+1)}>{t("Next")}</button>
+    </nav>}
   </section>;
 }
 

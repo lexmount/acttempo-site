@@ -23,24 +23,45 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang',language);
   const seen = new Set();
-  const feature = page.locator('#reports .report-feature');
-  await expect(feature).toHaveCount(1);
-  await expect(feature).toHaveAttribute('href',language==='zh'?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
-  // The site language picks the edition, so no card offers the other one.
-  await expect(page.locator(`#reports a[hreflang="${language==='zh'?'en':'zh'}"]`)).toHaveCount(0);
-  const studies = page.locator('#reports .report-card[data-report]');
-  await expect(studies).toHaveCount(articles);
-  const cards = await studies.evaluateAll(links=>links.map(link=>({url:link.getAttribute('href'),source:link.dataset.report,lang:link.hreflang,
-    title:link.querySelector('h3').textContent,scores:[...link.querySelectorAll('dd')].map(score=>score.textContent)})));
-  expect(new Set(cards.map(card=>card.title)).size).toBe(articles);
-  expect(cards.find(card=>card.source==='mac-desktop').scores).toEqual(['74.7%','12.0%']);
-  expect(cards.find(card=>card.source==='game-bench').scores).toHaveLength(3);
-  expect(cards.find(card=>card.source==='fdb-acoustic').scores).toEqual([language==='zh'?'不适用':'N/A','62.0%']);
-  for (const {url,source,lang} of cards) {
-    expect(lang).toBe(language);
+  const zh = language==='zh';
+  const cards = page.locator('#reports .article-card');
+  // The full comparison is an ordinary card in the grid, first in line.
+  await expect(cards.first()).toHaveAttribute('data-report','freefall-vs-skydive');
+  await expect(cards.first().locator('h3 a')).toHaveAttribute('href',zh?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
+  const next = page.locator('.report-pagination').getByRole('button',{name:zh?'下一页':'Next'});
+  const listed = [];
+  for (;;) {
+    const shown = await cards.evaluateAll(items=>items.map(item=>({source:item.dataset.report,width:Math.round(item.getBoundingClientRect().width),
+      title:item.querySelector('h3 a').textContent,url:item.querySelector('h3 a').getAttribute('href'),lang:item.querySelector('h3 a').hreflang,
+      summary:item.querySelector('p').textContent,tags:item.querySelectorAll('.article-tags a').length})));
+    // Every card on a page has the same width, so none of them turns into a banner.
+    expect(Math.max(...shown.map(card=>card.width))-Math.min(...shown.map(card=>card.width))).toBeLessThanOrEqual(1);
+    for (const card of shown) {
+      expect(card.tags).toBeGreaterThan(0);
+      listed.push(card);
+      if (card.source==='freefall-vs-skydive') continue;
+      const opened = page.waitForEvent('popup');
+      await page.locator(`.article-card[data-report="${card.source}"] h3 a`).click();
+      await checkStudy(await opened,card.source);
+    }
+    if (!await next.count() || await next.isDisabled()) break;
+    await next.click();
+    await expect(cards.first()).not.toHaveAttribute('data-report',shown[0].source);
+  }
+  expect(listed).toHaveLength(articles+1);
+  expect(new Set(listed.map(card=>card.title)).size).toBe(articles+1);
+  const finding = source=>listed.find(card=>card.source===source).summary;
+  expect(finding('mac-desktop')).toMatch(/217.*162.*26/);
+  expect(finding('game-bench')).toMatch(/50.*36.*3.*14/);
+  expect(finding('osworld-v21')).toMatch(/10\.7.*1\.2/);
+  expect(finding('fdb-acoustic')).toMatch(zh?/400.*248/:/248.*400/);
+
+  async function checkStudy(page,source) {
     seen.add(source);
+    const {url,lang} = listed.find(card=>card.source===source);
+    // The site language picks the edition, so no card offers the other one.
+    expect(lang).toBe(language);
     expect(url).toBe(`/studies/${source}/${language}/index.html`);
-    await page.locator(`.report-card[data-report="${source}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/studies/${source}/${language}/(?:index(?:\\.html)?)?$`));
     await expect(page.locator('html')).toHaveAttribute('lang',language);
     await expect(page.locator('body')).toContainText('Skydive');
@@ -54,8 +75,9 @@ test('Open every study in the selected language', async ({page}, info)=>{
     await expect(page.locator('tbody tr').first()).toBeAttached();
     // Every report page leads back to the home page in the same language.
     await page.locator('.shell-brand').click();
-    await expect(page.locator('#reports .report-feature')).toBeVisible();
+    await expect(page.locator('#reports .article-card').first()).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(language==='zh'?'/zh':'/');
+    await page.close();
   }
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
@@ -151,7 +173,7 @@ test('An update can be loaded with session storage disabled',async({page},info)=
     page.waitForResponse(releasePath),page.waitForEvent('load'),button.click()
   ]);
   expect((await checked.json()).release).toBe(current.release);
-  await expect(page.locator('.report-card').first()).toBeVisible();
+  await expect(page.locator('.article-card').first()).toBeVisible();
   await expect(button).toBeHidden();
   await page.locator('.score-row a[href*="benchmark=miniwob"]').click();
   await expect(page.locator('body')).toContainText(scores.miniwob);
@@ -225,12 +247,12 @@ if(process.env.VERIFY_YOURS || process.env.SITE_ORIGIN){
 test('Empty track and benchmark parameters return to the home view',async({page},info)=>{
   for(const query of ['?track=','?benchmark=']){
     await page.goto('/'+query);
-    await expect(page.locator('.report-card').first()).toBeVisible();
+    await expect(page.locator('.article-card').first()).toBeVisible();
     if(info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
     await page.locator('.nav-track a[href*="track="]').last().click();
     await expect(page.locator('.nav-track a[aria-current="page"]')).toHaveCount(1);
     await page.goBack();
-    await expect(page.locator('.report-card').first()).toBeVisible();
+    await expect(page.locator('.article-card').first()).toBeVisible();
   }
 });
 
