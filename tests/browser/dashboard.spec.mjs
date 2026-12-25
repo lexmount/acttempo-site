@@ -43,7 +43,7 @@ test('Open every study in the selected language', async ({page}, info)=>{
         if (source === 'game-bench') {
           await expect(detail.locator('body')).toContainText('36/50 (72.0%)');
           await expect(detail.locator('body')).toContainText('73.4/100');
-          await expect(detail.locator('title')).not.toContainText('Freefall');
+          for (const score of ['3/50 (6.0%)','11.2/100','14/50 (28.0%)','37.2/100']) await expect(detail.locator('body')).toContainText(score);
         } else await expect(detail.locator('body')).toContainText('Freefall');
         await expect(detail.locator('a[href="tasks.html"]').first()).toBeVisible();
         await detail.locator('a[href="tasks.html"]').first().click();
@@ -359,7 +359,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await controls.last().click();
   await expect(controls.last()).toHaveAttribute('aria-pressed','true');
   await expect(overview.locator('.score-radar')).toHaveCount(0);
-  await expect(overview.locator('.score-track')).toHaveCount(14);
+  await expect(overview.locator('.score-track')).toHaveCount(16);
   const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
   const silent = audio.locator('[data-product="skydive"]');
@@ -378,7 +378,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(check).toContainText('lighthouse');
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
-  await expect(overview.locator('.score-na')).toHaveCount(6);
+  await expect(overview.locator('.score-na')).toHaveCount(4);
   await expect(overview.locator('[data-sample]')).toHaveCount(7);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
@@ -407,12 +407,12 @@ test('Home radar follows setup, compares shared scores and keeps one video label
   const overview = page.locator('.getting-started:has(#run-evaluation) + .score-overview');
   const radar = overview.locator('.score-radar');
   await expect(radar).toBeVisible();
-  await expect(radar.locator('a')).toHaveCount(5);
+  await expect(radar.locator('a')).toHaveCount(6);
   await expect(radar.locator('a[href*="full-duplex-audio"]')).toHaveCount(0);
   for (const product of ['skydive','freefall']) {
     const points = radar.locator('[data-series="'+product+'"] circle');
-    await expect(points).toHaveCount(5);
-    for (const [i,id] of ['miniwob','macosworld','osworld','cekura','full-duplex-bench'].entries()) {
+    await expect(points).toHaveCount(6);
+    for (const [i,id] of ['miniwob','macosworld','osworld','game-bench','cekura','full-duplex-bench'].entries()) {
       const rate = await overview.locator(`[data-benchmark="${id}"] [data-product="${product}"] b`).innerText();
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
@@ -497,7 +497,7 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   await page.goto('/');
   await expect(page.locator('.overview-stats dd')).toHaveText(['3', '7', '3']);
   const game = page.locator('.score-row[data-benchmark="game-bench"]');
-  await expect(game.locator('.score-line')).toHaveText(['72.0%',/No data|暂无数据/,/No data|暂无数据/]);
+  await expect(game.locator('.score-line')).toHaveText(['72.0%','6.0%','28.0%']);
   await expect(game.locator('a')).toHaveAttribute('href','?benchmark=game-bench');
   if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
   const group = page.getByRole('region', {name: zh ? '电脑操作' : 'Computer use', exact: true});
@@ -518,7 +518,7 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   await expect(page.locator('.benchmark-links a[href*="ALJn_HAWlm4P"]')).toBeVisible();
   const url = await page.locator('.download-link').getAttribute('href');
   const {benchmarks} = await (await page.request.get(url)).json();
-  expect(benchmarks[0].providers.map(p=>[p.id,p.passed,p.scores.points])).toEqual([['skydive',36,73.4]]);
+  expect(benchmarks[0].providers.map(p=>[p.id,p.passed,p.scores.points])).toEqual([['skydive',36,73.4],['freefall',3,11.2],['glide',14,37.2]]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 

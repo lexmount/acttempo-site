@@ -1,261 +1,788 @@
 {
-  "edition": "game-bench-1",
+  "edition": "game-bench-2",
   "source": "https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P",
-  "revision": "ver_2f916896b8624ed7812dce2fba9616f0",
-  "date": "2026-12-23",
-  "product": "Skydive (ChatGPT desktop app)",
-  "language": "zh",
+  "results": "https://github.com/waple0820/skydive-game-bench/tree/41527ffbd3991bb4e8936b626d0ff83b599c741d/results",
   "seed": 1,
-  "rows": [
-    {
-      "id": 1,
-      "name": "Mole Patrol",
-      "result": "14.7 s, 15 steps"
+  "runs": {
+    "skydive": {
+      "file": "2026-12-23-skydive.json",
+      "product": "Skydive (ChatGPT desktop app)",
+      "version": null,
+      "model": null,
+      "date": "2026-12-23",
+      "language": "zh",
+      "rows": [
+        {
+          "id": 1,
+          "name": "Mole Patrol",
+          "result": "14.7 s, 15 steps"
+        },
+        {
+          "id": 2,
+          "name": "Fruit Slicer",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 3,
+          "name": "Falling Notes",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 4,
+          "name": "Road Crossing",
+          "result": "18.9 s, 207 steps"
+        },
+        {
+          "id": 5,
+          "name": "Dusk Runner",
+          "result": "Gave up, 4% done"
+        },
+        {
+          "id": 6,
+          "name": "Canyon Glider",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 7,
+          "name": "Star Dodge",
+          "result": "40.4 s, 20 steps"
+        },
+        {
+          "id": 8,
+          "name": "Space Squadron",
+          "result": "1:06, 35 steps"
+        },
+        {
+          "id": 9,
+          "name": "Big Fish, Small Fish",
+          "result": "Gave up, 4% done"
+        },
+        {
+          "id": 10,
+          "name": "Knife Wheel",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 11,
+          "name": "Snake",
+          "result": "Gave up, 60% done"
+        },
+        {
+          "id": 12,
+          "name": "Brick Breaker",
+          "result": "Gave up, 3% done"
+        },
+        {
+          "id": 13,
+          "name": "Table Tennis",
+          "result": "1:29, 23 steps"
+        },
+        {
+          "id": 14,
+          "name": "Slalom",
+          "result": "36.8 s, 15 steps"
+        },
+        {
+          "id": 15,
+          "name": "Race Track",
+          "result": "1:11, 49 steps"
+        },
+        {
+          "id": 16,
+          "name": "Platform Dash",
+          "result": "53.2 s, 32 steps"
+        },
+        {
+          "id": 17,
+          "name": "Sky Hopper",
+          "result": "1:22, 34 steps"
+        },
+        {
+          "id": 18,
+          "name": "Marble Maze",
+          "result": "35.6 s, 14 steps"
+        },
+        {
+          "id": 19,
+          "name": "Moon Landing",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 20,
+          "name": "Meteor Belt",
+          "result": "52.3 s, 129 steps"
+        },
+        {
+          "id": 21,
+          "name": "Traffic Control",
+          "result": "41.3 s, 38 steps"
+        },
+        {
+          "id": 22,
+          "name": "Train Switch",
+          "result": "52.6 s, 15 steps"
+        },
+        {
+          "id": 23,
+          "name": "Control Tower",
+          "result": "55.3 s, 16 steps"
+        },
+        {
+          "id": 24,
+          "name": "Tower Defense",
+          "result": "1:42, 19 steps"
+        },
+        {
+          "id": 25,
+          "name": "Tank Battle",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 26,
+          "name": "Bomb Hunter",
+          "result": "2:19, 258 steps"
+        },
+        {
+          "id": 27,
+          "name": "Maze Heist",
+          "result": "2:07, 111 steps"
+        },
+        {
+          "id": 28,
+          "name": "Block Drop",
+          "result": "1:02, 127 steps"
+        },
+        {
+          "id": 29,
+          "name": "Gem Match",
+          "result": "44.9 s, 44 steps"
+        },
+        {
+          "id": 30,
+          "name": "Box Pusher",
+          "result": "42.4 s, 100 steps"
+        },
+        {
+          "id": 31,
+          "name": "Five in a Row",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 32,
+          "name": "Four in a Row",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 33,
+          "name": "Free Cell Seven",
+          "result": "1:22, 92 steps"
+        },
+        {
+          "id": 34,
+          "name": "Pair Link",
+          "result": "1:13, 92 steps"
+        },
+        {
+          "id": 35,
+          "name": "Car Escape",
+          "result": "20.0 s, 13 steps"
+        },
+        {
+          "id": 36,
+          "name": "Number Merge",
+          "result": "Gave up, 71% done"
+        },
+        {
+          "id": 37,
+          "name": "Tactics",
+          "result": "1:00, 45 steps"
+        },
+        {
+          "id": 38,
+          "name": "Dark Maze",
+          "result": "18.2 s, 50 steps"
+        },
+        {
+          "id": 39,
+          "name": "Dungeon Crawl",
+          "result": "2:03, 140 steps"
+        },
+        {
+          "id": 40,
+          "name": "Trade Route",
+          "result": "27.1 s, 27 steps"
+        },
+        {
+          "id": 41,
+          "name": "Tower Stack",
+          "result": "1:14, 17 steps"
+        },
+        {
+          "id": 42,
+          "name": "Mini Golf",
+          "result": "43.9 s, 10 steps"
+        },
+        {
+          "id": 43,
+          "name": "Pool",
+          "result": "1:10, 9 steps"
+        },
+        {
+          "id": 44,
+          "name": "Bowling",
+          "result": "15.1 s, 4 steps"
+        },
+        {
+          "id": 45,
+          "name": "Catapult",
+          "result": "1:00, 12 steps"
+        },
+        {
+          "id": 46,
+          "name": "Bubble Shooter",
+          "result": "1:46, 32 steps"
+        },
+        {
+          "id": 47,
+          "name": "Missile Defense",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 48,
+          "name": "Parking",
+          "result": "36.1 s, 143 steps"
+        },
+        {
+          "id": 49,
+          "name": "Typing Defense",
+          "result": "30.9 s, 90 steps"
+        },
+        {
+          "id": 50,
+          "name": "100-Piece Jigsaw",
+          "result": "6:11, 324 steps"
+        }
+      ]
     },
-    {
-      "id": 2,
-      "name": "Fruit Slicer",
-      "result": "Gave up, 0% done"
+    "freefall": {
+      "file": "2026-12-23-freefall-gpt-6-luna.json",
+      "product": "Freefall",
+      "version": "0.3.0",
+      "model": "gpt-6-luna",
+      "date": "2026-12-23",
+      "language": "zh",
+      "rows": [
+        {
+          "id": 1,
+          "name": "Mole Patrol",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 2,
+          "name": "Fruit Slicer",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 3,
+          "name": "Falling Notes",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 4,
+          "name": "Road Crossing",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 5,
+          "name": "Dusk Runner",
+          "result": "Time up, 5% done"
+        },
+        {
+          "id": 6,
+          "name": "Canyon Glider",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 7,
+          "name": "Star Dodge",
+          "result": "Time up, 10% done"
+        },
+        {
+          "id": 8,
+          "name": "Space Squadron",
+          "result": "2:41, 86 steps"
+        },
+        {
+          "id": 9,
+          "name": "Big Fish, Small Fish",
+          "result": "Time up, 12% done"
+        },
+        {
+          "id": 10,
+          "name": "Knife Wheel",
+          "result": "2:32, 50 steps"
+        },
+        {
+          "id": 11,
+          "name": "Snake",
+          "result": "Time up, 30% done"
+        },
+        {
+          "id": 12,
+          "name": "Brick Breaker",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 13,
+          "name": "Table Tennis",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 14,
+          "name": "Slalom",
+          "result": "Time up, 42% done"
+        },
+        {
+          "id": 15,
+          "name": "Race Track",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 16,
+          "name": "Platform Dash",
+          "result": "Time up, 40% done"
+        },
+        {
+          "id": 17,
+          "name": "Sky Hopper",
+          "result": "Time up, 9% done"
+        },
+        {
+          "id": 18,
+          "name": "Marble Maze",
+          "result": "Time up, 75% done"
+        },
+        {
+          "id": 19,
+          "name": "Moon Landing",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 20,
+          "name": "Meteor Belt",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 21,
+          "name": "Traffic Control",
+          "result": "Time up, 25% done"
+        },
+        {
+          "id": 22,
+          "name": "Train Switch",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 23,
+          "name": "Control Tower",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 24,
+          "name": "Tower Defense",
+          "result": "Time up, 83% done"
+        },
+        {
+          "id": 25,
+          "name": "Tank Battle",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 26,
+          "name": "Bomb Hunter",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 27,
+          "name": "Maze Heist",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 28,
+          "name": "Block Drop",
+          "result": "Time up, 13% done"
+        },
+        {
+          "id": 29,
+          "name": "Gem Match",
+          "result": "Time up, 41% done"
+        },
+        {
+          "id": 30,
+          "name": "Box Pusher",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 31,
+          "name": "Five in a Row",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 32,
+          "name": "Four in a Row",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 33,
+          "name": "Free Cell Seven",
+          "result": "Time up, 4% done"
+        },
+        {
+          "id": 34,
+          "name": "Pair Link",
+          "result": "Time up, 26% done"
+        },
+        {
+          "id": 35,
+          "name": "Car Escape",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 36,
+          "name": "Number Merge",
+          "result": "Time up, 43% done"
+        },
+        {
+          "id": 37,
+          "name": "Tactics",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 38,
+          "name": "Dark Maze",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 39,
+          "name": "Dungeon Crawl",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 40,
+          "name": "Trade Route",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 41,
+          "name": "Tower Stack",
+          "result": "Time up, 17% done"
+        },
+        {
+          "id": 42,
+          "name": "Mini Golf",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 43,
+          "name": "Pool",
+          "result": "Time up, 17% done"
+        },
+        {
+          "id": 44,
+          "name": "Bowling",
+          "result": "1:24, 6 steps"
+        },
+        {
+          "id": 45,
+          "name": "Catapult",
+          "result": "Time up, 20% done"
+        },
+        {
+          "id": 46,
+          "name": "Bubble Shooter",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 47,
+          "name": "Missile Defense",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 48,
+          "name": "Parking",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 49,
+          "name": "Typing Defense",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 50,
+          "name": "100-Piece Jigsaw",
+          "result": "Time up, 5% done"
+        }
+      ]
     },
-    {
-      "id": 3,
-      "name": "Falling Notes",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 4,
-      "name": "Road Crossing",
-      "result": "18.9 s, 207 steps"
-    },
-    {
-      "id": 5,
-      "name": "Dusk Runner",
-      "result": "Gave up, 4% done"
-    },
-    {
-      "id": 6,
-      "name": "Canyon Glider",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 7,
-      "name": "Star Dodge",
-      "result": "40.4 s, 20 steps"
-    },
-    {
-      "id": 8,
-      "name": "Space Squadron",
-      "result": "1:06, 35 steps"
-    },
-    {
-      "id": 9,
-      "name": "Big Fish, Small Fish",
-      "result": "Gave up, 4% done"
-    },
-    {
-      "id": 10,
-      "name": "Knife Wheel",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 11,
-      "name": "Snake",
-      "result": "Gave up, 60% done"
-    },
-    {
-      "id": 12,
-      "name": "Brick Breaker",
-      "result": "Gave up, 3% done"
-    },
-    {
-      "id": 13,
-      "name": "Table Tennis",
-      "result": "1:29, 23 steps"
-    },
-    {
-      "id": 14,
-      "name": "Slalom",
-      "result": "36.8 s, 15 steps"
-    },
-    {
-      "id": 15,
-      "name": "Race Track",
-      "result": "1:11, 49 steps"
-    },
-    {
-      "id": 16,
-      "name": "Platform Dash",
-      "result": "53.2 s, 32 steps"
-    },
-    {
-      "id": 17,
-      "name": "Sky Hopper",
-      "result": "1:22, 34 steps"
-    },
-    {
-      "id": 18,
-      "name": "Marble Maze",
-      "result": "35.6 s, 14 steps"
-    },
-    {
-      "id": 19,
-      "name": "Moon Landing",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 20,
-      "name": "Meteor Belt",
-      "result": "52.3 s, 129 steps"
-    },
-    {
-      "id": 21,
-      "name": "Traffic Control",
-      "result": "41.3 s, 38 steps"
-    },
-    {
-      "id": 22,
-      "name": "Train Switch",
-      "result": "52.6 s, 15 steps"
-    },
-    {
-      "id": 23,
-      "name": "Control Tower",
-      "result": "55.3 s, 16 steps"
-    },
-    {
-      "id": 24,
-      "name": "Tower Defense",
-      "result": "1:42, 19 steps"
-    },
-    {
-      "id": 25,
-      "name": "Tank Battle",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 26,
-      "name": "Bomb Hunter",
-      "result": "2:19, 258 steps"
-    },
-    {
-      "id": 27,
-      "name": "Maze Heist",
-      "result": "2:07, 111 steps"
-    },
-    {
-      "id": 28,
-      "name": "Block Drop",
-      "result": "1:02, 127 steps"
-    },
-    {
-      "id": 29,
-      "name": "Gem Match",
-      "result": "44.9 s, 44 steps"
-    },
-    {
-      "id": 30,
-      "name": "Box Pusher",
-      "result": "42.4 s, 100 steps"
-    },
-    {
-      "id": 31,
-      "name": "Five in a Row",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 32,
-      "name": "Four in a Row",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 33,
-      "name": "Free Cell Seven",
-      "result": "1:22, 92 steps"
-    },
-    {
-      "id": 34,
-      "name": "Pair Link",
-      "result": "1:13, 92 steps"
-    },
-    {
-      "id": 35,
-      "name": "Car Escape",
-      "result": "20.0 s, 13 steps"
-    },
-    {
-      "id": 36,
-      "name": "Number Merge",
-      "result": "Gave up, 71% done"
-    },
-    {
-      "id": 37,
-      "name": "Tactics",
-      "result": "1:00, 45 steps"
-    },
-    {
-      "id": 38,
-      "name": "Dark Maze",
-      "result": "18.2 s, 50 steps"
-    },
-    {
-      "id": 39,
-      "name": "Dungeon Crawl",
-      "result": "2:03, 140 steps"
-    },
-    {
-      "id": 40,
-      "name": "Trade Route",
-      "result": "27.1 s, 27 steps"
-    },
-    {
-      "id": 41,
-      "name": "Tower Stack",
-      "result": "1:14, 17 steps"
-    },
-    {
-      "id": 42,
-      "name": "Mini Golf",
-      "result": "43.9 s, 10 steps"
-    },
-    {
-      "id": 43,
-      "name": "Pool",
-      "result": "1:10, 9 steps"
-    },
-    {
-      "id": 44,
-      "name": "Bowling",
-      "result": "15.1 s, 4 steps"
-    },
-    {
-      "id": 45,
-      "name": "Catapult",
-      "result": "1:00, 12 steps"
-    },
-    {
-      "id": 46,
-      "name": "Bubble Shooter",
-      "result": "1:46, 32 steps"
-    },
-    {
-      "id": 47,
-      "name": "Missile Defense",
-      "result": "Gave up, 0% done"
-    },
-    {
-      "id": 48,
-      "name": "Parking",
-      "result": "36.1 s, 143 steps"
-    },
-    {
-      "id": 49,
-      "name": "Typing Defense",
-      "result": "30.9 s, 90 steps"
-    },
-    {
-      "id": 50,
-      "name": "100-Piece Jigsaw",
-      "result": "6:11, 324 steps"
+    "glide": {
+      "file": "2026-12-24-glide-gpt-realtime-2.1.json",
+      "product": "Glide",
+      "version": "Build of December 24, 2026",
+      "model": "gpt-realtime-2.1 + gpt-6.1-terra + qwen3.7-flash",
+      "date": "2026-12-24",
+      "language": "en",
+      "rows": [
+        {
+          "id": 1,
+          "name": "Mole Patrol",
+          "result": "1:24, 107 steps"
+        },
+        {
+          "id": 2,
+          "name": "Fruit Slicer",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 3,
+          "name": "Falling Notes",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 4,
+          "name": "Road Crossing",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 5,
+          "name": "Dusk Runner",
+          "result": "Gave up, 20% done"
+        },
+        {
+          "id": 6,
+          "name": "Canyon Glider",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 7,
+          "name": "Star Dodge",
+          "result": "47.3 s, 107 steps"
+        },
+        {
+          "id": 8,
+          "name": "Space Squadron",
+          "result": "Time up, 93% done"
+        },
+        {
+          "id": 9,
+          "name": "Big Fish, Small Fish",
+          "result": "Time up, 16% done"
+        },
+        {
+          "id": 10,
+          "name": "Knife Wheel",
+          "result": "Time up, 60% done"
+        },
+        {
+          "id": 11,
+          "name": "Snake",
+          "result": "Time up, 90% done"
+        },
+        {
+          "id": 12,
+          "name": "Brick Breaker",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 13,
+          "name": "Table Tennis",
+          "result": "Time up, 20% done"
+        },
+        {
+          "id": 14,
+          "name": "Slalom",
+          "result": "1:28, 153 steps"
+        },
+        {
+          "id": 15,
+          "name": "Race Track",
+          "result": "Gave up, 11% done"
+        },
+        {
+          "id": 16,
+          "name": "Platform Dash",
+          "result": "Gave up, 2% done"
+        },
+        {
+          "id": 17,
+          "name": "Sky Hopper",
+          "result": "1:17, 235 steps"
+        },
+        {
+          "id": 18,
+          "name": "Marble Maze",
+          "result": "44.7 s, 144 steps"
+        },
+        {
+          "id": 19,
+          "name": "Moon Landing",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 20,
+          "name": "Meteor Belt",
+          "result": "Gave up, 33% done"
+        },
+        {
+          "id": 21,
+          "name": "Traffic Control",
+          "result": "3:28, 224 steps"
+        },
+        {
+          "id": 22,
+          "name": "Train Switch",
+          "result": "Time up, 8% done"
+        },
+        {
+          "id": 23,
+          "name": "Control Tower",
+          "result": "Time up, 10% done"
+        },
+        {
+          "id": 24,
+          "name": "Tower Defense",
+          "result": "Gave up, 17% done"
+        },
+        {
+          "id": 25,
+          "name": "Tank Battle",
+          "result": "Gave up, 0% done"
+        },
+        {
+          "id": 26,
+          "name": "Bomb Hunter",
+          "result": "Time up, 20% done"
+        },
+        {
+          "id": 27,
+          "name": "Maze Heist",
+          "result": "Time up, 58% done"
+        },
+        {
+          "id": 28,
+          "name": "Block Drop",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 29,
+          "name": "Gem Match",
+          "result": "2:55, 38 steps"
+        },
+        {
+          "id": 30,
+          "name": "Box Pusher",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 31,
+          "name": "Five in a Row",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 32,
+          "name": "Four in a Row",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 33,
+          "name": "Free Cell Seven",
+          "result": "Time up, 96% done"
+        },
+        {
+          "id": 34,
+          "name": "Pair Link",
+          "result": "4:56, 152 steps"
+        },
+        {
+          "id": 35,
+          "name": "Car Escape",
+          "result": "1:01, 12 steps"
+        },
+        {
+          "id": 36,
+          "name": "Number Merge",
+          "result": "Time up, 71% done"
+        },
+        {
+          "id": 37,
+          "name": "Tactics",
+          "result": "2:38, 40 steps"
+        },
+        {
+          "id": 38,
+          "name": "Dark Maze",
+          "result": "Time up, 75% done"
+        },
+        {
+          "id": 39,
+          "name": "Dungeon Crawl",
+          "result": "2:18, 94 steps"
+        },
+        {
+          "id": 40,
+          "name": "Trade Route",
+          "result": "2:00, 23 steps"
+        },
+        {
+          "id": 41,
+          "name": "Tower Stack",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 42,
+          "name": "Mini Golf",
+          "result": "Time up, 67% done"
+        },
+        {
+          "id": 43,
+          "name": "Pool",
+          "result": "Time up, 50% done"
+        },
+        {
+          "id": 44,
+          "name": "Bowling",
+          "result": "1:57, 5 steps"
+        },
+        {
+          "id": 45,
+          "name": "Catapult",
+          "result": "Time up, 20% done"
+        },
+        {
+          "id": 46,
+          "name": "Bubble Shooter",
+          "result": "Time up, 34% done"
+        },
+        {
+          "id": 47,
+          "name": "Missile Defense",
+          "result": "Time up, 0% done"
+        },
+        {
+          "id": 48,
+          "name": "Parking",
+          "result": "Time up, 50% done"
+        },
+        {
+          "id": 49,
+          "name": "Typing Defense",
+          "result": "3:58, 816 steps"
+        },
+        {
+          "id": 50,
+          "name": "100-Piece Jigsaw",
+          "result": "Time up, 2% done"
+        }
+      ]
     }
-  ]
+  }
 }

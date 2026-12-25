@@ -331,7 +331,7 @@ export async function prepareData({ write = true } = {}) {
         "从接手任务的第 24 秒开始，并排看两款智能体在接下来 38 秒里的操作。",
         "Skydive 已经进入导出设置，Freefall 还在找项目文件。文件名和参数已遮挡。"]
   }, {
-    study:"075eacea652b77806d89a0c884672a7437e7dd2dbb16073d88101f3e2e5ba7b2",
+    study:"06ddfd5d4dc4b9473b0fc42f2d33d43a043b1973df362f7d93ff0e7ee0d74317",
     source:"game-bench-slalom.mp4", sha256:"67aded77dfb0ecd40547d90a13f2b49c577b7ef425e766ce97b48d37037d6986",
     task:"Game Bench · Slalom",
     en:["Can both agents ski through all 12 gates?",

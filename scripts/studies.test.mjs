@@ -13,10 +13,8 @@ test('Every leaderboard entry retains its measured products and denominators',as
   const counts=studies.map(x=>x.report.benchmarks[0].providers.map(p=>
     Object.values(p.counts).map(c=>[c.count,c.total])));
   assert.deepEqual(counts,expected);
-  const [game] = studies.find(s=>s.report.id==="game-bench").report.benchmarks[0].providers;
-  assert.equal(game.id,"skydive");
-  assert.equal(game.scores.points,73.4);
-  assert.equal(game.scores.overall,72);
+  const games = studies.find(s=>s.report.id==="game-bench").report.benchmarks[0].providers;
+  assert.deepEqual(games.map(p=>[p.id,p.scores.overall,p.scores.points]),[["skydive",72,73.4],["freefall",6,11.2],["glide",28,37.2]]);
   assert.equal(catalog.benchmarks.find(item=>item.id==='cekura').pending,undefined);
   assert.equal(studies[1].report.performance.glide.times.switch.n,35);
   assert.equal(studies[2].report.performance.glide.times.switch.n,326);
