@@ -164,6 +164,7 @@ const chinese: Record<string, string> = {
   "Official pricing": "官方定价",
   "Displayed as a percentage; source scores use a 0–1 scale.": "以百分比展示；原始分数采用 0–1 标度。",
   "Reports": "评测报告",
+  "Detailed results": "详细结果",
   "Published": "发布于",
   "Report pages": "报告分页",
   "Previous": "上一页",

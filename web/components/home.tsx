@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpenText, Bot, Clipboard, Database, FileJson2, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
-import { evaluationReports, reportCards, trackHref, benchmarkHref, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
+import { reportCards, trackHref, benchmarkHref, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
 import type { ReportReference } from "../lib/overview";
@@ -12,8 +12,7 @@ type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Langua
 export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
 
 // Same card grid as the reports on Webstone: two rows a page, with aligned titles, dates and tags.
-export function EvaluationReports({catalog,snapshots,t,language="en",articles}:Props & {articles?:ReturnType<typeof evaluationReports>}) {
-  const reports = reportCards(catalog, articles ?? evaluationReports(catalog,snapshots,undefined,language), language);
+export function EvaluationReports({reports,t,language="en"}:Pick<Props,"language"|"t"> & {reports:ReturnType<typeof reportCards>}) {
   const [page, setPage] = useState(0);
   const grid = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(3);
@@ -121,7 +120,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       </article>
     </section>
     <OverviewBars snapshots={snapshots} catalog={catalog} t={t} language={language}/>
-    <EvaluationReports catalog={catalog} snapshots={snapshots} t={t} language={language} />
+    <EvaluationReports reports={reportCards(catalog, language)} t={t} language={language} />
   </div>;
 }
 
