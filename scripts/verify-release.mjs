@@ -32,14 +32,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     checkTag(process.env.RELEASE_TAG);
   } else {
     const expected = JSON.parse(await readFile("web/out/release.json"));
-    for (let attempt = 1; ; attempt++) {
+    // Pages can keep serving the old site from some servers for a while after the first new response.
+    // Wait for a steady run of new responses, so the browser tests never meet the previous version.
+    for (let attempt = 1, steady = 0; steady < 6; attempt++) {
       try {
         await verify(process.env.SITE_ORIGIN, expected);
-        break;
+        steady++;
       } catch (error) {
-        if (attempt >= 24) throw error;
-        await delay(5000);
+        if (attempt >= 36) throw error;
+        steady = 0;
       }
+      if (steady < 6) await delay(5000);
     }
   }
 }
