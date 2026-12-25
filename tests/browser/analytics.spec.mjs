@@ -75,13 +75,10 @@ test('Visits and report clicks are counted once, and controls add nothing',async
 test('Opening a benchmark report counts the click',async({page,baseURL},info)=>{
   const {language}=info.project.metadata;
   const events=await preview(page,baseURL,{language});
-  await page.goto(origin+'/');
+  await page.goto(origin+'/?benchmark=osworld');
   await expect.poll(()=>events.length).toBe(1);
-  // The card may sit on a later page of the list.
-  const card=page.locator('.article-card[data-report="osworld-v21"] h3 a');
-  while (!await card.count()) await page.locator('.report-pagination button').last().click();
   const popup=page.waitForEvent('popup');
-  await card.click();
+  await page.locator('.detailed-results').click();
   await expect(await popup).toHaveURL(new RegExp(`/studies/osworld-v21/${language}/`));
   await expect.poll(()=>events.filter(event=>event.name==='report_click').map(event=>event.data.report_id)).toEqual(['osworld-v21']);
 });

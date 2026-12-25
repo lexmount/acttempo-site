@@ -25,42 +25,29 @@ test('Open every study in the selected language', async ({page}, info)=>{
   const seen = new Set();
   const zh = language==='zh';
   const cards = page.locator('#reports .article-card');
-  // The full comparison is an ordinary card in the grid, first in line.
-  await expect(cards.first()).toHaveAttribute('data-report','freefall-vs-skydive');
-  await expect(cards.first().locator('h3 a')).toHaveAttribute('href',zh?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
-  const next = page.locator('.report-pagination').getByRole('button',{name:zh?'下一页':'Next'});
-  const listed = [];
-  for (;;) {
-    const shown = await cards.evaluateAll(items=>items.map(item=>({source:item.dataset.report,width:Math.round(item.getBoundingClientRect().width),
-      title:item.querySelector('h3 a').textContent,url:item.querySelector('h3 a').getAttribute('href'),lang:item.querySelector('h3 a').hreflang,
-      summary:item.querySelector('p').textContent,tags:item.querySelectorAll('.article-tags a').length})));
-    // Every card on a page has the same width, so none of them turns into a banner.
-    expect(Math.max(...shown.map(card=>card.width))-Math.min(...shown.map(card=>card.width))).toBeLessThanOrEqual(1);
-    for (const card of shown) {
-      expect(card.tags).toBeGreaterThan(0);
-      listed.push(card);
-      if (card.source==='freefall-vs-skydive') continue;
-      const opened = page.waitForEvent('popup');
-      await page.locator(`.article-card[data-report="${card.source}"] h3 a`).click();
-      await checkStudy(await opened,card.source);
-    }
-    if (!await next.count() || await next.isDisabled()) break;
-    await next.click();
-    await expect(cards.first()).not.toHaveAttribute('data-report',shown[0].source);
+  // Reports lists written comparisons only. Each benchmark page links to its own detailed results.
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute('data-report','freefall-vs-skydive');
+  await expect(cards.locator('h3 a')).toHaveAttribute('href',zh?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
+  await expect(cards.locator('h3 a')).toHaveAttribute('hreflang',language);
+  await expect(cards.locator('.article-tags a')).toHaveCount(5);
+  // It stays a card, never a full-width banner.
+  if (!info.project.name.startsWith('phone')) expect((await cards.boundingBox()).width).toBeLessThan(500);
+  const benchmarks = await cards.locator('.article-tags a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  for (const href of [...benchmarks,'/?benchmark=game-bench','/?benchmark=full-duplex-audio']) {
+    await page.goto(new URL(href,page.url()).href);
+    const link = page.locator('.detailed-results');
+    await expect(link).toBeVisible();
+    await expect(cards).toHaveCount(benchmarks.includes(href)?1:0);
+    const source = (await link.getAttribute('href')).split('/')[2];
+    const opened = page.waitForEvent('popup');
+    await link.click();
+    await checkStudy(await opened,source,await link.getAttribute('href'));
   }
-  expect(listed).toHaveLength(articles+1);
-  expect(new Set(listed.map(card=>card.title)).size).toBe(articles+1);
-  const finding = source=>listed.find(card=>card.source===source).summary;
-  expect(finding('mac-desktop')).toMatch(/217.*162.*26/);
-  expect(finding('game-bench')).toMatch(/50.*36.*3.*14/);
-  expect(finding('osworld-v21')).toMatch(/10\.7.*1\.2/);
-  expect(finding('fdb-acoustic')).toMatch(zh?/400.*248/:/248.*400/);
+  await page.goto('/');
 
-  async function checkStudy(page,source) {
+  async function checkStudy(page,source,url) {
     seen.add(source);
-    const {url,lang} = listed.find(card=>card.source===source);
-    // The site language picks the edition, so no card offers the other one.
-    expect(lang).toBe(language);
     expect(url).toBe(`/studies/${source}/${language}/index.html`);
     await expect(page).toHaveURL(new RegExp(`/studies/${source}/${language}/(?:index(?:\\.html)?)?$`));
     await expect(page.locator('html')).toHaveAttribute('lang',language);

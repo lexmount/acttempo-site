@@ -28,7 +28,7 @@ import { evaluationScopeCopy, taskSetVersions } from "../lib/result-copy";
 import { decisionMetrics, hasPricingInformation } from "../lib/comparisons";
 
 import Home, { EvaluationReports, TRACK_ICONS } from "./home";
-import { type ReportReference, benchmarkTabs, outputLayers, evaluationReports, benchmarkHref, trackHref, WEBSTONE_REPOSITORY_URL, DATASETS_URL, EVALUATION_URL, SUBMISSION_URL, FEEDBACK_URL, navigationGroups } from "../lib/overview";
+import { type ReportReference, benchmarkTabs, outputLayers, localizedReport, reportCards, benchmarkHref, trackHref, WEBSTONE_REPOSITORY_URL, DATASETS_URL, EVALUATION_URL, SUBMISSION_URL, FEEDBACK_URL, navigationGroups } from "../lib/overview";
 type Selection = { benchmark: string; version: string; metric: string };
 
 type HomeData = {catalog: Catalog; reports: ReportReference[]};
@@ -228,7 +228,7 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
   const tracks = groups.flatMap(group => group.tracks);
   const track = tracks.find(item => item.id === (overviewTrack || details?.trackId));
   const siblings=track?.benchmarks.filter(item=>item.searchGroup===details?.searchGroup)??[];
-  const articles=catalog && track ? evaluationReports(catalog,snapshots,details,language).filter(article=>article.track.id===track.id) : [];
+  const articles=catalog && track ? reportCards(catalog,language,{trackId:track.id,benchmarkId:overviewTrack ? undefined : selection.benchmark}) : [];
   const hasChart=overviewTrack && catalog
     ? comparisonColumns(catalog,snapshots,overviewTrack,overviewLayer).some(chartable)
     : benchmark && benchmark.providers.length>0 && radarAxes(benchmark).length>0;
@@ -539,6 +539,7 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
               {details.recordings && <a href={details.recordings.url} download>{details.recordings.count} {language === "zh" ? "条录音明细（CSV）" : "recordings (CSV)"}</a>}
               {details.sample ? <SampleButtons key={details.id} bench={details} language={language} t={t}/> : details.example && <button type="button" className="example-open" aria-haspopup="dialog" onClick={() => setShowExample(true)}>{t("See an example")}</button>}
               </>}
+              {benchmark && snapshot && <a className="detailed-results" href={localizedReport(snapshot.id,benchmark.reportUrl,language)} hrefLang={language} target="_blank" rel="noreferrer">{t("Detailed results")}<ArrowUpRight size={13} aria-hidden="true" /></a>}
               {hasChart && <a href="#charts">{t("Charts")}<ArrowDown size={13} aria-hidden="true" /></a>}
               {articles.length>0 && (benchmark || overviewTrack) && <a href="#reports">{t("Reports")}<ArrowDown size={13} aria-hidden="true" /></a>}
             </div>}
@@ -557,7 +558,7 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
         {renderResults()}
         {benchmark && !overviewTrack && snapshot?.performance &&
           <Timing observation={snapshot.observation} data={snapshot.performance} language={language}/>}
-        {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} catalog={catalog} snapshots={snapshots} articles={articles} t={t} language={language} />}
+        {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} reports={articles} t={t} language={language} />}
         {showExample && details && <ExampleDialog key={`example:${details.id}`} title={details.name} description={details.description} benchmarks={[details]} onClose={() => setShowExample(false)} t={t} />}
       </main>
     </div>
