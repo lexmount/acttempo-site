@@ -78,7 +78,7 @@ test('Open every study in the selected language', async ({page}, info)=>{
         await expect(cell).toHaveAttribute('title',new RegExp(`^${count} / ${total}(?: ·|$)`));
       }
     }
-    if (['full-duplex-bench','full-duplex-audio'].includes(id)) {
+    if (id === 'full-duplex-audio') {
       expect(await page.locator('main').innerText()).not.toContain('Glide');
     }
     if(diagnostic)await expect(page.locator('#results .best-value, #results [data-column="passed"]')).toHaveCount(0);
@@ -290,7 +290,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
   await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','12.0%',/No data|暂无数据/]);
   await expect(chart.locator('[data-benchmark="osworld"] .score-line')).toHaveText(['10.7%','1.2%',/No data|暂无数据/]);
   await expect(chart.locator('[data-benchmark="cekura"] .score-line')).toHaveText(['88.1%','67.9%','94.0%']);
-  await expect(chart.locator('[data-benchmark="full-duplex-bench"] [data-product="glide"]')).toHaveText(/^(No data|暂无数据)$/);
+  await expect(chart.locator('[data-benchmark="full-duplex-bench"] .score-line')).toHaveText(['95.4%','75.3%','84.7%']);
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
   await expect(audio.locator('[data-product="freefall"]')).toContainText("62.0%");
@@ -359,7 +359,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await controls.last().click();
   await expect(controls.last()).toHaveAttribute('aria-pressed','true');
   await expect(overview.locator('.score-radar')).toHaveCount(0);
-  await expect(overview.locator('.score-track')).toHaveCount(13);
+  await expect(overview.locator('.score-track')).toHaveCount(14);
   const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
   const silent = audio.locator('[data-product="skydive"]');
@@ -378,7 +378,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(check).toContainText('lighthouse');
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
-  await expect(overview.locator('.score-na')).toHaveCount(7);
+  await expect(overview.locator('.score-na')).toHaveCount(6);
   await expect(overview.locator('[data-sample]')).toHaveCount(7);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
@@ -531,7 +531,7 @@ test('Score explanations start closed and project links lead to public products 
   const disclosure=info.project.metadata.language==='zh'
     ? 'Lexmount 开发 Glide，也维护 LiveStage。'
     : 'Lexmount develops Glide and maintains LiveStage.';
-  for (const name of ['MiniWoB','Cekura']) {
+  for (const name of ['MiniWoB','Cekura','Full-Duplex-Bench']) {
     const runs=notes.filter({has:page.locator('summary',{hasText:name})});
     await runs.locator('summary').click();
     await expect(runs.locator('p').filter({hasText:disclosure})).toBeVisible();
@@ -589,7 +589,7 @@ test('Interruption results show only measured products and collapse scoring note
   const results=page.locator('main');
   await expect(results.locator('tr[data-provider="skydive"]')).toBeVisible();
   await expect(results.locator('tr[data-provider="glide"]')).toBeVisible();
-  await page.goto('/?benchmark=full-duplex-bench');
+  await page.goto('/?benchmark=full-duplex-audio');
   await expect(results.locator('tr[data-provider="skydive"]')).toBeVisible();
   expect(await results.innerText()).not.toContain('Glide');
   await page.goto('/?track=interruption');

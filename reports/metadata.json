@@ -77,13 +77,9 @@
         "en": "/studies/fdb-action/en/index.html",
         "zh": "/studies/fdb-action/zh/index.html"
       },
-      "publishedAt": "2026-12-19T17:05:08+08:00",
-      "evidenceSha256": "61bba536fdd34ea34c4bf7f8976bf9c59dcfc005abad42097c816f0593488212",
-      "version": "v1.0.0",
-      "versions": {
-        "en": "ver_2554e5aa66444903bfce53284082c3c9",
-        "zh": "ver_6d0b7f7f28724ddba00c45f7ba2be44b"
-      }
+      "publishedAt": "2026-12-25T10:11:41+08:00",
+      "evidenceSha256": "d961c83a792d5d85c57099d672d058d9600de81bf9895a62a1268e556a88a6d2",
+      "version": "v1.1.0"
     },
     "fdb-acoustic": {
       "title": "How quickly did playback stop?",
